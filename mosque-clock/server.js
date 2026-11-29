@@ -10,6 +10,7 @@
  *   GET  /api/info            عناوين الجهاز على الشبكة (لرمز QR في الشاشة)
  *   GET  /api/settings        آخر إعدادات حُفظت من الجوال {rev, settings}
  *   POST /api/settings        حفظ الإعدادات من الجوال (يتطلب X-Pin)، والشاشة تسحبها خلال ٢٠ ثانية
+ *   الإصدار ١٣: GET للإعدادات والإعلانات مفتوح لكل المصادر (CORS) لتقرأه الشاشات التابعة، والنشر من localhost بالترويسة X-Local: 1
  *   GET  /api/autostart       الإصدار ٨: حالة التشغيل التلقائي على هذا الجهاز (ويندوز أو لينكس)
  *   POST /api/autostart       {action:"enable"|"disable"} تفعيل أو إزالة التشغيل التلقائي (يتطلب X-Pin)
  * الرمز السري: متغير البيئة CLOCK_PIN، والافتراضي 1234 (غيّره!).
@@ -33,6 +34,7 @@ var TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; char
   ".json": "application/json; charset=utf-8", ".webmanifest": "application/manifest+json", ".svg": "image/svg+xml",
   ".png": "image/png", ".woff2": "font/woff2", ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".csv": "text/csv; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".md": "text/plain; charset=utf-8" };
 
+function isLoopback(req) { var a = String((req.socket && req.socket.remoteAddress) || ""); return a === "127.0.0.1" || a === "::1" || a === "::ffff:127.0.0.1"; }
 function send(res, code, body, type, cors) {
   var h = { "Content-Type": type || "application/json; charset=utf-8", "Cache-Control": "no-cache" };
   // الإصدار ٩: تطبيق أندرويد على جوال المصلي يقرأ المواقيت والوقت من الخادم (قراءة فقط)
@@ -83,7 +85,9 @@ http.createServer(function (req, res) {
     if (req.method === "POST") {
       // X-Seed: الشاشة تضع إعداداتها أول مرة فقط (حين لا يوجد ملف)، ليبدأ الجوال منها لا من الافتراضي
       var seed = req.headers["x-seed"] === "1" && !fs.existsSync(SET);
-      if (!seed && req.headers["x-pin"] !== PIN) return send(res, 403, JSON.stringify({ error: "pin" }));
+      // الإصدار ١٣: الشاشة الرئيسية على الجهاز نفسه تنشر إعداداتها للشاشات التابعة بلا رمز (من localhost فقط)
+      var local = req.headers["x-local"] === "1" && isLoopback(req);
+      if (!seed && !local && req.headers["x-pin"] !== PIN) return send(res, 403, JSON.stringify({ error: "pin" }));
       return readBody(req, function (body) {
         try {
           var obj = JSON.parse(body);
@@ -114,11 +118,11 @@ http.createServer(function (req, res) {
 
   if (url.pathname === "/api/announcements") {
     if (req.method === "GET") {
-      fs.readFile(ANN, "utf8", function (err, txt) { if (err) send(res, 404, "[]"); else send(res, 200, txt); }); // 404 = استخدم الإعلانات الافتراضية
+      fs.readFile(ANN, "utf8", function (err, txt) { if (err) send(res, 404, "[]", null, true); else send(res, 200, txt, null, true); }); // 404 = استخدم الإعلانات الافتراضية (الإصدار ١٣: تقرؤها الشاشات التابعة)
       return;
     }
     if (req.method === "POST") {
-      if (req.headers["x-pin"] !== PIN) return send(res, 403, JSON.stringify({ error: "pin" }));
+      if (req.headers["x-pin"] !== PIN && !(req.headers["x-local"] === "1" && isLoopback(req))) return send(res, 403, JSON.stringify({ error: "pin" }));
       var body = "";
       req.on("data", function (c) { body += c; if (body.length > 6e6) req.destroy(); });
       req.on("end", function () {
@@ -141,7 +145,8 @@ http.createServer(function (req, res) {
   if (/server\.js$|\/tests\//.test(file)) return send(res, 404, "", "text/plain");
   fs.readFile(file, function (err, data) {
     if (err) return send(res, 404, "not found", "text/plain");
-    send(res, 200, data, TYPES[path.extname(file)] || "application/octet-stream");
+    // الإصدار ١٣: ملفات json وcsv مفتوحة للشاشات الأخرى (ملف تحديث يستضيفه خادم المسجد)
+    send(res, 200, data, TYPES[path.extname(file)] || "application/octet-stream", /\.(json|csv)$/i.test(file));
   });
 }).listen(PORT, function () {
   var ips = lanIPs();

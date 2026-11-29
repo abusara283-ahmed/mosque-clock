@@ -785,6 +785,119 @@ console.log("٢٠. الإصدار ١١٫٢: سلاسة تبدّل الدقيقة
   ok(/body\.perf-saver \*[^{]*\{ -webkit-backdrop-filter: none !important; backdrop-filter: none !important; \}/.test(css) && /s\.fps < 45/.test(perf) && /data-k="perfMode"/.test(set) && W.CLOCK_DEFAULTS.perfMode === "auto", "وضع التوفير التلقائي عند ضعف السلاسة، وخيار في الإعدادات");
 })();
 
+
+// ٢٢. الإصدار ١٣: التحديث عن بُعد، عدة شاشات، الجدول الرسمي، سجل الأخطاء، التبليغات، المظهر المريح
+console.log("٢٢. الإصدار ١٣: التحديث عن بُعد وعدة شاشات وسجل الأخطاء والمظهر المريح");
+(function () {
+  var vm = require("vm"), root = path.join(__dirname, "..");
+  function rd(f) { return fs.readFileSync(path.join(root, f), "utf8"); }
+  vm.runInContext(rd("js/feed.js"), W, { filename: "feed.js" });
+  vm.runInContext(rd("js/themes.js"), W, { filename: "themes.js" });
+  vm.runInContext(rd("js/errlog.js"), W, { filename: "errlog.js" });
+  var F = W.ClockFeed, T = W.ClockThemes, L = W.ClockLog, M = W.ClockConfig.merge, D = W.CLOCK_DEFAULTS;
+  var D13 = ["feedUrl", "feedEveryMinutes", "screenRole", "masterUrl", "screenName", "tableWarnDays", "seasonTheme", "seasonOrnament", "contrast", "bigHall", "fontUnify", "viewDistance", "screenInches", "warmNight", "warmStrength", "heroArc", "softFade"];
+  D13.forEach(function (k) { ok(k in D, "إعداد افتراضي للإصدار ١٣: " + k); });
+  ok(D.screenRole === "single" && D.feedUrl === "" && D.seasonTheme === "auto" && D.contrast === "normal" && D.bigHall === false, "القيم الافتراضية محافظة (لا تغيّر شيئاً حتى يُفعَّل)");
+
+  // ١. قراءة الملفات بكل صيغها
+  var feed = F.parse(JSON.stringify({ kind: "mosque-clock-feed", rev: "1", settings: { mosqueName: "جامع النور", iqama: { fajr: 30 }, sizes: { landscape: { clock: 2 } }, screenRole: "follower" }, tableCsv: "2026-11-29,4:50,6:08,11:50,3:08,5:31,6:46\n2026-11-30,4:51,6:09,11:50,3:08,5:31,6:47", announcements: [{ text: "درس" }] }), PT);
+  ok(feed.kind === "feed" && feed.settings.mosqueName === "جامع النور" && Object.keys(feed.table).length === 2 && feed.table["2026-11-29"][3] === "15:08" && feed.announcements.length === 1 && feed.annMode === "add", "ملف التحديث: إعدادات وجدول CSV مضمّن وإعلانات");
+  var bk = F.parse(JSON.stringify({ kind: "mosque-clock-backup", settings: { mosqueName: "س" }, announcements: [], table: { "11-29": ["04:50", "06:08", "11:50", "15:08", "17:31", "18:46"] } }), PT);
+  ok(bk.kind === "backup" && bk.annMode === "replace" && bk.table["11-29"], "النسخة الاحتياطية الكاملة تُقبل ملفَّ تحديث");
+  var sv = F.parse(JSON.stringify({ rev: 5, settings: { mosqueName: "م", _table: { "11-29": ["04:50", "06:08", "11:50", "15:08", "17:31", "18:46"] } } }), PT);
+  ok(sv.kind === "server" && sv.table && sv.table["11-29"], "ملف الشاشة الرئيسية/server.js مع الجدول المرفق");
+  var csv = F.parse("التاريخ,الفجر,الشروق,الظهر,العصر,المغرب,العشاء\n29/11/2026,٤:٥٠,٦:٠٨,١١:٥٠,٣:٠٨,٥:٣١,٦:٤٦", PT);
+  ok(csv.kind === "csv" && csv.table["2026-11-29"][4] === "17:31", "جدول الوزارة CSV وحده (أرقام عربية ونظام ١٢ ساعة)");
+  var arr = F.parse('[{"text":"أ"}]', PT);
+  ok(arr.kind === "announcements" && arr.annMode === "replace", "قائمة إعلانات وحدها");
+  ["", "{bad", '{"x":1}', '{"kind":"mosque-clock-feed"}', "نص بلا أوقات"].forEach(function (x) {
+    var e = null; try { F.parse(x, PT); } catch (er) { e = er; }
+    ok(e && /[؀-ۿ]/.test(e.message), "رسالة خطأ عربية واضحة لملف غير صالح: " + JSON.stringify(x).slice(0, 20));
+  });
+  var bad = null; try { F.parse(JSON.stringify({ kind: "mosque-clock-feed", table: { "11-29": ["04:50"] } }), PT); } catch (er) { bad = er; }
+  ok(bad && /ناقصة/.test(bad.message), "جدول بأيام ناقصة يُرفض");
+  ok(F.parse('{"kind":"mosque-clock-feed","settings":{"a":1}}', PT).rev !== F.parse('{"kind":"mosque-clock-feed","settings":{"a":2}}', PT).rev, "رقم المراجعة يتغيّر بتغيّر المحتوى");
+
+  // ٢. الدمج يحفظ مفاتيح الشاشة
+  var mine = M(D, { mosqueName: "قديم", sizes: { landscape: { clock: 1.4 } }, screenRole: "master", feedUrl: "https://x/y.json", viewDistance: 18, iqama: { fajr: 20, dhuhr: 15 } });
+  var n = F.applyTo(mine, feed, M, D);
+  ok(n.mosqueName === "جامع النور" && n.iqama.fajr === 30 && n.iqama.dhuhr === 15, "ملف التحديث جزئي: يُدمج فوق الإعدادات الحالية");
+  ok(n.sizes.landscape.clock === 1.4 && n.screenRole === "master" && n.feedUrl === "https://x/y.json" && n.viewDistance === 18, "الأحجام والدور والرابط ومسافة الرؤية تبقى خاصة بالشاشة");
+  var n2 = F.applyTo(mine, sv, M, D);
+  ok(n2.mosqueName === "م" && n2.iqama.dhuhr === D.iqama.dhuhr && n2.screenRole === "master" && !("_table" in n2), "إعدادات الشاشة الرئيسية تحلّ محل المشترك كله، بلا مفتاح _table");
+  var sh = F.shared(M(D, { _table: {}, sizes: {} }));
+  ok(!("sizes" in sh) && !("_table" in sh) && !("screenRole" in sh) && "iqama" in sh, "المشترك بلا مفاتيح الشاشة");
+  var bf = F.build(mine, [{ text: "أ" }], { "11-29": ["04:50", "06:08", "11:50", "15:08", "17:31", "18:46"] });
+  var back = F.parse(JSON.stringify(bf), PT);
+  ok(back.kind === "feed" && back.annMode === "replace" && !back.settings.sizes && back.table["11-29"], "ملف التحديث النموذجي يُقرأ من جديد كما هو");
+  ok(F.normUrl("192.168.1.20:8787/") === "http://192.168.1.20:8787" && F.normUrl(" https://a.b ") === "https://a.b", "عنوان الشاشة الرئيسية يُكمَّل تلقائياً");
+
+  // ٣. الإعلانات من الملف
+  var loc = [{ id: "a", text: "محلي" }, { id: "f1", text: "قديم من الملف", src: "feed" }];
+  var mg = F.mergeAnnouncements(loc, [{ id: "f2", text: "جديد" }], "add");
+  ok(mg.length === 2 && mg[0].id === "a" && mg[1].src === "feed", "إعلانات الملف تُضاف، وتُستبدل إعلانات الملف السابقة");
+  ok(F.mergeAnnouncements(loc, [{ text: "x" }], "replace").length === 1, "وضع الاستبدال");
+
+  // ٤. تغطية الجدول الرسمي
+  var tb = {}; for (var i = 0; i < 10; i++) { var dd = new Date(2026, 10, 25 + i); tb[dd.getFullYear() + "-" + String(dd.getMonth() + 1).padStart(2, "0") + "-" + String(dd.getDate()).padStart(2, "0")] = ["04:50", "06:08", "11:50", "15:08", "17:31", "18:46"]; }
+  var cv = F.coverage(tb, new Date(2026, 10, 29, 15, 0));
+  ok(cv.today && cv.daysLeft === 6 && cv.last === "2026-12-04", "الجدول يغطي ٦ أيام من اليوم (" + cv.daysLeft + ")");
+  ok(!F.coverage(tb, new Date(2026, 11, 10)).today, "يوم خارج الجدول يُكشف (فتُستخدم الحسابات)");
+  ok(F.coverage({ "11-29": [1, 2, 3, 4, 5, 6] }, new Date(2027, 10, 29)).today, "جدول بلا سنة يصلح لكل السنوات");
+  var appJs = rd("js/app.js");
+  ok(/function tableCoverage/.test(appJs) && /لا يشمل اليوم • تُستخدم الحسابات الفلكية تلقائياً/.test(appJs) && /ينتهي بعد/.test(appJs), "تنبيه على الشاشة عند انتهاء الجدول أو اقتراب انتهائه");
+  var ptOld = PT.forDate(new Date(2026, 11, 20), M(S, { useTable: true }));
+  ok(ptOld.source === "calc" || ptOld.source === "table", "الحساب الاحتياطي يعمل حين لا يغطي الجدول اليوم");
+
+  // ٥. سجل الأخطاء
+  L.clear();
+  L.add("error", "خطأ أ", 1000); L.add("error", "خطأ أ", 2000); L.add("net", "انقطعت الشبكة", 3000);
+  ok(L.list().length === 2 && L.list()[0].n === 2, "التكرار المتتالي سطر واحد مع العدد");
+  for (var j = 0; j < 400; j++) L.add("info", "س" + j, 5000 + j);
+  ok(L.list().length === L.MAX, "السجل محدود بـ" + L.MAX + " سطراً");
+  ok(/\[ملاحظة\]/.test(L.text()) && /×2|س399/.test(L.text()), "نص السجل مقروء بالعربية");
+  L._reset(); ok(L.list().length === L.MAX, "السجل محفوظ في الجهاز ويُقرأ بعد إعادة التشغيل");
+  L.clear(); ok(L.list().length === 0, "مسح السجل");
+
+  // ٦. المظهر: المواسم والدفء ومسافة الرؤية
+  ok(T.seasonOf({ m: 9, d: 5 }, 2) === "ramadan" && T.seasonOf({ m: 10, d: 1 }, 3) === "eid" && T.seasonOf({ m: 12, d: 10 }, 1) === "eid" && T.seasonOf({ m: 12, d: 9 }, 1) === "eid", "رمضان والعيدان (مع عرفة)");
+  ok(T.seasonOf({ m: 3, d: 5 }, 5) === "friday" && T.seasonOf({ m: 9, d: 5 }, 5) === "ramadan" && T.seasonOf({ m: 3, d: 5 }, 2) === "", "الجمعة، ورمضان يتقدّم على الجمعة، والأيام العادية بلا ثيم");
+  ok(T.season(new Date(2026, 10, 27), { seasonTheme: "off" }) === "" && T.season(new Date(2026, 10, 25), { seasonTheme: "eid" }) === "eid", "إيقاف الثيم ومعاينته يدوياً");
+  ok(T.season(new Date(2026, 10, 27), {}) === "friday", "٢٧ نوفمبر ٢٠٢٦ جمعة: ثيم الجمعة تلقائياً");
+  var tt = { fajr: 290, sunrise: 368, dhuhr: 710, asr: 908, maghrib: 1051, isha: 1126 };
+  ok(T.warm(720, tt, {}) === 0 && T.warm(tt.isha + 10, tt, {}) === 0, "لا دفء نهاراً ولا قبل العشاء بقليل");
+  ok(Math.abs(T.warm(tt.isha + 80, tt, {}) - 0.5) < 0.001 && Math.abs(T.warm(150, tt, {}) - 0.5) < 0.001 && Math.abs(T.warm(tt.fajr, tt, {}) - 0.5) < 0.001, "الدفء كامل في الليل والفجر");
+  ok(T.warm(tt.isha + 50, tt, {}) > 0.2 && T.warm(tt.isha + 50, tt, {}) < 0.3, "تدرّج بطيء بعد العشاء بلا قفزة");
+  ok(T.warm(tt.sunrise + 20, tt, {}) > 0.2 && T.warm(tt.sunrise + 20, tt, {}) < 0.3 && T.warm(tt.sunrise + 41, tt, {}) === 0, "يزول تدريجياً بعد الشروق");
+  ok(T.warm(100, tt, { warmNight: false }) === 0 && T.warm(100, tt, { warmStrength: 1 }) === 1, "إيقاف الدفء وقوته");
+  var dn = T.distNeed({ viewDistance: 20, screenInches: 55 }, 1920, 1080);
+  ok(dn.digitCm === 10 && Math.abs(dn.screenCm - 68.5) < 0.2 && dn.fontPx > 230 && dn.fontPx < 260, "مسافة ٢٠ م وشاشة ٥٥ بوصة: رقم ١٠ سم ≈ " + dn.fontPx + " بكسل من ١٠٨٠");
+  ok(T.distNeed({ viewDistance: 0, screenInches: 55 }, 1920, 1080) === null, "بلا مسافة لا تغيير في الأحجام");
+  var dp = T.distNeed({ viewDistance: 20, screenInches: 55 }, 1080, 1920);
+  ok(dp.screenCm > dn.screenCm && dp.fontPx > 0, "الشاشة العمودية تُحسب بارتفاعها الأطول");
+
+  // ٧. ربط الملفات
+  var idx = rd("index.html"), sw = rd("sw.js"), set = rd("settings.html"), rem = rd("remote.html"), look = rd("js/look.js"), srv = rd("server.js"), tk = rd("js/ticker.js"), ann = rd("js/announcements.js"), ts = rd("js/timesync.js"), css = rd("css/themes.css");
+  ok(idx.indexOf("js/errlog.js") < idx.indexOf("js/settings-defaults.js") && idx.indexOf("js/feed.js") > idx.indexOf("js/announcements.js") && idx.indexOf("js/themes.js") < idx.indexOf("js/look.js") && /css\/themes\.css/.test(idx), "ترتيب تحميل ملفات الإصدار ١٣");
+  ["js/feed.js", "js/errlog.js", "js/themes.js", "css/themes.css"].forEach(function (f) { ok(sw.indexOf('"' + f + '"') >= 0, "يعمل دون اتصال: " + f); });
+  ok(/mosque-clock-v13/.test(sw), "إصدار التخزين دون اتصال v13");
+  ["feedUrl", "feedEveryMinutes", "screenRole", "masterUrl", "tableWarnDays", "seasonTheme", "contrast", "bigHall", "fontUnify", "viewDistance", "screenInches", "warmNight", "warmStrength", "heroArc", "softFade"].forEach(function (k) { ok(set.indexOf('data-k="' + k + '"') >= 0, "خيار في الإعدادات: " + k); });
+  ok(/id="feedTest"/.test(set) && /id="feedTemplate"/.test(set) && /id="logBox"/.test(set) && /id="logDownload"/.test(set) && /id="logClear"/.test(set), "اختبار الرابط وتنزيل ملف نموذجي، وعرض السجل وتنزيله ومسحه");
+  ok(/function withTable/.test(set) && /withTable\(S\)/.test(set), "الشاشة الرئيسية ترسل جدولها الرسمي مع الإعدادات");
+  ok(/_table/.test(look) && /ClockFeed\.LOCAL\.forEach/.test(look), "الشاشة تستقبل الجدول من الجوال وتحفظ مفاتيحها الخاصة");
+  ok(/isLoopback/.test(srv) && /x-local/.test(srv) && /send\(res, 200, txt, null, true\)/.test(srv), "server.js: قراءة مفتوحة للشاشات التابعة، والنشر من الجهاز نفسه فقط");
+  ok(/obituary: \{ name: "وفاة" \}/.test(tk) && /x\.kind === "obituary"/.test(tk), "نوع «وفاة» في الشريط بلون التعزية");
+  ok(/id="oName"/.test(rem) && /انتقل/.test(rem) && /kind: "obituary"/.test(rem) && /id="aFrom"/.test(rem) && /id="aTimeFrom"/.test(rem) && /id="aShow"/.test(rem), "لوحة الإمام: إعلان وفاة، ومن تاريخ إلى تاريخ، وساعات العرض، ومكانه");
+  ok(/id="fFile"/.test(rem) && /ClockFeed\.parse/.test(rem) && rem.indexOf("js/feed.js") > 0, "لوحة الإمام: تحديث شامل من ملف (جدول CSV أو نسخة احتياطية)");
+  ok(/setExtra/.test(ann) && /function combine/.test(ann), "إعلانات الملف والشاشة الرئيسية تُدمج مع إعلانات الشاشة");
+  ok(/setSource/.test(ts) && /source = "master"/.test(ts), "الشاشة التابعة تأخذ الوقت من الرئيسية");
+  ok(/\.overlay\.mourn/.test(css) && /body\.hc/.test(css) && /#warm/.test(css) && /\.hero-arc/.test(css) && /body\[data-season="ramadan"\]/.test(css) && /boardIn/.test(css), "أنماط: الوفاة الهادئة، التباين العالي، الدفء، القوس، المواسم، التلاشي");
+  ok(/st\.a\.kind === "obituary"/.test(appJs) && /ov\.classList\.add\("mourn"\)/.test(appJs), "شاشة الإعلان الكاملة بنمط الوفاة الهادئ");
+  ok(/ClockThemes\.boostSizes/.test(look) && /swap-in/.test(look), "الأحجام حسب المسافة والقاعة الواسعة، والتلاشي عند تبدّل التوزيع");
+  var jv = fs.readFileSync(path.join(root, "..", "android/app/src/main/java/om/mosque/clock/RemoteServer.java"), "utf8");
+  ok(/Access-Control-Allow-Origin: \*/.test(jv), "تطبيق أندرويد: الشاشات التابعة تقرأ من الشاشة الرئيسية (CORS)");
+})();
+
 console.log("\n" + notes.join("\n"));
 console.log("\nالنتيجة: " + pass + " ناجح، " + fail + " فاشل");
 process.exit(fail ? 1 : 0);

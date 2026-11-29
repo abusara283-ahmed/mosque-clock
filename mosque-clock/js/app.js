@@ -431,6 +431,11 @@
       ov.style.setProperty("--ry", (Math.floor(k / 3) - 1) * 22 + "vh");
     } else if (st.name === "ann") {
       title = st.a.title || "إعلان"; cls += " ann"; text = st.a.text || "";
+      // الإصدار ١٣: إعلان الوفاة والتعزية بنمط هادئ (رمادي دافئ بلا زخرفة ولا حركة)
+      if (st.a.kind === "obituary" || st.a.kind === "condolence") {
+        ov.classList.add("mourn");
+        if (st.a.kind === "obituary") { title = "إنا لله وإنا إليه راجعون"; text = (st.a.title ? st.a.title + "\n" : "") + (st.a.text || ""); cls += " obit"; }
+      }
       if (st.n > 1) for (var i = 0; i < st.n; i++) dots += '<i class="' + (i === st.i ? "on" : "") + '"></i>';
     }
     // الإصدار ٦: سطر إنجليزي ومناسبة تُقام بعد هذه الصلاة
@@ -540,6 +545,16 @@
     }
     var diffs = row ? ClockVerify.todayDiff(row, t, 1) : [];
     ClockHealth.set("verify", diffs.length ? "فرق عن جدول الأوقاف: " + diffs.map(function (x) { return x.name + " " + digits((x.diff > 0 ? "+" : "") + x.diff) + " د"; }).join("، ") : "", "warn");
+    tableCoverage(d, tbl);
+  }
+  // ——— الإصدار ١٣: هل يغطي الجدول الرسمي المستورد اليوم والأيام القادمة؟ (وإلا تُستخدم الحسابات تلقائياً) ———
+  function tableCoverage(d, tbl) {
+    if (!window.ClockFeed || !S.useTable || !tbl) { ClockHealth.set("table", ""); return; }
+    var c = ClockFeed.coverage(tbl, d), warnDays = Math.max(0, +S.tableWarnDays || 0), msg = "";
+    if (!c.today) msg = "الجدول الرسمي لا يشمل اليوم • تُستخدم الحسابات الفلكية تلقائياً";
+    else if (warnDays && c.daysLeft <= warnDays) msg = "الجدول الرسمي ينتهي بعد " + digits(c.daysLeft) + " يوماً • استورد جدول السنة الجديدة";
+    ClockHealth.set("table", msg, c.today ? "" : "warn");
+    if (msg && window.ClockLog) ClockLog.add("table", msg);
   }
 
   function khutbaLine() {
@@ -798,6 +813,7 @@
     shiftPixels(d);
     window.__clockTick = Date.now(); // نبض للمراقب الذاتي (js/health.js)
     if (d.getSeconds() % 15 === 7 || !brKey) { applyBrightness(nowMin, t); verifyToday(d, t); } // بعيداً عن لحظة تبدّل الدقيقة
+    if (window.ClockThemes && ClockThemes.tick) ClockThemes.tick({ d: d, ns: ns, t: t, nx: nx, st: st }); // الإصدار ١٣
     if (window.ClockLook) ClockLook.tick({ d: d, ns: ns, t: t, nx: nx, sch: sch, st: st, friday: isFriday(d), S: S, fmtMinText: fmtMinText, fmtDur: fmtDur, digits: digits, NAMES: NAMES, annLeft: st && st.name === "ann" ? Math.max(0, annShowUntil - Date.now()) / (S.annSeconds * 1000) : 0, quiet: quiet });
   }
 

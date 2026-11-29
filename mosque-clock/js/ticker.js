@@ -10,7 +10,7 @@
 (function (root) {
   var KINDS = {
     info: { name: "إعلان" }, alert: { name: "تنبيه" }, dua: { name: "دعاء" },
-    lesson: { name: "درس" }, condolence: { name: "تعزية" }, urgent: { name: "عاجل" }
+    lesson: { name: "درس" }, condolence: { name: "تعزية" }, obituary: { name: "وفاة" }, urgent: { name: "عاجل" }
   };
   function pad(n) { return String(n).padStart(2, "0"); }
   function dayStr(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
@@ -77,7 +77,7 @@
   function tone(list) {
     if (!list.length) return "";
     if (list.some(function (x) { return x.kind === "urgent"; })) return "urgent";
-    if (list.every(function (x) { return x.kind === "condolence"; })) return "mourn";
+    if (list.every(function (x) { return x.kind === "condolence" || x.kind === "obituary"; })) return "mourn";
     return "";
   }
 

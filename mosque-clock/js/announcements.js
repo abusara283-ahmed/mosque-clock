@@ -8,13 +8,23 @@
  */
 (function () {
   var KEY = "mosqueClock.ann.v1";
-  var list = [], listeners = [];
+  var list = [], base = [], extra = null, extraReplace = false, listeners = [];
 
   function local() {
     try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; }
   }
+  // الإصدار ١٣: إعلانات من ملف التحديث أو من الشاشة الرئيسية (extra) تُضاف لإعلانات الشاشة أو تحلّ محلها
+  function combine() {
+    if (!extra) return base;
+    if (extraReplace) return extra;
+    var ids = {}; extra.forEach(function (a) { if (a && a.id) ids[a.id] = 1; });
+    return base.filter(function (a) { return !(a && a.id && ids[a.id]); }).concat(extra);
+  }
   function set(arr) {
-    list = Array.isArray(arr) ? arr : [];
+    if (arr !== undefined) base = Array.isArray(arr) ? arr : [];
+    var next = combine();
+    if (JSON.stringify(next) === JSON.stringify(list) && arr !== undefined && list.length) return;
+    list = next;
     listeners.forEach(function (f) { f(list); });
   }
   function fallback() {
@@ -33,7 +43,7 @@
   }
   function refresh() {
     var app = fromApp();
-    if (app) { if (JSON.stringify(app) !== JSON.stringify(list)) { try { localStorage.setItem(KEY, JSON.stringify(app)); } catch (e) {} set(app); } return; }
+    if (app) { if (JSON.stringify(app) !== JSON.stringify(base)) { try { localStorage.setItem(KEY, JSON.stringify(app)); } catch (e) {} set(app); } return; }
     if (window.MC_EMBEDDED || !/^https?:$/.test(location.protocol) || !window.fetch) return fallback();
     getJSON("api/announcements").catch(function () { return getJSON("data/announcements.json"); })
       .then(set).catch(fallback);
@@ -56,6 +66,8 @@
     refresh: refresh,
     active: active,
     all: function () { return list; },
+    own: function () { return base; },
+    setExtra: function (arr, replace) { extra = Array.isArray(arr) ? arr : null; extraReplace = !!replace; set(); },
     onChange: function (f) { listeners.push(f); },
     saveLocal: function (arr) { try { localStorage.setItem(KEY, JSON.stringify(arr)); return true; } catch (e) { return false; } },
     local: local

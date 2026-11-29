@@ -12,12 +12,19 @@
   var S = null, last = null, bgEl;
 
   function save() { if (!PREVIEW) ClockConfig.save(S); }
-  function layoutOf(s) { return LAYOUTS.indexOf(s.layout) >= 0 ? s.layout : "side"; } // "mihrab" (الإصدار ٤) = الجانبي
+  function layoutOf(s) {
+    var l = LAYOUTS.indexOf(s.layout) >= 0 ? s.layout : "side"; // "mihrab" (الإصدار ٤) = الجانبي
+    // الإصدار ١٣: المسجد الواسع على شاشة عمودية: نافذة المحراب تصغّر الساعة، فالساعة في المنتصف أوضح
+    if (s.bigHall && l === "side" && document.body.classList.contains("portrait")) l = "center";
+    return l;
+  }
 
   // ——— التطبيق الكامل للإعدادات ———
   var curLayout = null, rotOffset = 0, rotAt = Date.now();
   function setLayout(l) {
     if (curLayout === l) return;
+    // الإصدار ١٣: تبدّل التوزيع بتلاشٍ ناعم بدل القفزة (لا عند أول تحميل ولا في المعاينة)
+    if (curLayout && !PREVIEW && S && S.softFade !== false) { var bd = $("board"); bd.classList.remove("swap-in"); void bd.offsetWidth; bd.classList.add("swap-in"); }
     curLayout = l; sizesFor = null;
     document.body.dataset.layout = l;
     var box = $("clockBox"), target = l === "side" ? $("archBox") : $("board");
@@ -26,6 +33,7 @@
   function apply(s) {
     S = s;
     rotOffset = 0; rotAt = Date.now();
+    if (window.ClockThemes && ClockThemes.apply) ClockThemes.apply(S); // الإصدار ١٣
     setLayout(layoutOf(S));
     var b = document.body.style;
     b.setProperty("--clock-font", FONTS[S.clockFont] || FONTS.kufi);
@@ -62,6 +70,9 @@
       if (k === "clock") v = clampSize(v * clampSize(S.clockScale || 1, .5, 2), .3, 3); // clockScale من القوالب القديمة يبقى مضاعفاً
       req[k] = Math.round(v * 1000) / 1000;
     });
+    // الإصدار ١٣: القاعة الواسعة ومسافة الرؤية ترفعان الأحجام المطلوبة (ثم تمنع الملاءمة الذكية التداخل)
+    if (window.ClockThemes && ClockThemes.boostSizes) req = ClockThemes.boostSizes(req, S);
+    Object.keys(req).forEach(function (k) { req[k] = Math.round(req[k] * 1000) / 1000; });
     return { orient: orient, req: req };
   }
   function setSizeVars(eff) {
@@ -129,7 +140,7 @@
   var fullFitAt = 0;
   function applySizes(force) {
     if (!S) return;
-    var r = requestedSizes(), key = r.orient + JSON.stringify(r.req) + curLayout + $("clockBox").dataset.style + S.showSeconds + S.ampmPos + innerWidth + "x" + innerHeight + S.clockFont + S.clockWeight;
+    var r = requestedSizes(), key = r.orient + JSON.stringify(r.req) + curLayout + $("clockBox").dataset.style + S.showSeconds + S.ampmPos + innerWidth + "x" + innerHeight + S.clockFont + S.clockWeight + (S.bigHall ? "H" : "") + (S.viewDistance || 0) + "/" + (S.screenInches || 0) + (S.fontUnify ? "U" : "");
     if (key === sizesFor && !force) return;
     var warm = key === sizesFor && force === "check" && fitReport && Date.now() - fullFitAt < 5 * 60000;
     sizesFor = key;
@@ -139,19 +150,23 @@
     if (!warm) fullFitAt = Date.now();
     fitReport.orient = r.orient;
     window.__fitReport = fitReport;
-    if (PREVIEW && parent !== window) parent.postMessage({ type: "fit", report: { requested: fitReport.requested, effective: fitReport.effective, reduced: fitReport.reduced, issues: fitReport.issues.length, orient: r.orient } }, "*");
+    if (PREVIEW && parent !== window) parent.postMessage({ type: "fit", report: { requested: fitReport.requested, effective: fitReport.effective, reduced: fitReport.reduced, issues: fitReport.issues.length, orient: r.orient, dist: window.__distReport || null } }, "*");
   }
 
   // ——— الخلفيات ———
   var bgUpdated = 0, bgWanted = null;
   function bgContext(c) {
-    var hj = window.ClockSeasons && ClockSeasons.hijri(c.d, c.S.hijriOffset);
-    return { hijri: hj, friday: c.friday, min: Math.floor(c.ns / 60), t: c.t, period: ClockSchedule.period(Math.floor(c.ns / 60), c.t) };
+    var hj = window.ClockSeasons && ClockSeasons.hijri(c.d, c.S.hijriOffset), fr = c.friday;
+    // الإصدار ١٣: معاينة ثيم الموسم يدوياً تختار خلفيته أيضاً
+    var fs = c.S.seasonTheme;
+    if (fs === "ramadan") hj = { d: 15, m: 9, y: hj && hj.y }; else if (fs === "eid") hj = { d: 1, m: 10, y: hj && hj.y }; else if (fs === "friday") fr = true;
+    return { hijri: hj, friday: fr, min: Math.floor(c.ns / 60), t: c.t, period: ClockSchedule.period(Math.floor(c.ns / 60), c.t) };
   }
   // ——— الإصدار ١١: زخرفة هندسية متحركة ببطء حسب المناسبة (رمضان/الجمعة/العيد) ———
   // طبقة خفيفة جداً خلف المحتوى؛ تتوقف في وضع الأداء الخفيف وأثناء الصلاة (الخشوع)
   var patternFor = null;
   function patternSeason(c) {
+    if (window.ClockThemes && S.seasonTheme && S.seasonTheme !== "auto") return ClockThemes.season(c.d, S); // الإصدار ١٣: المعاينة أو الإيقاف
     var h = window.ClockSeasons && ClockSeasons.hijri(c.d, S.hijriOffset);
     if (h && ((h.m === 10 && h.d <= 3) || (h.m === 12 && h.d >= 10 && h.d <= 13))) return "eid";
     if (h && h.m === 9) return "ramadan";
@@ -394,8 +409,13 @@
       var mine = null; try { mine = localStorage.getItem(REV); } catch (e) {}
       if (String(j.rev) === mine) return;
       try { localStorage.setItem(REV, String(j.rev)); } catch (e) {}
-      var n = ClockConfig.merge(window.CLOCK_DEFAULTS, j.settings);
+      var inc = j.settings;
+      // الإصدار ١٣: الجدول الرسمي يصل مع الإعدادات (من الجوال أو من الشاشة الرئيسية)
+      if (inc._table && typeof inc._table === "object" && window.PrayerTimes) { PrayerTimes.saveImported(inc._table); inc = JSON.parse(JSON.stringify(inc)); delete inc._table; inc.useTable = true; }
+      var n = ClockConfig.merge(window.CLOCK_DEFAULTS, inc);
       if (S && S.sizes) n.sizes = S.sizes; // الإصدار ١٠: الأحجام خاصة بكل شاشة
+      // الإصدار ١٣: وكذلك دور الشاشة ورابط التحديث ومسافة الرؤية وغيرها من مفاتيح الشاشة
+      if (S && window.ClockFeed) ClockFeed.LOCAL.forEach(function (k) { if (k in S) n[k] = S[k]; });
       // الإصدار ١١: طلب حجم من لوحة الإمام يُطبَّق مرة واحدة على اتجاه هذه الشاشة الحالي (والملاءمة الذكية تحدّه)
       var rl = j.settings.remoteLook, seen = +(S && S.remoteLookAt) || 0;
       if (rl && +rl.at > seen && +rl.clock > 0) {

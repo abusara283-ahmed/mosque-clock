@@ -277,6 +277,27 @@
       </div>
     </section>
 
+    <section data-tab="look" id="comfortSec">
+      <h2>المظهر المريح للمسجد <span class="new">الإصدار ١٣</span></h2>
+      <div class="grid">
+        <label>ثيم المواسم<select data-k="seasonTheme"><option value="auto">تلقائي: رمضان والعيد والجمعة (موصى به)</option><option value="off">إيقاف (ألوان وقت اليوم دائماً)</option><option value="ramadan">معاينة: رمضان</option><option value="eid">معاينة: العيد</option><option value="friday">معاينة: الجمعة</option></select></label>
+        <label class="chk"><input type="checkbox" data-k="seasonOrnament">زخارف هادئة في الزوايا (هلال وفوانيس، نجوم العيد، نجمة الجمعة)</label>
+        <label>التباين<select data-k="contrast"><option value="normal">عادي</option><option value="high">عالٍ: أبيض على أسود (لآخر الصفوف والقاعات المضيئة)</option></select></label>
+        <label class="chk"><input type="checkbox" data-k="bigHall">وضع المسجد الواسع: أرقام أضخم وعناصر ثانوية أقل</label>
+        <label class="chk"><input type="checkbox" data-k="fontUnify">خط عربي موحّد (الكوفي) لكل الواجهة، والآيات والأذكار بخط النسخ</label>
+        <label class="chk"><input type="checkbox" data-k="heroArc">قوس تقدّم حول بطاقة «الصلاة القادمة»</label>
+        <label class="chk"><input type="checkbox" data-k="softFade">تلاشٍ ناعم عند تبدّل التوزيعات والشاشات</label>
+        <label class="chk"><input type="checkbox" data-k="warmNight">ألوان دافئة خافتة بعد العشاء وحتى الشروق (أريح للعين)</label>
+        <label>قوة الدفء ليلاً (٠ – ١)<input type="number" min="0" max="1" step="0.05" data-k="warmStrength"></label>
+      </div>
+      <h2 style="margin-top:18px">الأحجام حسب مسافة الرؤية</h2>
+      <div class="grid">
+        <label>أبعد صف عن الشاشة (متر، ٠ = إيقاف)<input type="number" min="0" max="80" step="1" data-k="viewDistance"></label>
+        <label>مقاس الشاشة (بوصة)<input type="number" min="0" max="120" step="1" data-k="screenInches"></label>
+      </div>
+      <p class="hint" id="distRes">القاعدة: ارتفاع الرقم ≥ المسافة ÷ ٢٠٠ (٥ سم لكل ١٠ أمتار). تُكبَّر بطاقات أوقات الصلوات والتاريخ إلى ما يلزم، والملاءمة الذكية تمنع التداخل. المسافة والمقاس خاصان بهذه الشاشة.</p>
+    </section>
+
     <section data-tab="look" id="quietSec">
       <h2>شاشة الإقامة الهادئة (وضع الخشوع) <span class="new">الإصدار ١٢</span></h2>
       <div class="look">
@@ -654,6 +675,40 @@
       <p class="hint">الأصوات المضمّنة نغمات أصلية مولّدة (رخصة حرة CC0) في مجلد <code>audio</code>. لا يُضمَّن تسجيل أذان بصوت مؤذن لأن حقوق التسجيلات لأصحابها؛ ارفع تسجيل مؤذن مسجدكم ليُحفظ هنا. الملف المرفوع خاص بهذا الجهاز ولا يُرسل من الجوال.</p>
       <p class="hint">المتصفح لا يشغّل الصوت قبل أول لمسة للشاشة. على جهاز المسجد شغّل Chrome بالخيار <b style="direction:ltr;display:inline-block">--autoplay-policy=no-user-gesture-required</b> ليعمل الصوت تلقائياً.</p>
     </section>
+    <section data-tab="system" id="feedSec">
+      <h2>التحديث عن بُعد <span class="new">الإصدار ١٣</span></h2>
+      <p class="hint" style="margin-top:0">ضع رابط ملف على الإنترنت (GitHub أو Gist أو Netlify أو خادم المسجد) فيه الإعدادات أو جدول المواقيت أو الإعلانات، فتقرؤه الشاشة كل فترة وتطبّقه دون إعادة تثبيت. يقبل ملف التحديث، والنسخة الاحتياطية، وجدول CSV. آخر نسخة ناجحة تبقى مطبّقة إن انقطع الإنترنت. أحجام الشاشة واتجاهها لا تتغيّر.</p>
+      <div class="grid">
+        <label>رابط ملف التحديث<input data-k="feedUrl" id="feedUrl" placeholder="https://raw.githubusercontent.com/.../mosque.json" style="direction:ltr"></label>
+        <label>يُفحص كل (دقيقة)<input type="number" min="5" max="1440" data-k="feedEveryMinutes"></label>
+      </div>
+      <div class="row">
+        <button type="button" id="feedTest">اختبار الرابط الآن</button>
+        <button type="button" id="feedTemplate" class="lite">تنزيل ملف تحديث من إعدادات هذه الشاشة</button>
+      </div>
+      <p class="hint" id="feedStatus"></p>
+      <h2 style="margin-top:18px">عدة شاشات في المسجد <span class="new">الإصدار ١٣</span></h2>
+      <p class="hint" style="margin-top:0">اجعل شاشة واحدة «رئيسية» (تطبيق أندرويد أو جهاز يعمل عليه server.js)، والبقية «تابعة» تكتب عنوان الرئيسية. التابعة تأخذ منها كل ٢٠ ثانية الإعدادات والإعلانات والجدول الرسمي والوقت الدقيق، عبر الواي فاي ولو دون إنترنت، وتبقى أحجام كل شاشة واتجاهها خاصة بها.</p>
+      <div class="grid">
+        <label>دور هذه الشاشة<select data-k="screenRole" id="screenRole"><option value="single">مستقلة</option><option value="master">رئيسية: تتبعها الشاشات الأخرى</option><option value="follower">تابعة: تأخذ من الشاشة الرئيسية</option></select></label>
+        <label id="masterUrlRow">عنوان الشاشة الرئيسية<input data-k="masterUrl" placeholder="192.168.1.20:8787" style="direction:ltr"></label>
+        <label>اسم هذه الشاشة (اختياري)<input data-k="screenName" placeholder="القاعة، الساحة، مصلى النساء"></label>
+        <label>تنبيه قبل انتهاء الجدول الرسمي (يوماً، ٠ = إيقاف)<input type="number" min="0" max="60" data-k="tableWarnDays"></label>
+      </div>
+      <p class="hint" id="roleHint"></p>
+    </section>
+
+    <section data-tab="system" id="logSec">
+      <h2>سجل الأخطاء والأحداث <span class="new">الإصدار ١٣</span></h2>
+      <p class="hint" style="margin-top:0">آخر ٣٠٠ حدث على هذا الجهاز: الأخطاء، وإعادة التشغيل التلقائية، وانقطاع الشبكة، والتحديثات الواصلة، وانحراف الساعة، وانتهاء الجدول الرسمي. أرسله للدعم إن ظهرت مشكلة.</p>
+      <pre id="logBox" style="direction:rtl;text-align:right;white-space:pre-wrap;max-height:260px;overflow:auto;background:rgba(0,0,0,.05);padding:10px;border-radius:10px;font-size:13px;line-height:1.7"></pre>
+      <div class="row">
+        <button type="button" id="logRefresh" class="lite">تحديث</button>
+        <button type="button" id="logDownload">تنزيل السجل</button>
+        <button type="button" id="logClear" style="background:#a33a2a">مسح السجل</button>
+      </div>
+    </section>
+
     <section data-tab="system">
       <h2>النسخ الاحتياطي ونقل الإعدادات <span class="new">الإصدار ١٠</span></h2>
       <p class="hint" style="margin-top:0">ملف واحد فيه الإعدادات والإعلانات والجدول الرسمي المستورد. استعادته على شاشة جديدة تنقل كل شيء دفعة واحدة. (الملفات الكبيرة كالخلفيات المرفوعة وتسجيل الأذان تبقى في جهازها.)</p>
@@ -698,6 +753,9 @@
   <script src="js/adhkar-data.js"></script>
   <script src="js/fatwa.js"></script>
   <script src="js/backup.js"></script>
+  <script src="js/errlog.js"></script>
+  <script src="js/feed.js"></script>
+  <script src="js/themes.js"></script>
   <script>
     // أسماء السور في قوائم النطاق
     document.querySelectorAll(".surahSel").forEach(function (sel) {
@@ -1050,17 +1108,23 @@
     var REMOTE = /^https?:$/.test(location.protocol) && !!window.fetch;
     var pinEl = document.getElementById("pin");
     try { pinEl.value = localStorage.getItem("mosqueClock.pin") || ""; } catch (e) {}
+    // الإصدار ١٣: الشاشة الرئيسية ترسل جدولها الرسمي مع الإعدادات لتأخذه الشاشات التابعة
+    function withTable(o) {
+      var tb = o.screenRole === "master" && PrayerTimes.imported();
+      if (!tb) return o;
+      var c = JSON.parse(JSON.stringify(o)); c._table = tb; return c;
+    }
     function pushRemote() {
       if (!REMOTE) return Promise.resolve(null);
       try { localStorage.setItem("mosqueClock.pin", pinEl.value); } catch (e) {}
-      return fetch("api/settings", { method: "POST", headers: { "Content-Type": "application/json", "X-Pin": pinEl.value }, body: JSON.stringify(S) })
+      return fetch("api/settings", { method: "POST", headers: { "Content-Type": "application/json", "X-Pin": pinEl.value }, body: JSON.stringify(withTable(S)) })
         .then(function (r) { return r.status === 403 ? "pin" : r.ok ? "ok" : "err"; }).catch(function () { return null; });
     }
     if (REMOTE) {
       fetch("api/settings", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
         if (!j) return;
         document.getElementById("remoteSec").hidden = false;
-        if (j.settings) { S = ClockConfig.merge(window.CLOCK_DEFAULTS, j.settings); fill(); }
+        if (j.settings) { delete j.settings._table; S = ClockConfig.merge(window.CLOCK_DEFAULTS, j.settings); fill(); }
       }).catch(function () {});
     }
 
@@ -1086,7 +1150,7 @@
       var okLocal = ClockConfig.save(S);
       // الإصدار ١٠: داخل تطبيق أندرويد تُحدَّث نسخة لوحة الجوال أيضاً كي لا يرسل الجوال إعدادات قديمة
       var AC = window.MC_EMBEDDED && window.AndroidClock;
-      if (AC && typeof AC.remotePut === "function") { try { var rv = AC.remotePut(JSON.stringify(S)); if (rv) localStorage.setItem("mosqueClock.remoteRev", String(rv)); } catch (e) {} }
+      if (AC && typeof AC.remotePut === "function") { try { var rv = AC.remotePut(JSON.stringify(withTable(S))); if (rv) localStorage.setItem("mosqueClock.remoteRev", String(rv)); } catch (e) {} }
       pushRemote().then(function (r) {
         toast(r === "ok" ? "تم الحفظ وأُرسل إلى الشاشة" : r === "pin" ? "حُفظ هنا، لكن الرمز السري غير صحيح فلم يصل للشاشة" : r === "err" ? "حُفظ هنا، وتعذّر الإرسال للشاشة" : okLocal ? "تم الحفظ" : "تعذّر الحفظ في هذا المتصفح");
       });
@@ -1136,6 +1200,69 @@
         } catch (err) { toast("ملف غير صالح"); }
       });
     };
+    // ——— الإصدار ١٣: التحديث عن بُعد وعدة شاشات وسجل الأخطاء والمظهر المريح ———
+    (function () {
+      var $ = function (id) { return document.getElementById(id); };
+      function ar(x) { return String(x).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[d]; }).replace(/\.(?=[٠-٩])/g, "٫"); }
+      function ago(t) { if (!t) return ""; var m = Math.round((Date.now() - t) / 60000); return m < 1 ? "الآن" : m < 60 ? "قبل " + ar(m) + " دقيقة" : m < 1440 ? "قبل " + ar(Math.round(m / 60)) + " ساعة" : "قبل " + ar(Math.round(m / 1440)) + " يوم"; }
+      function feedStatus() {
+        var st = {}; try { st = JSON.parse(localStorage.getItem("mosqueClock.feedState") || "{}"); } catch (e) {}
+        var out = [];
+        if (st.url) out.push("ملف التحديث: " + (st.url.ok ? "آخر نجاح " + ago(st.url.ok) + (st.url.info ? " (" + st.url.info + ")" : "") : "لم ينجح بعد") + (st.url.err && st.url.errAt > (st.url.ok || 0) ? " • آخر خطأ: " + st.url.err : ""));
+        if (st.master) out.push("الشاشة الرئيسية: " + (st.master.ok ? "متصلة " + ago(st.master.ok) : "لم تتصل بعد") + (st.master.err && st.master.errAt > (st.master.ok || 0) ? " • " + st.master.err : ""));
+        $("feedStatus").textContent = out.join(" — ");
+      }
+      feedStatus(); setInterval(feedStatus, 15000);
+      $("feedTest").onclick = function () {
+        var url = $("feedUrl").value.trim(); if (!url) return toast("اكتب الرابط أولاً");
+        $("feedStatus").textContent = "جارٍ الفحص…";
+        fetch(url + (url.indexOf("?") < 0 ? "?" : "&") + "t=" + Date.now(), { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("الخادم أجاب " + r.status); return r.text(); })
+          .then(function (txt) {
+            var p = ClockFeed.parse(txt, PrayerTimes), parts = [];
+            if (p.settings) parts.push(ar(Object.keys(p.settings).filter(function (k) { return ClockFeed.LOCAL.indexOf(k) < 0; }).length) + " إعداداً");
+            if (p.table) { var c = ClockFeed.coverage(p.table, new Date()); parts.push("جدول " + ar(Object.keys(p.table).length) + " يوماً" + (c.today ? " (يغطي " + ar(c.daysLeft) + " يوماً من اليوم)" : " (لا يشمل اليوم!)")); }
+            if (p.announcements) parts.push(ar(p.announcements.length) + " إعلاناً (" + (p.annMode === "replace" ? "تحلّ محل الحالية" : "تُضاف") + ")");
+            $("feedStatus").textContent = "✓ الرابط يعمل، وفيه: " + parts.join("، ") + ". احفظ لتطبّقه الشاشة خلال دقائق.";
+          }).catch(function (e) {
+            $("feedStatus").textContent = "✗ " + (e && e.message || "تعذّر الاتصال") + (/Failed to fetch|NetworkError|Load failed/.test(String(e && e.message)) ? " (الرابط لا يسمح بالقراءة من صفحة أخرى CORS، أو لا إنترنت. روابط GitHub raw وGist وNetlify تعمل)" : "");
+          });
+      };
+      $("feedTemplate").onclick = function () {
+        read();
+        var ann = null; try { ann = JSON.parse(localStorage.getItem("mosqueClock.ann.v1") || "null"); } catch (e) {}
+        download("mosque-clock-feed.json", JSON.stringify(ClockFeed.build(S, ann, PrayerTimes.imported()), null, 2), "application/json");
+        toast("نُزّل الملف: عدّله وارفعه، ثم ضع رابطه هنا");
+      };
+      function roleUI() {
+        var r = $("screenRole").value, A = window.MC_EMBEDDED && window.AndroidClock, urls = [];
+        $("masterUrlRow").style.display = r === "follower" ? "" : "none";
+        if (r === "master") {
+          if (A && A.remoteInfo) { try { urls = JSON.parse(A.remoteInfo()).urls || []; } catch (e) {} }
+          $("roleHint").textContent = "اكتب في كل شاشة تابعة عنوان هذه الشاشة: " + (urls.length ? urls.join(" أو ") : "عنوانها في الشبكة مع المنفذ (8787 في تطبيق أندرويد، أو 8080 مع server.js)") + ". تأكد أن «التحكم من الجوال» مفعّل فيها.";
+          if (!urls.length && /^https?:$/.test(location.protocol)) fetch("api/info").then(function (r) { return r.json(); }).then(function (j) { if (j.urls && j.urls.length) $("roleHint").textContent = "اكتب في كل شاشة تابعة عنوان هذه الشاشة: " + j.urls.join(" أو "); }).catch(function () {});
+        } else if (r === "follower") $("roleHint").textContent = "في الشاشة التابعة تبقى الأحجام والاتجاه ومسافة الرؤية خاصة بها، وكل ما عداها يأتي من الشاشة الرئيسية (فلا تعدّل إعداداتها المشتركة هنا).";
+        else $("roleHint").textContent = "";
+      }
+      $("screenRole").addEventListener("change", roleUI); setTimeout(roleUI, 0);
+      function logUI() { $("logBox").textContent = window.ClockLog ? (ClockLog.text().split("\n").reverse().join("\n") || "السجل فارغ") : ""; }
+      $("logRefresh").onclick = function () { ClockLog._reset(); logUI(); };
+      $("logDownload").onclick = function () { ClockLog._reset(); download("mosque-clock-log.txt", ClockLog.text() || "", "text/plain;charset=utf-8"); };
+      $("logClear").onclick = function () { if (confirm("مسح السجل؟")) { ClockLog.clear(); logUI(); } };
+      logUI();
+      // مسافة الرؤية: تقرير المعاينة الحية
+      function distUI(rep) {
+        var el = $("distRes"); read();
+        var need = ClockThemes.distNeed(S, 1920, 1080);
+        if (!need) { el.textContent = "اكتب المسافة ومقاس الشاشة لتُحسب الأحجام. القاعدة: ارتفاع الرقم ≥ المسافة ÷ ٢٠٠ (٥ سم لكل ١٠ أمتار)."; return; }
+        var t = "لمسافة " + ar(S.viewDistance) + " م يلزم أن يكون ارتفاع أوقات الصلوات " + ar(need.digitCm) + " سم على الأقل (ارتفاع الشاشة الأفقية " + ar(need.screenCm) + " سم).";
+        if (rep && rep.dist) t += rep.dist.to > rep.dist.from ? " كُبّرت بطاقات الصلوات إلى " + ar(Math.round(rep.dist.to * 100)) + "٪" + (rep.dist.capped ? " وهو الحد الأعلى؛ الشاشة صغيرة لهذه المسافة فاختر شاشة أكبر أو وضع المسجد الواسع" : "") + "." : " الأحجام الحالية كافية ✓";
+        if (rep && rep.reduced && rep.reduced.indexOf("prayers") >= 0) t += " (قلّصتها الملاءمة الذكية لمنع التداخل؛ جرّب توزيع «بطاقات» أو «شريط سفلي».)";
+        el.textContent = t;
+      }
+      addEventListener("message", function (e) { if (e.data && e.data.type === "fit") distUI(e.data.report); });
+      document.getElementById("comfortSec").addEventListener("input", function () { distUI(null); });
+      setTimeout(function () { distUI(null); }, 0);
+    })();
     // ——— الجدول الرسمي ———
     var csvRes = document.getElementById("csvResult");
     function parsed() {

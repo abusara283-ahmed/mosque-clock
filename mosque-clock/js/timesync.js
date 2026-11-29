@@ -5,7 +5,7 @@
  * الإصدار ١١: في تطبيق أندرويد يُقاس الانحراف بـ SNTP أصلي، وتظهر شارة إن زاد عن ثانية، وتُكشف قفزات ساعة الجهاز.
  */
 (function () {
-  var offset = 0, lastSync = null, source = "device";
+  var offset = 0, lastSync = null, source = "device", custom = "";
   var KEY = "mosqueClock.clockOffset";
   try { offset = +localStorage.getItem(KEY) || 0; } catch (e) {}
 
@@ -32,6 +32,7 @@
     var amount = abs >= 120000 ? ar(Math.round(abs / 60000)) + " دقيقة" : ar(secs) + " ثانية";
     var txt = "ساعة الجهاز " + (m.offset > 0 ? "متأخرة " : "متقدمة ") + amount + (m.applied ? " • صُحّح العرض تلقائياً" : "");
     ClockHealth.set("drift", txt, abs >= 60000 ? "bad" : "warn");
+    if (window.ClockLog) ClockLog.add("time", txt + " (" + (m.src || "") + ")");
     // الفرق الصغير المصحَّح لا يستحق شارة دائمة
     if (m.applied && abs < 60000) setTimeout(function () { if (drift === m) ClockHealth.set("drift", ""); }, 3 * 60000);
   }
@@ -68,7 +69,17 @@
   }, 5000);
 
   function sync() {
-    if (androidSync()) return;
+    if (androidSync() && (lastAndroidAt || !custom)) return;
+    // الإصدار ١٣: الشاشة التابعة بلا توقيت إنترنت تأخذ الوقت من الشاشة الرئيسية في الشبكة المحلية
+    if (custom && window.fetch) {
+      measure(custom, true).then(function (m) {
+        offset = Math.abs(m.offset) > 1000 && m.rtt < 1500 ? Math.round(m.offset) : 0;
+        lastSync = Date.now(); source = "master";
+        try { localStorage.setItem(KEY, String(offset)); } catch (e) {}
+        report({ offset: m.offset, rtt: m.rtt, src: "master", applied: !!offset });
+      }).catch(function () {});
+      return;
+    }
     if (!/^https?:$/.test(location.protocol) || !window.fetch) return;
     // أولاً: وقت دقيق بالملّي ثانية من server.js، وإلا ترويسة Date من أي خادم (دقة ثانية)
     measure("api/time", true).then(function (m) { m.src = "server"; return m; })
@@ -87,7 +98,8 @@
   window.ClockSync = {
     now: function () { return Date.now() + offset; },
     info: function () { return { offset: offset, lastSync: lastSync, source: source, drift: drift }; },
-    sync: sync
+    sync: sync,
+    setSource: function (url) { url = url || ""; if (url === custom) return; custom = url; sync(); }
   };
   setTimeout(sync, 1500); // بعد تحميل المراقبة الذاتية لتظهر الشارة
   setInterval(sync, 3600 * 1000); // الإصدار ١١: كل ساعة بدل ست ساعات

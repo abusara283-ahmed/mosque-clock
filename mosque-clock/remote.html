@@ -43,7 +43,7 @@
     .days { display: flex; flex-wrap: wrap; gap: 6px; }
     .days label { display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--text); font-size: 14px; cursor: pointer; }
     .days input { display: none; } .days label:has(input:checked) { background: var(--acc); color: #fff; border-color: var(--acc); }
-    .pill.k-alert { background: #fbecd6; color: #8a4f0c; } .pill.k-dua { background: #dff2ea; color: #1f6f5c; } .pill.k-lesson { background: #e1ebf8; color: #24508f; } .pill.k-condolence { background: #e6e7e9; color: #3d4247; }
+    .pill.k-alert { background: #fbecd6; color: #8a4f0c; } .pill.k-dua { background: #dff2ea; color: #1f6f5c; } .pill.k-lesson { background: #e1ebf8; color: #24508f; } .pill.k-condolence, .pill.k-obituary { background: #e6e7e9; color: #3d4247; }
     .empty { text-align: center; color: var(--muted); padding: 30px 10px; }
   </style>
   <style>
@@ -93,23 +93,59 @@
       <h2>إعلان سريع</h2>
       <label>النص<textarea id="aText" placeholder="مثل: درس في الفقه بعد صلاة المغرب" style="min-height:80px"></textarea></label>
       <div class="two">
-        <label>النوع<select id="aKind"><option value="info">إعلان</option><option value="alert">تنبيه</option><option value="lesson">درس</option><option value="dua">دعاء</option><option value="condolence">تعزية</option><option value="urgent">عاجل</option></select></label>
-        <label>حتى تاريخ (اختياري)<input id="aTo" type="date" style="direction:ltr"></label>
+        <label>النوع<select id="aKind"><option value="info">إعلان</option><option value="alert">تنبيه</option><option value="lesson">درس</option><option value="dua">دعاء</option><option value="condolence">تعزية</option><option value="obituary">إعلان وفاة (هادئ)</option><option value="urgent">عاجل</option></select></label>
+        <label>مكان العرض<select id="aShow"><option value="auto">تلقائي</option><option value="both">الشاشة والشريط</option><option value="screen">الشاشة الكاملة</option><option value="ticker">الشريط فقط</option></select></label>
+      </div>
+      <div class="two">
+        <label>من تاريخ (اختياري)<input id="aFrom" type="date" style="direction:ltr"></label>
+        <label>حتى تاريخ (ينتهي بعده)<input id="aTo" type="date" style="direction:ltr"></label>
+      </div>
+      <div class="two">
+        <label>من الساعة (اختياري)<input id="aTimeFrom" type="time" style="direction:ltr"></label>
+        <label>إلى الساعة<input id="aTimeTo" type="time" style="direction:ltr"></label>
       </div>
       <button id="aAdd" class="light">+ إضافة إلى القائمة</button>
       <div id="anns"></div>
+    </div>
+
+    <div class="card" id="obitCard">
+      <h2>إعلان وفاة (بنمط هادئ) <span class="pill k-condolence">جديد ١٣</span></h2>
+      <label>اسم المتوفى<input id="oName" placeholder="مثل: الحاج سالم بن علي الهطالي"></label>
+      <div class="two">
+        <label>الضمير<select id="oG"><option value="m">عليه (رجل)</option><option value="f">عليها (امرأة)</option></select></label>
+        <label>صلاة الجنازة بعد<select id="oPrayer"><option value="">لا تُذكر</option><option value="الفجر">صلاة الفجر</option><option value="الظهر">صلاة الظهر</option><option value="العصر">صلاة العصر</option><option value="المغرب">صلاة المغرب</option><option value="العشاء">صلاة العشاء</option></select></label>
+      </div>
+      <div class="two">
+        <label>يوم الصلاة<input id="oDay" type="date" style="direction:ltr"></label>
+        <label>الدفن في (اختياري)<input id="oBurial" placeholder="مقبرة ..."></label>
+      </div>
+      <label>العزاء (اختياري)<input id="oAzaa" placeholder="مثل: في منزل الفقيد بالحي، ثلاثة أيام"></label>
+      <label>يبقى ظاهراً (أيام)<input id="oDays" type="number" min="1" max="7" value="3" style="direction:ltr"></label>
+      <button id="oAdd" class="light">+ إضافة إعلان الوفاة</button>
+      <p class="empty" style="margin-top:6px">يظهر بخلفية رمادية هادئة بلا زخرفة ولا حركة، وفي الشريط بلون التعزية، ثم ينتهي وحده.</p>
+    </div>
+
+    <div class="card">
+      <h2>تحديث شامل من ملف <span class="pill">جديد ١٣</span></h2>
+      <p class="empty" style="text-align:right">اختر ملفاً من جوالك: جدول مواقيت الوزارة (CSV)، أو نسخة احتياطية، أو ملف تحديث. يُدمج مع ما فوق ثم اضغط «إرسال إلى الشاشة».</p>
+      <button id="fBtn" class="light">اختيار ملف</button>
+      <input type="file" id="fFile" accept=".json,.csv,.txt,application/json,text/csv" hidden>
+      <p id="fRes" class="empty" style="text-align:right"></p>
     </div>
   </main>
   <div class="bottom"><button id="save">إرسال إلى الشاشة</button></div>
   <div id="toast"></div>
   <script src="js/settings-defaults.js"></script>
   <script src="js/config.js"></script>
+  <script src="data/prayer-table.js"></script>
+  <script src="js/prayertimes.js"></script>
+  <script src="js/feed.js"></script>
   <script>
   (function () {
     var $ = function (id) { return document.getElementById(id); };
     var PINKEY = "mosqueClock.pin";
     var P = [["fajr", "الفجر"], ["dhuhr", "الظهر"], ["asr", "العصر"], ["maghrib", "المغرب"], ["isha", "العشاء"]];
-    var KIND = { info: "إعلان", alert: "تنبيه", lesson: "درس", dua: "دعاء", condolence: "تعزية", urgent: "عاجل" };
+    var KIND = { info: "إعلان", alert: "تنبيه", lesson: "درس", dua: "دعاء", condolence: "تعزية", obituary: "وفاة", urgent: "عاجل" };
     var S = null, anns = [];
     function toast(m) { var t = $("toast"); t.textContent = m; t.classList.add("show"); setTimeout(function () { t.classList.remove("show"); }, 2400); }
     function esc(s) { return String(s || "").replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -149,8 +185,43 @@
     $("aAdd").onclick = function () {
       var txt = $("aText").value.trim(); if (!txt) return toast("اكتب نص الإعلان");
       var k = $("aKind").value;
-      anns.unshift({ id: uid(), title: "", text: txt, kind: k === "urgent" ? "info" : k, urgent: k === "urgent", priority: k === "urgent" ? 3 : 1, from: "", to: $("aTo").value || "", enabled: true, show: "auto" });
+      var from = $("aFrom").value || "", to = $("aTo").value || "";
+      if (from && to && to < from) return toast("تاريخ الانتهاء قبل تاريخ البداية");
+      anns.unshift({ id: uid(), title: "", text: txt, kind: k === "urgent" ? "info" : k, urgent: k === "urgent", priority: k === "urgent" ? 3 : 1, from: from, to: to,
+        timeFrom: $("aTimeFrom").value || "", timeTo: $("aTimeTo").value || "", enabled: true, show: $("aShow").value || "auto" });
       $("aText").value = ""; renderAnns(); toast("أُضيف، اضغط «إرسال إلى الشاشة»");
+    };
+    // الإصدار ١٣: إعلان الوفاة
+    function ymd(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+    $("oDay").value = ymd(new Date());
+    $("oAdd").onclick = function () {
+      var name = $("oName").value.trim(); if (!name) return toast("اكتب اسم المتوفى");
+      var f = $("oG").value === "f", parts = [], pr = $("oPrayer").value, day = $("oDay").value, today = ymd(new Date());
+      if (pr) parts.push("الصلاة " + (f ? "عليها" : "عليه") + " بعد صلاة " + pr + (day && day !== today ? " يوم " + day.split("-").reverse().join("/") : " اليوم"));
+      if ($("oBurial").value.trim()) parts.push("والدفن في " + $("oBurial").value.trim());
+      if ($("oAzaa").value.trim()) parts.push("والعزاء " + $("oAzaa").value.trim());
+      parts.push((f ? "رحمها" : "رحمه") + " الله وأسكن" + (f ? "ها" : "ه") + " فسيح جناته");
+      var end = new Date(); end.setDate(end.getDate() + Math.max(1, Math.min(7, +$("oDays").value || 3)) - 1);
+      anns.unshift({ id: uid(), title: (f ? "انتقلت" : "انتقل") + " إلى رحمة الله تعالى " + name, text: parts.join("، "), kind: "obituary", urgent: false, priority: 2,
+        from: today, to: ymd(end), enabled: true, show: "both" });
+      $("oName").value = ""; $("oBurial").value = ""; $("oAzaa").value = "";
+      renderAnns(); toast("أُضيف إعلان الوفاة، اضغط «إرسال إلى الشاشة»");
+    };
+    // الإصدار ١٣: تحديث شامل من ملف (جدول CSV أو نسخة احتياطية أو ملف تحديث)
+    $("fBtn").onclick = function () { $("fFile").click(); };
+    $("fFile").onchange = function (e) {
+      var file = e.target.files[0]; if (!file) return;
+      if (!S) return toast("اتصل بالشاشة أولاً");
+      file.text().then(function (txt) {
+        try {
+          var p = ClockFeed.parse(txt, window.PrayerTimes), done = [];
+          if (p.settings) { var keepTable = S._table; S = ClockFeed.applyTo(S, p, ClockConfig.merge, window.CLOCK_DEFAULTS); if (keepTable && !p.table) S._table = keepTable; done.push("الإعدادات"); renderIq(); $("khutbaTopic").value = S.khutbaTopic || ""; $("khatib").value = S.khatib || ""; }
+          if (p.table) { S._table = p.table; S.useTable = true; done.push("جدول المواقيت (" + Object.keys(p.table).length + " يوماً)"); }
+          if (p.announcements) { anns = ClockFeed.mergeAnnouncements(anns, p.announcements, p.annMode).map(function (a) { if (a.src === "feed") delete a.src; return a; }); renderAnns(); done.push("الإعلانات (" + p.announcements.length + ")"); }
+          $("fRes").textContent = "جاهز للإرسال: " + done.join("، ");
+          toast("قُرئ الملف، اضغط «إرسال إلى الشاشة»");
+        } catch (err) { $("fRes").textContent = "تعذّرت قراءة الملف: " + (err && err.message || ""); }
+      });
     };
 
     var lSizeTouched = false;

@@ -211,7 +211,7 @@ body:not(.kh-prayer) .overlay:not(.calm) { transition: background 1.2s; }
 .tk-item.k-alert i { background: #b86b12; border-color: #f3c278; color: #fff; }
 .tk-item.k-dua i { background: #1f6f5c; border-color: #8fd3bd; color: #fff; }
 .tk-item.k-lesson i { background: #24508f; border-color: #9cc0f2; color: #fff; }
-.tk-item.k-condolence i { background: #4a4f55; border-color: #b9bec4; color: #fff; }
+.tk-item.k-condolence i, .tk-item.k-obituary i { background: #4a4f55; border-color: #b9bec4; color: #fff; }
 .tk-item.k-urgent i { background: #a32a1c; border-color: #ffb4a6; color: #fff; }
 .ticker[data-tone="urgent"] .tag { background: #a32a1c; border-color: #ffb4a6; color: #fff; }
 .ticker[data-tone="mourn"] { background: #2d3237 !important; color: #e4e6e8 !important; }

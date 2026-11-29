@@ -275,8 +275,9 @@ final class RemoteServer {
     }
     private static void send(OutputStream out, int code, String type, byte[] data) throws IOException {
         String reason = code == 200 ? "OK" : code == 403 ? "Forbidden" : code == 404 ? "Not Found" : code == 400 ? "Bad Request" : "Error";
+        // الإصدار ١٣: Access-Control-Allow-Origin لتقرأ الشاشات التابعة الإعدادات والإعلانات والوقت من هذه الشاشة الرئيسية
         String head = "HTTP/1.1 " + code + " " + reason + "\r\nContent-Type: " + type + "\r\nContent-Length: " + data.length +
-                "\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n";
+                "\r\nCache-Control: no-store\r\nAccess-Control-Allow-Origin: *\r\nConnection: close\r\n\r\n";
         out.write(head.getBytes(StandardCharsets.UTF_8));
         out.write(data);
         out.flush();

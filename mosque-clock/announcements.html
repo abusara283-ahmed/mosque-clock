@@ -46,7 +46,7 @@
     .days { display: flex; flex-wrap: wrap; gap: 6px; }
     .days label { display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--text); font-size: 14px; cursor: pointer; }
     .days input { display: none; } .days label:has(input:checked) { background: var(--acc); color: #fff; border-color: var(--acc); }
-    .pill.k-alert { background: #fbecd6; color: #8a4f0c; } .pill.k-dua { background: #dff2ea; color: #1f6f5c; } .pill.k-lesson { background: #e1ebf8; color: #24508f; } .pill.k-condolence { background: #e6e7e9; color: #3d4247; }
+    .pill.k-alert { background: #fbecd6; color: #8a4f0c; } .pill.k-dua { background: #dff2ea; color: #1f6f5c; } .pill.k-lesson { background: #e1ebf8; color: #24508f; } .pill.k-condolence, .pill.k-obituary { background: #e6e7e9; color: #3d4247; }
     .empty { text-align: center; color: var(--muted); padding: 30px 10px; }
   </style>
 </head>
@@ -69,7 +69,7 @@
         <label>إلى تاريخ<input id="fTo" type="date"></label>
       </div>
       <div class="two">
-        <label>النوع<select id="fKind"><option value="info">إعلان</option><option value="alert">تنبيه</option><option value="dua">دعاء</option><option value="lesson">درس</option><option value="condolence">تعزية</option><option value="urgent">عاجل</option></select></label>
+        <label>النوع<select id="fKind"><option value="info">إعلان</option><option value="alert">تنبيه</option><option value="dua">دعاء</option><option value="lesson">درس</option><option value="condolence">تعزية</option><option value="obituary">إعلان وفاة (هادئ)</option><option value="urgent">عاجل</option></select></label>
         <label>الأولوية<select id="fPriority"><option value="1">عادية</option><option value="2">مهم (يتكرر مرتين)</option><option value="3">مهم جداً (ثلاث مرات ويتقدّم)</option></select></label>
       </div>
       <label>أين يظهر<select id="fShow"><option value="auto">حسب الإعداد العام</option><option value="ticker">الشريط المتحرك فقط</option><option value="screen">الشاشة الكاملة فقط</option><option value="both">الاثنان</option></select></label>

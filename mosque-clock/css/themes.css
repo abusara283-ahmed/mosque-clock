@@ -1,0 +1,75 @@
+/* الإصدار ١٣: الثيمات الموسمية، التباين العالي، القاعة الواسعة، الخط الموحّد، الدفء الليلي، قوس التقدّم، التلاشي */
+
+/* ——— الثيمات الموسمية (تحلّ محل ألوان وقت اليوم في رمضان والعيد والجمعة) ——— */
+body[data-season="ramadan"] {
+  --bg1: #090826; --bg2: #231b4e; --card: rgba(255,255,255,.055); --line: rgba(226,191,110,.34);
+  --gold: #e2bf6e; --gold2: #f7e2a8; --text: #f5f1fb; --muted: #b6addb; --hl: #e2bf6e; --hl-text: #120f33;
+}
+body[data-season="eid"] {
+  --bg1: #052019; --bg2: #0f4a3a; --card: rgba(255,255,255,.06); --line: rgba(240,206,120,.36);
+  --gold: #f0ce78; --gold2: #fff0bd; --text: #fbf7ea; --muted: #b9d6c8; --hl: #f0ce78; --hl-text: #052019;
+}
+body[data-season="friday"] {
+  --bg1: #06241f; --bg2: #0c3d33; --card: rgba(255,255,255,.055); --line: rgba(214,178,94,.3);
+  --gold: #d9b562; --gold2: #f3dc9f; --text: #f6f1e4; --muted: #a9c2b7; --hl: #d9b562; --hl-text: #06241f;
+}
+.hero-orn { position: absolute; top: 8%; bottom: 8%; left: 34%; right: 34%; z-index: 0; pointer-events: none; color: var(--gold); opacity: .2; display: flex; align-items: center; justify-content: center; }
+.hero-orn svg { height: 100%; width: auto; max-width: 100%; display: block; }
+body[data-season="eid"] .hero-orn { opacity: .24; }
+body.mihrab[data-layout="side"] .hero-orn { opacity: .32; } /* في نافذة المحراب وسط البطاقة فارغ */
+body.mihrab[data-layout="side"][data-season="eid"] .hero-orn { opacity: .38; }
+body.kh-quiet .hero-orn, body.hc .hero-orn { display: none; }
+body[data-season] .hero { box-shadow: inset 0 0 0 1px var(--line), 0 0 4vh rgba(0,0,0,.15); }
+body[data-season="ramadan"] .hero { background-image: linear-gradient(120deg, rgba(60,45,140,.35), rgba(20,16,60,.25)); }
+body[data-season="eid"] .hero { background-image: linear-gradient(120deg, rgba(30,120,90,.35), rgba(10,60,45,.25)); }
+body[data-season="friday"] .hero { background-image: linear-gradient(120deg, rgba(20,90,70,.3), rgba(8,50,40,.2)); }
+
+/* ——— تباين عالٍ: أبيض ناصع على أسود، بلا شفافية ولا خلفيات مصورة ——— */
+body.hc { --bg1: #000; --bg2: #000; --card: #0b0b0b; --line: rgba(255,255,255,.55); --text: #fff; --muted: #e4e4e4; --gold: #ffd54a; --gold2: #ffe68c; --hl: #ffd54a; --hl-text: #000; background: #000; }
+body.hc #bg, body.hc .aura, body.hc .spattern { display: none !important; }
+body.hc * { text-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+body.hc .clock-box .clock { --clock-color: #fff; }
+body.hc .p { background: #0b0b0b !important; border: 2px solid rgba(255,255,255,.45) !important; }
+body.hc .p.done { opacity: .72 !important; }
+body.hc .p.is-next { background: #ffd54a !important; border-color: #ffd54a !important; }
+body.hc .p.is-next * { color: #000 !important; }
+body.hc .hero { background: #0b0b0b !important; border: 2px solid rgba(255,255,255,.45) !important; }
+body.hc .top .mosque-name, body.hc .dates, body.hc .hero-head { color: #fff !important; }
+
+/* ——— القاعة الواسعة: عناصر ثانوية أقل لتتسع الأرقام ——— */
+body.bighall .dayline, body.bighall .wx, body.bighall .en, body.bighall .hero-head .en { display: none !important; }
+body.bighall .p .adhan, body.bighall .hero-count { font-weight: 800; }
+
+/* ——— خط موحّد: الكوفي للواجهة كلها، والآيات والأذكار بخط النسخ والمصحف ——— */
+body.font-unified { --font-text: var(--font-head); }
+body.font-unified .slide-text, body.font-unified .ov-big.adhkar { font-family: "Naskh", "Traditional Arabic", serif; }
+
+/* ——— الدفء الليلي: طبقة برتقالية خافتة بمزج الضرب (تقلل الأزرق ولا تحجب شيئاً)، تتدرج ببطء ——— */
+#warm { position: fixed; inset: 0; z-index: 79; pointer-events: none; opacity: 0; background: #ff9b45; mix-blend-mode: multiply; transition: opacity 90s linear; }
+body.perf-saver #warm, body.lite #warm { mix-blend-mode: normal; background: rgba(255,140,40,.32); }
+
+/* ——— قوس التقدّم حول بطاقة الصلاة القادمة ——— */
+.hero { position: relative; }
+.hero-arc { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 0; transform: scaleX(-1); } /* يبدأ من أعلى اليمين كالكتابة العربية */
+.hero-arc rect { fill: none; stroke-width: 3; vector-effect: non-scaling-stroke; }
+.hero-arc .ha-bg { stroke: rgba(255,255,255,.07); }
+.hero-arc .ha-fg { stroke: var(--gold); stroke-linecap: round; opacity: .85; transition: stroke-dasharray 1.2s linear, stroke .6s; }
+.hero-arc.near .ha-fg { stroke: var(--gold2); opacity: 1; }
+body.no-arc .hero-arc, body.kh-quiet .hero-arc { display: none; }
+.hero > :not(.hero-arc):not(.hero-orn) { position: relative; z-index: 1; }
+
+/* ——— تلاشٍ ناعم عند تبدّل التوزيع ——— */
+@keyframes boardIn { from { opacity: 0; } to { opacity: 1; } }
+#board.swap-in { animation: boardIn .8s ease-out; }
+body.fade-soft .overlay { transition: opacity .6s ease; }
+
+/* ——— إعلان الوفاة والتعزية: رمادي دافئ هادئ، بلا أشعة ولا زخرفة ولا حركة ——— */
+.overlay.mourn { background: radial-gradient(80vmax 70vmax at 50% 40%, #2a2b2e, #121315 75%) !important; }
+.overlay.mourn .rays, .overlay.mourn .rosette, .overlay.mourn .ov-arch, .overlay.mourn::after, .overlay.mourn::before { display: none !important; }
+.overlay.mourn, .overlay.mourn * { animation: none !important; }
+.overlay.mourn .ov-title { color: #bfc2c6 !important; font-family: var(--font-text); }
+.overlay.mourn .ov-big { color: #ece8df !important; text-shadow: none !important; }
+.overlay.mourn .ov-big.obit { white-space: pre-line; font-family: var(--font-text); font-weight: 400; font-size: 5.2vmin; line-height: 1.9; }
+.overlay.mourn .ov-big.obit::first-line { font-size: 1.25em; font-weight: 700; color: #fff; }
+.overlay.mourn .ov-dots i.on { background: #bfc2c6 !important; }
+.overlay.mourn .ov-prog i { background: #8c9096 !important; }
