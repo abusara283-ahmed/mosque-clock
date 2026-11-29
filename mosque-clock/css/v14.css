@@ -145,6 +145,6 @@ body.mihrab.has-banner:not(.portrait)[data-layout="cards"] .p .adhan { font-size
 body.mihrab.has-banner:not(.portrait)[data-layout="cards"] .p .iq { font-size: 2.2vh; }
 
 /* خطوط العناوين الأضيق (الرقعة والكوفي): يبقى التاريخ في سطر مستقل في العمودي كما في الإصدار ١٣، فلا يقع تحت زر النجمة */
-body.portrait.hf-ruqaa .top .dates, body.portrait.hf-reem .top .dates, body.portrait.hf-custom .top .dates { flex-basis: 100%; }
+body.portrait:not(.has-banner).hf-ruqaa .top .dates, body.portrait:not(.has-banner).hf-reem .top .dates, body.portrait:not(.has-banner).hf-custom .top .dates { flex-basis: 100%; }
 /* البطاقات الشبكية في العمودي ضيقة: العد التنازلي يُعرض في البطاقة الكبرى للصلاة القادمة فقط */
 body.mihrab.portrait:not([data-layout="side"]) .p .tag.cd { display: none; }
