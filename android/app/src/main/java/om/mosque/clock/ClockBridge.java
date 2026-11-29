@@ -301,7 +301,10 @@ public class ClockBridge {
                 java.io.FileOutputStream out = new java.io.FileOutputStream(f);
                 out.write(bytes);
                 out.close();
-                Uri uri = androidx.core.content.FileProvider.getUriForFile(a, a.getPackageName() + ".fileprovider", f);
+                // FileProvider عبر الانعكاس حتى يُترجم الكود مقابل android.jar وحده
+                Uri uri = (Uri) Class.forName("androidx.core.content.FileProvider")
+                        .getMethod("getUriForFile", android.content.Context.class, String.class, java.io.File.class)
+                        .invoke(null, a, a.getPackageName() + ".fileprovider", f);
                 Intent i = new Intent(Intent.ACTION_SEND);
                 i.setType("image/png");
                 i.putExtra(Intent.EXTRA_STREAM, uri);
