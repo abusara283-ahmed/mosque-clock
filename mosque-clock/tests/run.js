@@ -529,6 +529,26 @@ console.log("١٥. الإصدار ٨: الإقامة الذكية والتحقق
     ok(W.CLOCK_DEFAULTS[k] !== undefined, "إعداد افتراضي " + k);
   });
 
+  // الإصدار ١٢: شاشة الإقامة الهادئة والتاريخان المتلازمان
+  ok(W.ClockConfig.migrate({ khushoo: "calm" }).khushoo === "black" && W.ClockConfig.migrate({ khushoo: "calm", quietV12: true }).khushoo === "calm", "ترقية «الهدوء» مرة واحدة إلى الشاشة الهادئة، ويُحترم اختيار المستخدم بعدها");
+  ok(W.ClockConfig.migrate({ khushoo: "void" }).khushoo === "void" && W.CLOCK_DEFAULTS.khushoo === "black", "السواد التام بلا نص ما زال خياراً، والافتراضي الشاشة الهادئة");
+  ["quietStart", "quietBright", "quietFooter", "quietSeconds", "quietMaxMinutes", "iqamaPreAlert", "iqamaPreSound", "muteDuringPrayer", "showSeconds"].forEach(function (k) {
+    ok(W.CLOCK_DEFAULTS[k] !== undefined, "إعداد افتراضي " + k);
+  });
+  (function () {
+    var a12 = fs.readFileSync(path.join(root, "js/app.js"), "utf8"), q12 = fs.readFileSync(path.join(root, "css/quiet.css"), "utf8"), i12 = fs.readFileSync(path.join(root, "index.html"), "utf8");
+    var s12 = fs.readFileSync(path.join(root, "settings.html"), "utf8"), w12 = fs.readFileSync(path.join(root, "sw.js"), "utf8"), r12 = fs.readFileSync(path.join(root, "js/reader.js"), "utf8");
+    ok(/\.quiet, \.quiet \* \{ animation: none !important; transition: none !important;/.test(q12) && /\.quiet \{[^}]*background: #000/.test(q12), "الشاشة الهادئة: سواد تام بلا حركة ولا انتقالات");
+    ok(!/#fff\b|#ffffff/i.test(q12.split("/* التاريخان المتلازمان")[0]), "الشاشة الهادئة بلا أبيض ناصع");
+    ok(/st\.p\.key === "jumuah" \? 0/.test(a12) && /ns - st\.p\.I >= lim \? "after"/.test(a12), "عودة الشاشة المعتادة بعد المدة المحددة، والجمعة طوال الخطبة والصلاة");
+    ok(/!calmAfter/.test(a12) && (a12.match(/!calmAfter/g) || []).length >= 4, "بعد عودة الشاشة المعتادة أثناء الصلاة: لا إعلانات ولا فتاوى ولا شرائح");
+    ok(/dp-sep/.test(a12) && /dateHtml: datePair/.test(a12) && /d\.dateHtml/.test(r12) && /id="ovDate"/.test(i12), "التاريخان الهجري والميلادي متلازمان في الأذكار والأذان والإقامة والشاشة الهادئة");
+    ok(/sec: S\.showSeconds === false \? ""/.test(a12) && /function quietSeconds/.test(a12) && /data-k="quietSeconds"/.test(s12), "إظهار الثواني أو إخفاؤها حسب رغبة المستخدم");
+    ok(/id="quietFrame"/.test(s12) && /quiet=prayer/.test(s12) && /FORCE_QUIET && PREVIEW_MODE/.test(a12), "معاينة حية لشاشة الإقامة في الإعدادات");
+    ok(/st\.left <= 60 && st\.left > 54/.test(a12) && /A\.setQuiet\(m\)/.test(a12) && /mutedNow \|\|/.test(a12), "تنبيه قبل الإقامة بدقيقة وكتم التنبيهات أثناء الصلاة");
+    ok(w12.indexOf('"js/quiet.js"') >= 0 && w12.indexOf('"css/quiet.css"') >= 0 && i12.indexOf("js/quiet.js") < i12.indexOf("js/app.js"), "ملفات الإصدار ١٢ في التخزين دون اتصال وترتيب التحميل");
+  })();
+
   // الأصوات المضمّنة
   ["chime", "bell", "soft", "deep", "iqama", "soon"].forEach(function (n) {
     var f = path.join(root, "audio", n + ".mp3"), b = fs.existsSync(f) ? fs.readFileSync(f) : Buffer.alloc(0);
@@ -677,7 +697,7 @@ console.log("١٧. الإصدار ١٠: الساعة والأحجام والسط
   ok(/tickerAlways === false/.test(app) && /tickerCheck\(/.test(app) && /classList\.add\("js"\)/.test(app), "الشريط يتحرك ولو كان النص قصيراً، مع تحريك برمجي احتياطي");
   ok(idx.indexOf("js/health.js") > 0 && idx.indexOf("js/brightness.js") > 0 && idx.indexOf("location.reload") < 0, "المراقب الذاتي في health.js");
   ["js/brightness.js", "js/health.js", "js/backup.js", "remote.html"].forEach(function (f) { ok(sw.indexOf('"' + f + '"') >= 0 && fs.existsSync(path.join(root, f)), "محفوظ للعمل بلا إنترنت: " + f); });
-  ok(/mosque-clock-v1[01]/.test(sw), "إصدار المخزن v10 أو أحدث");
+  ok(/mosque-clock-v1[0-9]/.test(sw), "إصدار المخزن v10 أو أحدث");
   ["ampmPos", "showSeconds", "clockWeight", "tickerAlways", "autoBright", "nightDim", "verifyWarn", "lessonLead", "lessonsSlide", "sizes.landscape.clock", "sizes.landscape.ticker"].forEach(function (k) { ok(set.indexOf('data-k="' + k + '"') >= 0, "حقل الإعدادات " + k); });
   ok(/ClockBackup\.build/.test(set) && /ClockBackup\.parse/.test(set), "الإعدادات: نسخة احتياطية كاملة واستعادتها");
   var rem = fs.readFileSync(path.join(root, "remote.html"), "utf8");
@@ -720,7 +740,7 @@ console.log("١٨. الإصدار ١١: الحد الأقصى الذكي ومن�
   var sw = fs.readFileSync(path.join(root, "sw.js"), "utf8"), css = fs.readFileSync(path.join(root, "css/look.css"), "utf8"), rem = fs.readFileSync(path.join(root, "remote.html"), "utf8");
   var ts = fs.readFileSync(path.join(root, "js/timesync.js"), "utf8"), app = fs.readFileSync(path.join(root, "js/app.js"), "utf8");
   ok(idx.indexOf("js/fit.js") > 0 && idx.indexOf("js/fit.js") < idx.indexOf("js/look.js") && sw.indexOf('"js/fit.js"') >= 0, "محرك الملاءمة محمّل قبل look.js ومحفوظ للعمل بلا إنترنت");
-  ok(/mosque-clock-v11/.test(sw), "إصدار المخزن v11");
+  ok(/mosque-clock-v1[1-9]/.test(sw), "إصدار المخزن v11 أو أحدث");
   ok(/ClockFit\.solve/.test(look) && /type: "fit"/.test(look) && /S\.smartFit === false/.test(look), "الصفحة تطبّق الملاءمة وتبلغ المعاينة بالنتيجة، ويمكن إيقافها");
   ok(/data-k="smartFit"/.test(set) && /id="fitNote"/.test(set) && /type !== "fit"/.test(set), "الإعدادات: خيار الحد الأقصى الذكي وتنبيه التقليص من المعاينة الحية");
   ok(/mosque-clock-look/.test(set) && /id="tplExport"/.test(set) && /id="tplImport"/.test(set) && /"sizes", "smartFit"/.test(set), "قوالب المظهر: تصدير واستيراد كملف وتشمل الأحجام");

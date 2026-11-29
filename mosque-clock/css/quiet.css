@@ -1,0 +1,78 @@
+/* ——— الإصدار ١٢: شاشة الإقامة الهادئة ———
+   سواد تام وألوان رمادية دافئة خافتة (لا أبيض ناصع)، بلا ظلال ولا توهج ولا حركة. */
+.quiet { position: fixed; inset: 0; z-index: 70; background: #000; color: #d9d3c5; overflow: hidden; cursor: none;
+  --q-clock: .34; --q-text: .22; --q-cur: .36; font-family: var(--font-head, "Kufi"), sans-serif; }
+.quiet[hidden] { display: none !important; }
+.quiet.q-low { --q-clock: .2; --q-text: .13; --q-cur: .22; }
+.quiet.q-medium { --q-clock: .55; --q-text: .34; --q-cur: .52; }
+.quiet, .quiet * { animation: none !important; transition: none !important; text-shadow: none !important; box-shadow: none !important; filter: none !important; }
+
+.q-wrap { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.4vh; padding: 0 4vw; box-sizing: border-box; }
+
+/* أعلى الشاشة: عدّ الإقامة أو اسم الصلاة القائمة، صغيراً جداً */
+.q-top { position: absolute; top: 6vh; left: 0; right: 0; text-align: center; font-size: 2.8vh; font-weight: 400; opacity: var(--q-text); letter-spacing: .02em; }
+.q-top .num { margin-inline-start: .5em; }
+
+/* الساعة الكبيرة */
+.q-clock { display: flex; align-items: baseline; justify-content: center; gap: 1.6vh; direction: ltr; opacity: var(--q-clock);
+  font-family: var(--clock-font, var(--font-head, "Kufi")); font-weight: 300; font-size: 30vh; line-height: 1; color: #d9d3c5; }
+.q-sec { font-size: .3em; font-weight: 300; min-width: 1.3em; }
+.q-sec[hidden] { display: none; }
+.q-ap { font-size: .2em; font-weight: 400; font-family: var(--font-head, "Kufi"); }
+
+/* التاريخان معاً في سطر واحد، بالخط والمحاذاة نفسها */
+.q-date { opacity: var(--q-text); font-size: 3.6vh; font-weight: 400; white-space: nowrap; text-align: center; max-width: 92vw; overflow: hidden; }
+.date-pair { white-space: nowrap; }
+.date-pair .dp-sep { display: inline-block; margin: 0 .7em; opacity: .7; }
+.date-pair .dp-wd { margin-inline-end: .45em; }
+
+/* التذييل: مواقيت الأذان، والحالية وحدها أوضح قليلاً */
+.q-foot { position: absolute; bottom: 5.5vh; left: 6vw; right: 6vw; display: flex; justify-content: center; gap: 4.5vw; }
+.q-p { display: flex; flex-direction: column; align-items: center; gap: .6vh; opacity: var(--q-text); font-size: 2.6vh; }
+.q-p b { font-weight: 400; }
+.q-p .num { font-size: 1.08em; }
+.q-p.cur { opacity: var(--q-cur); }
+.q-p.cur b { font-weight: 700; }
+.q-p.minor { font-size: 2.2vh; }
+.q-nofoot .q-foot { display: none; }
+
+/* عمودي */
+.quiet.q-portrait .q-clock, body.portrait .q-clock { font-size: 25vmin; }
+body.portrait .q-date { font-size: 3.4vmin; }
+body.portrait .q-top { font-size: 3vmin; top: 7vh; }
+body.portrait .q-foot { left: 3vw; right: 3vw; bottom: 6vh; gap: 0; justify-content: space-around; }
+body.portrait .q-p { font-size: 3vmin; }
+
+/* أثناء الشاشة الهادئة: لا شيء آخر يضيء أو يتحرك خلفها */
+body.kh-quiet #board, body.kh-quiet .overlay, body.kh-quiet .reader, body.kh-quiet .star-btn, body.kh-quiet .tap-zone, body.kh-quiet .health,
+body.kh-quiet .ticker, body.kh-quiet .spattern, body.kh-quiet .aura, body.kh-quiet #bg { visibility: hidden !important; }
+body.kh-quiet * { animation-play-state: paused !important; }
+body.kh-quiet { cursor: none !important; }
+
+/* التاريخان المتلازمان في شريط الساعة أثناء الأذكار والآيات وفي شاشتي الأذان والإقامة */
+.dk-date.date-pair { white-space: nowrap !important; overflow: hidden; }
+.ov-date { position: absolute; top: 10.5vh; left: 0; right: 0; margin: 0 auto; z-index: 2; font-size: 2.8vh; color: rgba(248,242,228,.72); text-align: center; max-width: 90vw; }
+body.mihrab .ov-date { top: 11.5vh; }
+body.bilingual .ov-date { top: 14vh; }
+.ov-ann .ov-date, .ov-rest .ov-date, .overlay.calm .ov-date, .overlay.black .ov-date { display: none; }
+body.portrait .ov-date { font-size: 3vmin; top: 9vh; }
+.ov-adhan .ov-date { top: 4.2vh; }
+/* السطر الطويل لا يوسّع عمود الشريط: يأخذ عرض الحاوية ويُصغَّر خطه عند الحاجة */
+.dk-date.date-pair { width: 0; min-width: 100%; box-sizing: border-box; }
+/* عمودي: التاريخان في صف كامل تحت الساعة والصلاة القادمة فلا يُصغَّران كثيراً ولا يُكسران */
+body.portrait .dk-clock { display: contents; }
+body.portrait .dk-time { grid-column: 1; grid-row: 1; }
+body.portrait .dk-next { grid-column: 2; grid-row: 1; }
+body.portrait .dk-date.date-pair { grid-column: 1 / -1; grid-row: 2; margin-top: 0; text-align: center; font-size: 3vmin; }
+body.portrait .dk-prayers { grid-row: 3; }
+/* أفقي (الشريط أسفل أو أعلى): التاريخان في صف تحت الساعة والصلاة القادمة معاً */
+body:not(.portrait) .reader:not([data-dock="side"]) .dk-clock { display: contents; }
+body:not(.portrait) .reader:not([data-dock="side"]) .dk-time { grid-column: 1; grid-row: 1; }
+body:not(.portrait) .reader:not([data-dock="side"]) .dk-next { grid-column: 2; grid-row: 1; }
+body:not(.portrait) .reader:not([data-dock="side"]) .dk-date.date-pair { grid-column: 1 / 3; grid-row: 2; margin-top: .8vh; }
+body:not(.portrait) .reader:not([data-dock="side"]) .dk-prayers { grid-column: 3; grid-row: 1 / 3; }
+/* جانبي ضيق: التاريخان متجاوران فوق بعضهما بالخط والمحاذاة نفسها (الهجري ثم الميلادي) */
+body:not(.portrait) .reader[data-dock="side"] .dk-date.date-pair { text-align: center; font-size: 2.3vh; line-height: 1.5; white-space: normal !important; }
+body:not(.portrait) .reader[data-dock="side"] .dk-date.date-pair .dp-sep { display: none; }
+body:not(.portrait) .reader[data-dock="side"] .dk-date.date-pair .dp-g { display: block; }
+body:not(.portrait) .reader[data-dock="side"] .dk-date.date-pair > span { white-space: nowrap; }

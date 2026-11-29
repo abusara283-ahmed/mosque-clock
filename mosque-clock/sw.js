@@ -4,7 +4,7 @@
  * - البيانات (data/ و api/): من الشبكة أولاً، ومن المخزن عند انقطاعها.
  * غيّر VERSION عند نشر تحديث كبير لإجبار تحديث المخزن.
  */
-var VERSION = "mosque-clock-v11-2";
+var VERSION = "mosque-clock-v12";
 var FILES = [
   "./", "index.html", "settings.html", "announcements.html", "manifest.webmanifest",
   "css/style.css",
@@ -16,6 +16,8 @@ var FILES = [
   "fonts/kufi-arabic.woff2", "fonts/kufi-latin.woff2", "fonts/amiri-arabic.woff2", "fonts/amiri-latin.woff2",
   "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png",
   // الإصدار ٧ (التفاسير تُحفظ عند أول استخدام لكل منها فقط)
+  // الإصدار ١٢: شاشة الإقامة الهادئة
+  "css/quiet.css", "js/quiet.js",
   "css/reader.css", "js/adhkar-data.js", "js/quran.js", "js/fatwa.js", "js/reader.js", "data/fatwas.js",
   "data/quran/quran.js", "fonts/amiri-quran.woff2",
   // نسخة الجوال

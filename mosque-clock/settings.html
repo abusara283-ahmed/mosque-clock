@@ -277,6 +277,36 @@
       </div>
     </section>
 
+    <section data-tab="look" id="quietSec">
+      <h2>شاشة الإقامة الهادئة (وضع الخشوع) <span class="new">الإصدار ١٢</span></h2>
+      <div class="look">
+        <div>
+          <div class="live" id="qLive"><iframe id="quietFrame" src="index.html?preview=1&amp;quiet=prayer" title="معاينة شاشة الإقامة" tabindex="-1"></iframe></div>
+          <div class="live-bar">معاينة حية لشاشة الإقامة<span style="flex:1"></span><button type="button" id="qPhase">قبل الإقامة</button><button type="button" id="qOrient">عرض عمودي</button></div>
+        </div>
+        <div>
+          <label>أثناء الصلاة
+            <select data-k="khushoo"><option value="black">شاشة سوداء هادئة: ساعة وتاريخان ومواقيت خافتة (موصى به)</option><option value="calm">هدوء: سواد ونص «الصلاة قائمة» خافت</option><option value="void">سواد تام بلا أي نص</option><option value="off">بلا (الشاشة المعتادة)</option></select>
+          </label>
+          <div class="grid" style="margin-top:10px;grid-template-columns:1fr 1fr">
+            <label>تبدأ الشاشة الهادئة<select data-k="quietStart"><option value="before">قبل الإقامة بدقائق (مع عدّ صغير)</option><option value="prayer">عند الإقامة فقط</option></select></label>
+            <label>قبل الإقامة بـ (دقيقة)<input type="number" min="0" max="15" data-k="khushooBefore"></label>
+            <label>السطوع<select data-k="quietBright"><option value="low">خافت جداً</option><option value="dim">خافت (افتراضي)</option><option value="medium">متوسط</option></select></label>
+            <label>الثواني في الشاشة الهادئة<select data-k="quietSeconds"><option value="same">مثل إعداد الساعة</option><option value="show">إظهار</option><option value="hide">إخفاء</option></select></label>
+            <label>العودة للشاشة المعتادة بعد (دقيقة من الإقامة، ٠ = حتى نهاية مدة الصلاة)<input type="number" min="0" max="60" data-k="quietMaxMinutes"></label>
+            <label>سطوع «الهدوء» (٠٫٠٥ – ٠٫٥)<input type="number" min="0.05" max="0.5" step="0.01" data-k="khushooDim"></label>
+          </div>
+          <label class="chk" style="margin-top:8px"><input type="checkbox" data-k="quietFooter">تذييل مواقيت الأذان (تتميّز الصلاة الحالية وحدها)</label>
+          <label class="chk"><input type="checkbox" data-k="quietSunrise">إظهار الشروق في التذييل</label>
+          <h2 style="margin-top:14px;font-size:15px">التنبيهات حول الصلاة</h2>
+          <label class="chk"><input type="checkbox" data-k="iqamaPreAlert">تنبيه صوتي خفيف قبل الإقامة بدقيقة</label>
+          <label>صوت التنبيه<select data-k="iqamaPreSound"><option value="soon">نغمة قصيرة هادئة</option><option value="soft">لحن خشبي ناعم</option></select></label>
+          <label class="chk"><input type="checkbox" data-k="muteDuringPrayer">كتم التنبيهات أثناء الصلاة (وفي تطبيق أندرويد: أصوات إشعارات الجهاز)</label>
+        </div>
+      </div>
+      <p class="hint">سواد تام وألوان رمادية دافئة خافتة بلا حركة ولا وميض، والموضع يُزاح قليلاً كل دقيقتين لحماية الشاشة من الاحتراق. يوم الجمعة تبقى الشاشة الهادئة طوال الخطبة والصلاة.</p>
+    </section>
+
     <section data-tab="content" id="eventsSec">
       <h2>المناسبات: جنازة، درس، عيد، تراويح</h2>
       <p class="hint" style="margin-top:0">تظهر المناسبة ببطاقة على الشاشة من بداية يومها حتى تنقضي، وتُذكَّر بها في شاشة الإقامة للصلاة المرتبطة بها، ثم تختفي وحدها. وتُحذف المناسبات المنتهية تلقائياً بعد يومين.</p>
@@ -419,15 +449,7 @@
         <label class="chk"><input type="checkbox" data-k="verifyWarn">تنبيه على الشاشة إن اختلف الحساب عن جدول الأوقاف المستورد بأكثر من دقيقة</label>
       </div>
       <p class="hint">في تطبيق أندرويد يُضبط سطوع الشاشة نفسه، وفي المتصفح تُوضع طبقة خفوت. الخفوت يبلغ أقصاه بعد العشاء بساعتين ويعود كاملاً عند أذان الفجر.</p>
-      <h2 style="margin-top:18px">وضع الخشوع <span class="v8">الإصدار ٨</span></h2>
-      <div class="grid">
-        <label>أثناء الصلاة
-          <select data-k="khushoo"><option value="calm">هدوء: سواد ونص خافت</option><option value="black">سواد تام</option><option value="off">بلا (الشاشة المعتادة)</option></select>
-        </label>
-        <label>يبدأ الهدوء قبل الإقامة بـ (دقيقة)<input type="number" min="0" max="15" data-k="khushooBefore"></label>
-        <label>سطوع الساعة أثناء الصلاة (٠٫٠٥ – ٠٫٥)<input type="number" min="0.05" max="0.5" step="0.01" data-k="khushooDim"></label>
-      </div>
-      <p class="hint">قبل الإقامة: يختفي الشريط المتحرك وتتوقف الحركات ويظهر رمز «أغلق الهاتف». أثناء الصلاة: لا إعلانات ولا شرائح ولا أصوات ولا مؤشر، ثم تعود الشاشة بهدوء إلى الأذكار.</p>
+      <p class="hint">وضع الخشوع وشاشة الإقامة الهادئة انتقلا إلى تبويب «الساعة والمظهر» ← «شاشة الإقامة الهادئة».</p>
       <h2 style="margin-top:18px">هوية المسجد</h2>
       <div class="grid">
         <label>شعار المسجد
@@ -834,9 +856,26 @@
         copy.orientation = liveOpts.portrait ? "portrait" : "landscape";
         copy.annEveryMinutes = 0; copy.nightRest = false; copy.dayRest = false; copy.pixelShift = false;
         if (frame.contentWindow) frame.contentWindow.postMessage({ type: "settings", S: copy }, "*");
+        // الإصدار ١٢: معاينة شاشة الإقامة الهادئة
+        var qc = JSON.parse(JSON.stringify(S)); qc.orientation = qOpts.portrait ? "portrait" : "landscape";
+        qc.annEveryMinutes = 0; qc.nightRest = false; qc.dayRest = false;
+        if (qFrame && qFrame.contentWindow) qFrame.contentWindow.postMessage({ type: "settings", S: qc }, "*");
       }, 120);
     }
-    addEventListener("message", function (e) { if (e.source === frame.contentWindow && e.data && e.data.type === "preview-ready") { fitLive(); postLive(); } });
+    addEventListener("message", function (e) { if ((e.source === frame.contentWindow || (qFrame && e.source === qFrame.contentWindow)) && e.data && e.data.type === "preview-ready") { fitLive(); postLive(); } });
+    var qFrame = document.getElementById("quietFrame"), qLive = document.getElementById("qLive"), qOpts = { portrait: false, phase: "prayer" };
+    function fitQuiet() { if (!qLive.clientWidth) return; qFrame.style.transform = "scale(" + (qLive.clientWidth / (qOpts.portrait ? 1080 : 1920)) + ")"; }
+    addEventListener("resize", fitQuiet);
+    var _fitLive = fitLive; fitLive = function () { _fitLive(); fitQuiet(); };
+    document.getElementById("qPhase").onclick = function () {
+      qOpts.phase = qOpts.phase === "prayer" ? "before" : "prayer";
+      this.textContent = qOpts.phase === "prayer" ? "قبل الإقامة" : "أثناء الصلاة";
+      qFrame.src = "index.html?preview=1&quiet=" + qOpts.phase;
+    };
+    document.getElementById("qOrient").onclick = function () {
+      qOpts.portrait = !qOpts.portrait; qLive.classList.toggle("portrait", qOpts.portrait);
+      this.textContent = qOpts.portrait ? "عرض أفقي" : "عرض عمودي"; fitQuiet(); postLive();
+    };
     function reloadLive(extra) { frame.src = "index.html?preview=1" + (extra || ""); }
     document.getElementById("liveOrient").onclick = function () {
       liveOpts.portrait = !liveOpts.portrait; live.classList.toggle("portrait", liveOpts.portrait);

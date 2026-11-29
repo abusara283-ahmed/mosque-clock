@@ -188,7 +188,12 @@
     $("weekday").textContent = wd;
     $("hijri").textContent = h ? digits(h.replace(/\s*هـ?$/, "")) + " هـ" : "";
     $("greg").textContent = digits(g) + " م";
+    // الإصدار ١٢: التاريخان متلازمان في سطر واحد (شريط الأذكار والآيات، وشاشات الأذان والإقامة والخشوع)
+    datePair = '<span class="dp-wd">' + wd + '</span><span class="dp-h">' + $("hijri").textContent + '</span>' +
+      (h ? '<span class="dp-sep">•</span>' : "") + '<span class="dp-g">' + $("greg").textContent + "</span>";
+    if ($("ovDate") && $("ovDate").innerHTML !== datePair) $("ovDate").innerHTML = datePair;
   }
+  var datePair = "";
 
   // ——— الألوان حسب وقت اليوم ———
   function applyPalette(nowMin, t) {
@@ -387,7 +392,7 @@
     }
     clearTimeout(ovLeaveT);
     ov.hidden = false; ovShown = true;
-    ov.className = "overlay ov-" + st.name + (st.name === "prayer" && S.dimDuringPrayer ? " dim" : "") + (st.name === "prayer" && khMode() === "black" ? " black" : "") + (st.name === "prayer" && khMode() === "calm" ? " calm" : "") + (st.name === "iqama" && st.left <= 60 ? " pulse" : "") + (S.cinematic !== false ? " cine" : "");
+    ov.className = "overlay ov-" + st.name + (st.name === "prayer" && S.dimDuringPrayer ? " dim" : "") + (st.name === "prayer" && (khMode() === "black" || khMode() === "void") ? " black" : "") + (st.name === "prayer" && khMode() === "calm" ? " calm" : "") + (st.name === "iqama" && st.left <= 60 ? " pulse" : "") + (S.cinematic !== false ? " cine" : "");
     var ring = st.name === "iqama", total = ring ? Math.max(1, st.p.I - (st.p.A + S.adhanScreenMinutes * 60)) : 1;
     var ros = $("rosette");
     if (ros) { ros.style.display = ring ? "" : "none"; if (ring && window.ClockMihrab) ClockMihrab.rosetteProgress(ros, 1 - st.left / total); }
@@ -450,7 +455,36 @@
   }
 
   // ——— الإصدار ٨: وضع الخشوع ———
-  function khMode() { var m = S.khushoo || "calm"; if (S.prayerBlack && m !== "off") m = "black"; return m; }
+  // الإصدار ١٢: black = الشاشة السوداء الهادئة (ساعة وتاريخان ومواقيت خافتة) | void = سواد تام بلا أي نص | calm | off
+  function khMode() { var m = S.khushoo || "black"; if (S.prayerBlack && m !== "off" && m !== "void") m = "black"; return m; }
+  // مرحلة الشاشة الهادئة: before (آخر دقائق قبل الإقامة) | prayer | after (انتهت مدتها فتعود الشاشة المعتادة) | null
+  var FORCE_QUIET = params.get("quiet"); // للمعاينة في الإعدادات: prayer | before
+  function quietPhase(st, ns) {
+    if (khMode() !== "black" || !st || !st.p) return null;
+    if (st.name === "prayer") {
+      if (st.forced) return "prayer";
+      var lim = st.p.key === "jumuah" ? 0 : Math.max(0, +S.quietMaxMinutes || 0) * 60; // الجمعة: طوال الخطبة والصلاة
+      return lim && ns - st.p.I >= lim ? "after" : "prayer";
+    }
+    if (st.name === "iqama" && S.quietStart !== "prayer" && st.left <= Math.max(0, +S.khushooBefore || 0) * 60) return "before";
+    return null;
+  }
+  function quietSeconds() { var q = S.quietSeconds || "same"; return q === "show" ? true : q === "hide" ? false : S.showSeconds !== false; }
+  function renderQuiet(phase, st, d, ns, t, sch) {
+    if (!window.ClockQuiet) return;
+    var fri = isFriday(d), key = st.p.key, cur = st.p.base;
+    var top = phase === "before" ? "الإقامة لصلاة " + NAMES[key] + " بعد " + fmtDur(st.left) : (key === "jumuah" && !S.iqama.jumuah ? "الخطبة والصلاة" : "صلاة " + NAMES[key]);
+    var h = d.getHours(), ap = "";
+    if (!S.use24h) { ap = h < 12 ? "ص" : "م"; h = h % 12 || 12; }
+    ClockQuiet.show({
+      S: S, phase: phase, minute: Math.floor(ns / 60), portrait: document.body.classList.contains("portrait"), preview: PREVIEW_MODE,
+      hm: digits((S.use24h ? pad(h) : h) + ":" + pad(d.getMinutes())), sec: quietSeconds() ? digits(pad(d.getSeconds())) : "", ap: ap,
+      top: top, date: datePair,
+      prayers: SCH.ORDER.filter(function (k) { return k !== "sunrise" || S.quietSunrise; }).map(function (k) {
+        return { name: k === "dhuhr" && fri ? NAMES.jumuah : NAMES[k], adhan: fmtMinText(t[k]), cls: (k === cur ? "cur" : "") + (k === "sunrise" ? " minor" : "") };
+      })
+    });
+  }
   var khLast = "";
   function applyKhushoo(st) {
     var m = khMode(), phase = "";
@@ -523,8 +557,8 @@
     var fri = isFriday(d), nk = nx.next.tomorrow ? "fajr" : nx.next.key;
     var L = window.ClockEvents ? ClockEvents.dayline(nowMin + d.getSeconds() / 60, t) : { now: 0, night: false };
     return {
-      hm: $("hm").textContent, sec: $("sec").textContent, ap: $("ampm").textContent,
-      date: $("weekday").textContent + " • " + $("hijri").textContent,
+      hm: $("hm").textContent, sec: S.showSeconds === false ? "" : $("sec").textContent, ap: $("ampm").textContent,
+      date: $("weekday").textContent + " " + $("hijri").textContent + " • " + $("greg").textContent, dateHtml: datePair,
       nextLabel: nx.next.key === "sunrise" ? "الشروق بعد" : "القادمة",
       nextName: nx.next.key === "sunrise" ? "" : NAMES[nx.next.key === "dhuhr" && fri ? "jumuah" : nx.next.key],
       nextLeft: fmtDur(nx.left), day: L.now, night: L.night,
@@ -663,8 +697,15 @@
     curNs = ns;
     computeEvents(d, sch);
     var st = SCH.state(ns, sch, S);
+    if (FORCE_QUIET && PREVIEW_MODE) st = forcedState(FORCE_QUIET, ns, sch);
     playSounds(st);
+    iqamaPreAlert(st);
+    var qp = quietPhase(st, ns);
+    var calmAfter = qp === "after";
+    if (calmAfter) st = null; // الإصدار ١٢: انتهت مدة الشاشة الهادئة فتعود الساعة المعتادة حتى الأذكار
     applyKhushoo(st);
+    applyMute(st, qp);
+    document.body.classList.toggle("kh-quiet", qp === "before" || qp === "prayer");
     clockSane(d);
     var nx = SCH.next(ns, t, timesFor(tomorrow(d)).fajr);
     preAlert(ns, nx);
@@ -679,23 +720,29 @@
     var view = null, dk = dayKey(d);
     if (st && (st.name === "adhkar" || st.name === "ayah")) {
       view = { kind: st.name, key: st.name + dk + st.p.key, since: st.since, p: st.p, seed: dk + st.p.key, sub: "بعد صلاة " + NAMES[st.p.key] };
-    } else if (!st) {
+    } else if (!st && !calmAfter) {
       var ses = SCH.session(ns, sch, S);
       if (ses) view = { kind: ses.name, key: ses.name + dk, since: ses.since, sub: "" };
     }
-    if (!st && !view) {
+    if (!st && !view && !calmAfter) {
       var ann = announcementState(d);
       if (ann) st = { name: "ann", a: ann.a, i: ann.i, n: ann.n };
     }
-    if (!st && !view) {
+    if (!st && !view && !calmAfter) {
       var fw = fatwaState();
       if (fw) { view = fw; view.since = (Date.now() - fw.start) / 1000; }
     }
-    if (view && window.ClockReader) {
+    if (qp === "before" || qp === "prayer") {
+      if (window.ClockReader) ClockReader.hide();
+      overlay(null);
+      renderQuiet(qp, st, d, ns, t, sch);
+    } else if (view && window.ClockReader) {
+      if (window.ClockQuiet) ClockQuiet.hide();
       ClockReader.show(view, dockData(d, ns, nowMin, t, nx, sch));
       overlay(null);
       if (!st) st = { name: "reading", kind: view.kind };
     } else {
+      if (window.ClockQuiet) ClockQuiet.hide();
       if (window.ClockReader) ClockReader.hide();
       overlay(st && st.name !== "adhkar" && st.name !== "ayah" ? st : null);
     }
@@ -740,7 +787,7 @@
 
     // الشرائح (لا تُبدَّل لحظة تبدّل الدقيقة كي لا تتزاحم الحركتان)
     var quiet = d.getSeconds() >= 58 || d.getSeconds() <= 1;
-    if (S.showSlides && !st && !quiet && (!lastSlide || Date.now() - lastSlide >= Math.max(S.slideSeconds * 1000, slideHold))) {
+    if (S.showSlides && !st && !quiet && !calmAfter && (!lastSlide || Date.now() - lastSlide >= Math.max(S.slideSeconds * 1000, slideHold))) {
       var list = buildSlides(nowMin, t);
       slideHold = 0;
       if (list.length) slideHold = showSlide(list[slideIdx++ % list.length]) || 0;
@@ -772,11 +819,33 @@
   var lastPre = "";
   function preAlert(ns, nx) {
     var m = +S.preAlertMinutes || 0;
-    if (!m || !S.soundAlerts || !window.ClockSound || nx.next.key === "sunrise" || simulating && speed > 1) return;
+    if (!m || !S.soundAlerts || !window.ClockSound || nx.next.key === "sunrise" || mutedNow || simulating && speed > 1) return;
     var left = nx.left, tag = nx.next.key + Math.round(nx.next.at / 60);
     if (left <= m * 60 && left > m * 60 - 5 && lastPre !== tag) { lastPre = tag; ClockSound.play("soon", S, "soon"); }
   }
   var soundsArmed = false;
+  // الإصدار ١٢: تنبيه خفيف قبل الإقامة بدقيقة (اختياري)
+  var lastIqPre = "";
+  function iqamaPreAlert(st) {
+    if (!S.iqamaPreAlert || !st || st.name !== "iqama" || !S.soundAlerts || !window.ClockSound || PREVIEW_MODE || simulating && speed > 1) return;
+    var tag = dayKey(now()) + st.p.key;
+    if (st.left <= 60 && st.left > 54 && lastIqPre !== tag) { lastIqPre = tag; if (!mutedNow) ClockSound.play(S.iqamaPreSound || "soon", S, "soon"); }
+  }
+  // الإصدار ١٢: كتم التنبيهات أثناء الصلاة: لا أصوات من الساعة بعد نغمة الإقامة، وفي تطبيق أندرويد تُكتم أصوات إشعارات الجهاز ثم تعود
+  var mutedNow = false;
+  function applyMute(st, qp) {
+    var m = S.muteDuringPrayer !== false && !!st && st.name === "prayer" && qp !== "after" && !PREVIEW_MODE;
+    if (m === mutedNow) return;
+    mutedNow = m;
+    var A = window.AndroidClock;
+    if (A && typeof A.setQuiet === "function") { try { A.setQuiet(m); } catch (e) {} }
+  }
+  // للمعاينة: حالة مصطنعة لصلاة الظهر (أثناء الصلاة أو قبل الإقامة بدقيقتين وربع)
+  function forcedState(kind, ns, sch) {
+    var p = sch[1];
+    if (kind === "before") return { name: "iqama", p: p, left: Math.max(5, Math.min(135, (+S.khushooBefore || 0) * 60 - 10)) };
+    return { name: "prayer", p: p, forced: true };
+  }
 
   // ——— حماية الشاشة: إزاحة بسيطة كل دقيقة ———
   var lastShift = -1;

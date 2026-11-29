@@ -196,7 +196,14 @@
     if (!d) return;
     if ($("dkHm").textContent !== d.hm) $("dkHm").textContent = d.hm;
     $("dkSec").textContent = d.sec; $("dkAp").textContent = d.ap;
-    if ($("dkDate").textContent !== d.date) $("dkDate").textContent = d.date;
+    $("dkSec").style.display = d.sec ? "" : "none"; // الإصدار ١٢: الثواني حسب اختيار المستخدم
+    // الإصدار ١٢: التاريخان الهجري والميلادي متلازمان في سطر واحد دائماً
+    var dk = $("dkDate");
+    if (d.dateHtml) {
+      var fitNow = Date.now() - (+dk.dataset.fit || 0) > 20000; // إعادة القياس دورياً (بعد تحميل الخطوط أو تغيّر الاتجاه)
+      if (dk.dataset.k !== d.dateHtml) { dk.dataset.k = d.dateHtml; dk.innerHTML = d.dateHtml; dk.className = "dk-date date-pair"; fitNow = true; }
+      if (fitNow && window.ClockQuiet) { dk.dataset.fit = Date.now() - (dk.dataset.refit ? 0 : 18000); dk.dataset.refit = dk.dataset.refit ? "1" : "0"; ClockQuiet.fitLine(dk, 0.6); }
+    } else if (dk.textContent !== d.date) dk.textContent = d.date;
     $("dkNL").textContent = d.nextLabel; $("dkNN").textContent = d.nextName; $("dkNLeft").textContent = d.nextLeft;
     var k = d.prayers.map(function (p) { return p.name + p.adhan + p.iq + p.cls; }).join("|");
     if (k !== dockKey) {

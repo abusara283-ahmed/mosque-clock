@@ -25,6 +25,8 @@
   // الإصدار ٨: «سواد تام أثناء الصلاة» صار خياراً في وضع الخشوع
   function migrate(S) {
     if (S.prayerBlack) { S.khushoo = "black"; S.prayerBlack = false; }
+    // الإصدار ١٢: «الهدوء» يرقى مرة واحدة إلى الشاشة السوداء الهادئة (ساعة وتاريخان ومواقيت). من يعيد اختيار «الهدوء» ويحفظ يبقى عليه.
+    if (!S.quietV12) { if (S.khushoo === "calm") S.khushoo = "black"; S.quietV12 = true; }
     return S;
   }
 

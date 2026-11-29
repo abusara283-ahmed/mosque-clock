@@ -110,6 +110,20 @@ public class ClockBridge {
     @JavascriptInterface public void setRemoteEnabled(boolean on) { RemoteServer.setEnabled(a, on); rs().startIfWanted(); }
     @JavascriptInterface public String newRemotePin() { return RemoteServer.newPin(a); }
     @JavascriptInterface public void setBrightness(float v) { a.setWindowBrightness(v); }
+    /** الإصدار ١٢: كتم أصوات الإشعارات والنظام في الجهاز أثناء الصلاة ثم إعادتها (لا يمسّ صوت الساعة نفسها) */
+    @JavascriptInterface public void setQuiet(boolean on) {
+        try {
+            android.media.AudioManager am = (android.media.AudioManager) a.getSystemService(Context.AUDIO_SERVICE);
+            if (am == null) return;
+            int[] streams = { android.media.AudioManager.STREAM_NOTIFICATION, android.media.AudioManager.STREAM_SYSTEM };
+            for (int st : streams) {
+                try {
+                    if (Build.VERSION.SDK_INT >= 23) am.adjustStreamVolume(st, on ? android.media.AudioManager.ADJUST_MUTE : android.media.AudioManager.ADJUST_UNMUTE, 0);
+                    else am.setStreamMute(st, on);
+                } catch (SecurityException e) { /* بعض الأجهزة تشترط إذن «عدم الإزعاج»: نتجاهل بهدوء */ }
+            }
+        } catch (Exception e) { /* لا شيء */ }
+    }
     /** الإصدار ١١: آخر قياس لانحراف ساعة الجهاز عن التوقيت الدقيق (JSON أو فارغ إن لم يُقس بعد) */
     @JavascriptInterface public String timeSync() { return TimeSync.json(); }
     @JavascriptInterface public void timeSyncNow() { TimeSync.refresh(); }

@@ -140,9 +140,19 @@ window.CLOCK_DEFAULTS = {
   iqamaRound: 5,          // خطوة التقريب بالدقائق في round وweekly (5 أو 10 أو 15)
   iqamaMax: { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 }, // أقصى فاصل بعد الأذان (٠ = بلا حد)
   // ——— الإصدار ٨: وضع الخشوع ———
-  khushoo: "calm",        // off | calm (هدوء: لا حركة ولا شريط ولا إعلانات وتعتيم) | black (سواد تام أثناء الصلاة)
+  khushoo: "black",       // الإصدار ١٢: black = شاشة سوداء هادئة (ساعة كبيرة خافتة + التاريخان + مواقيت خافتة) | void = سواد تام بلا نص | calm (هدوء: نص خافت) | off
   khushooBefore: 3,       // يبدأ الهدوء قبل الإقامة بكذا دقيقة (رمز «أغلق الهاتف» وإخفاء الشريط المتحرك)
   khushooDim: 0.12,       // سطوع الشاشة أثناء الصلاة في وضع الهدوء (٠٫٠٥ – ٠٫٥)
+  // ——— الإصدار ١٢: شاشة الإقامة الهادئة ———
+  quietStart: "before",   // before = تبدأ قبل الإقامة بدقائق khushooBefore (مع عدّ صغير في الأعلى) | prayer = عند الإقامة فقط
+  quietBright: "dim",     // low خافت جداً | dim خافت (افتراضي) | medium متوسط
+  quietFooter: true,      // تذييل مواقيت الأذان الخافت
+  quietSunrise: false,    // إظهار الشروق في التذييل
+  quietSeconds: "same",   // same = مثل إعداد الساعة | show | hide
+  quietMaxMinutes: 10,    // تعود الشاشة المعتادة بعد كذا دقيقة من الإقامة (٠ = حتى نهاية مدة الصلاة). الجمعة: طوال الخطبة والصلاة
+  iqamaPreAlert: false,   // تنبيه صوتي خفيف قبل الإقامة بدقيقة
+  iqamaPreSound: "soon",  // صوت التنبيه: soon | soft | none
+  muteDuringPrayer: true, // كتم التنبيهات أثناء الصلاة (وفي تطبيق أندرويد: أصوات إشعارات الجهاز)
   // ——— الإصدار ٨: الأصوات المضمّنة (تعمل بدون إنترنت) ———
   adhanSound: "chime",    // chime (نغمة مولّدة) | bell | soft | deep | file (ملف من adhanAudio) | upload (ملف مرفوع محفوظ في الجهاز) | none
   fajrSound: "same",      // same = مثل بقية الصلوات، أو أي قيمة من القائمة أعلاه
