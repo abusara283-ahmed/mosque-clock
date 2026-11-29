@@ -1016,7 +1016,8 @@ console.log("٢٢. الإصدار ١٣: التحديث عن بُعد وعدة ش
   ok(/V\.monthRows\(/.test(mon) && /ClockV14/.test(mon) && /window\.print\(\)/.test(mon) && /wa\.me/.test(mon) && /shareImage/.test(mon) && /shareText/.test(mon) && /@media print/.test(mon), "صفحة الجدول الشهري: طباعة وصورة وواتساب");
   ok(/sendAlert/.test(ui) && /mosqueClock\.restartNote/.test(ui) && /fontPut/.test(ui) && /occBoard/.test(ui), "الفحص الذاتي والتنبيه والخط المرفوع ولوحة المناسبات");
   var jb = fs.readFileSync(path.join(root, "..", "android/app/src/main/java/om/mosque/clock/ClockBridge.java"), "utf8");
-  ok(/public void shareText\(final String text\)/.test(jb) && /public void shareImage\(final String base64, final String name\)/.test(jb) && /FileProvider\.getUriForFile/.test(jb), "تطبيق أندرويد: مشاركة نص الجدول وصورته");
+  ok(/public void shareText\(final String text\)/.test(jb) && /public void shareImage\(final String base64, final String name\)/.test(jb) && /androidx\.core\.content\.FileProvider/.test(jb) && /"getUriForFile"/.test(jb), "تطبيق أندرويد: مشاركة نص الجدول وصورته");
+  (function(){ var ap=require("fs").readFileSync(require("path").join(__dirname,"..","js","app.js"),"utf8"); var m=ap.match(/function dockData[\s\S]*?\n  }\n/); ok(m && !/var L\b/.test(m[0]) && /L\("upcoming"\)/.test(m[0]), "شريط الوقت أثناء الأذكار لا يحجب دالة الترجمة L"); })();
   ok(fs.existsSync(path.join(root, "fonts/OFL-ArefRuqaa.txt")) && fs.existsSync(path.join(root, "fonts/OFL-ReemKufi.txt")), "رخص الخطوط الجديدة (OFL)");
 })();
 

@@ -616,13 +616,13 @@
   }
   function dockData(d, ns, nowMin, t, nx, sch) {
     var fri = isFriday(d), nk = nx.next.tomorrow ? "fajr" : nx.next.key;
-    var L = window.ClockEvents ? ClockEvents.dayline(nowMin + d.getSeconds() / 60, t) : { now: 0, night: false };
+    var DL = window.ClockEvents ? ClockEvents.dayline(nowMin + d.getSeconds() / 60, t) : { now: 0, night: false };
     return {
       hm: $("hm").textContent, sec: S.showSeconds === false ? "" : $("sec").textContent, ap: $("ampm").textContent,
       date: $("weekday").textContent + " " + $("hijri").textContent + " • " + $("greg").textContent, dateHtml: datePair,
       nextLabel: nx.next.key === "sunrise" ? NAMES.sunrise : L("upcoming"),
       nextName: nx.next.key === "sunrise" ? "" : NAMES[nx.next.key === "dhuhr" && fri ? "jumuah" : nx.next.key],
-      nextLeft: fmtDur(nx.left), day: L.now, night: L.night,
+      nextLeft: fmtDur(nx.left), day: DL.now, night: DL.night,
       prayers: SCH.ORDER.map(function (k) {
         var row = sch.filter(function (x) { return x.base === k; })[0];
         var past = !nx.next.tomorrow ? t[k] * 60 <= ns : k !== "fajr";
