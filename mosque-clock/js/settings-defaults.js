@@ -200,7 +200,31 @@ window.CLOCK_DEFAULTS = {
   warmNight: true,        // ألوان دافئة خافتة بعد العشاء حتى الشروق
   warmStrength: 0.35,     // قوة الدفء (٠ – ١)
   heroArc: true,          // قوس تقدّم حول بطاقة الصلاة القادمة
-  softFade: true          // تلاشٍ ناعم عند تبدّل التوزيع والشاشات
+  softFade: true,         // تلاشٍ ناعم عند تبدّل التوزيع والشاشات
+  // ——— الإصدار ١٤: جماليات ———
+  archAuto: true,         // الخلفية التلقائية: مشاهد معمارية هادئة (محراب، قباب، أقواس) تتبدّل حسب فترة الصلاة، والمواسم تبقى أولاً
+  headFont: "default",    // خط العناوين (اسم المسجد، الشريط، عناوين الشاشات): default | ruqaa (رقعة) | reem (كوفي فني) | naskh | custom (خط يُرفع: ثلث أو ديواني)
+  banner: false,          // شريط علوي باسم المسجد وشعاره
+  bannerName: "",         // الاسم في الشريط (فارغ = اسم المسجد)
+  bannerText: "إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا", // آية أو عبارة بجانب الاسم (فارغ = بلا)
+  bannerStyle: "gold",    // gold | green | plain
+  bannerHeight: 9,        // ارتفاع الشريط (٪ من ارتفاع الشاشة، ٥ – ١٤)
+  digitAnim: "slide",     // تبدّل الدقيقة: slide انزلاق ناعم | fade تلاشٍ | off بلا حركة
+  // ——— الإصدار ١٤: ميزات ———
+  cardCountdown: true,    // عدّ تنازلي على بطاقة كل صلاة: «بعد ٢:١٥» للأذان ثم «الإقامة بعد ١٢ د»
+  cardGap: true,          // إظهار الفاصل بين الأذان والإقامة (+٢٠) تلقائياً
+  occSlide: true,         // شريحة «تقويم المناسبات» في شريط الآيات
+  occEveryMinutes: 30,    // لوحة تقويم المناسبات كاملة الشاشة كل كذا دقيقة في الأوقات العادية (٠ = إيقاف)
+  occSeconds: 20,         // مدة ظهور لوحة المناسبات
+  fridaySunnah: true,     // تذكير بسنن الجمعة في مواضعها (الكهف، الصلاة على النبي ﷺ، التبكير، الإنصات، ساعة الإجابة)
+  khutbaTimer: "elapsed", // مؤقت الخطبة على شاشة الجمعة: elapsed (منذ بدايتها) | remaining (تنازلي) | off
+  khutbaMinutes: 20,      // مدة الخطبة للعدّ التنازلي
+  khutbaStartAfter: 3,    // تبدأ الخطبة بعد أذان الجمعة بكذا دقيقة
+  selfCheck: true,        // فحص ذاتي يومي (الساعة تعمل، الوقت، المواقيت، الجدول، التحديث، الشاشة الرئيسية، الحفظ)
+  selfCheckAt: "03:30",   // موعد الفحص اليومي
+  alertUrl: "",           // رابط تنبيه المسؤول: https://ntfy.sh/اسم-خاص أو رابط تيليجرام فيه {text} أو أي Webhook
+  alertDaily: false,      // رسالة «سليم» يومية (غيابها يعني أن الساعة متوقفة)
+  uiLang: "ar"            // لغة شاشة الساعة: ar | en | ur (الآيات والأذكار تبقى بالعربية)
 };
 
 /* الإصدار ١٠: قوالب الأحجام الجاهزة */
@@ -211,11 +235,7 @@ window.CLOCK_SIZE_PRESETS = [
   { id: "default", name: "الحجم الافتراضي", orient: "", values: { clock: 1, analog: 1, name: 1, date: 1, hero: 1, prayers: 1, ticker: 1 } }
 ];
 
-/* قوالب جاهزة بلمسة واحدة (صفحة الإعدادات) */
-window.CLOCK_PRESETS = [
-  { id: "classic", name: "كلاسيكي", values: { layout: "side", background: "auto", clockStyle: "digital", clockFont: "kufi", clockColor: "", clockScale: 1, bgDim: 0.35, bgBlur: 0, layoutRotateMinutes: 0 } },
-  { id: "modern", name: "عصري", values: { layout: "cards", background: "geometry", clockStyle: "ring", clockFont: "light", clockColor: "#ffffff", clockScale: 1, bgDim: 0.3, bgBlur: 0, layoutRotateMinutes: 0 } },
-  { id: "ramadan", name: "رمضاني", values: { layout: "center", background: "ramadan", clockStyle: "digital", clockFont: "naskh", clockColor: "#f8e3a6", clockScale: 1.1, bgDim: 0.2, bgBlur: 0, layoutRotateMinutes: 0 } },
-  { id: "heritage", name: "تراثي", values: { layout: "bar", background: "mashrabiya", clockStyle: "analog", clockFont: "kufi", clockColor: "#f8e3a6", clockScale: 1, bgDim: 0.25, bgBlur: 0, layoutRotateMinutes: 0 } },
-  { id: "showcase", name: "عرض متجدد", values: { layout: "side", background: "auto", clockStyle: "digital", clockFont: "kufi", clockColor: "", clockScale: 1, bgDim: 0.35, bgBlur: 0, layoutRotateMinutes: 10 } }
+/* قوالب جاهزة بلمسة واحدة (صفحة الإعدادات). الإصدار ١٤: قوالب كاملة (التوزيع والخلفية والألوان والخطوط والشريط) من js/v14-core.js */
+window.CLOCK_PRESETS = (window.ClockV14 && ClockV14.TEMPLATES) || [
+  { id: "classic", name: "كلاسيكي", values: { layout: "side", background: "auto", clockStyle: "digital", clockFont: "kufi", clockColor: "", clockScale: 1, bgDim: 0.35, bgBlur: 0, layoutRotateMinutes: 0 } }
 ];

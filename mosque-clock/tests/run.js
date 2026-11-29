@@ -222,9 +222,9 @@ ok(cN.top[2] < 40 && cD.top[2] > 150 && cS.low[0] > 230, "ألوان السما�
 console.log("١١. المظهر: الخلفيات والجمعة والقوالب");
 require("vm").runInContext(fs.readFileSync(path.join(__dirname, "..", "js/backgrounds.js"), "utf8"), W, { filename: "js/backgrounds.js" });
 var BG = W.ClockBackgrounds, tt = { fajr: 300, sunrise: 380, dhuhr: 720, asr: 920, maghrib: 1060, isha: 1140 };
-ok(BG.BUILTIN.length === 9, "تسع خلفيات مدمجة");
+ok(BG.BUILTIN.length === 15, "خمس عشرة خلفية مدمجة (تسع + ست معمارية في الإصدار ١٤)");
 ok(BG.BUILTIN.every(function (b) { return b.id && b.name && typeof b.html() === "string" && b.html().length > 10; }), "كل خلفية لها اسم ورسم");
-ok(new Set(BG.BUILTIN.map(function (b) { return b.id; })).size === 9, "معرّفات الخلفيات فريدة");
+ok(new Set(BG.BUILTIN.map(function (b) { return b.id; })).size === 15, "معرّفات الخلفيات فريدة");
 function bgAuto(h, friday, min, period) { return BG.auto({ hijri: h, friday: friday, min: min, t: tt, period: period }); }
 ok(bgAuto({ m: 10, d: 1 }, false, 600, "day") === "eid", "عيد الفطر");
 ok(bgAuto({ m: 12, d: 10 }, true, 600, "day") === "eid", "عيد الأضحى يتقدّم على الجمعة");
@@ -253,7 +253,7 @@ W.CLOCK_PRESETS.forEach(function (p) {
   ok(KEYS.every(function (k) { return k in p.values; }), "القالب " + p.name + " كامل");
   ok(["side", "center", "bar", "cards"].indexOf(p.values.layout) >= 0, "القالب " + p.name + ": توزيع صالح");
   ok(["digital", "analog", "ring"].indexOf(p.values.clockStyle) >= 0, "القالب " + p.name + ": شكل ساعة صالح");
-  ok(p.values.background === "auto" || !!BG.find(p.values.background), "القالب " + p.name + ": خلفية موجودة");
+  ok(p.values.background === "auto" || p.values.background === "archi" || !!BG.find(p.values.background), "القالب " + p.name + ": خلفية موجودة");
   ok(Object.keys(p.values).every(function (k) { return k in W.CLOCK_DEFAULTS; }), "القالب " + p.name + ": مفاتيح معروفة");
 });
 var D = W.CLOCK_DEFAULTS;
@@ -880,7 +880,7 @@ console.log("٢٢. الإصدار ١٣: التحديث عن بُعد وعدة ش
   var idx = rd("index.html"), sw = rd("sw.js"), set = rd("settings.html"), rem = rd("remote.html"), look = rd("js/look.js"), srv = rd("server.js"), tk = rd("js/ticker.js"), ann = rd("js/announcements.js"), ts = rd("js/timesync.js"), css = rd("css/themes.css");
   ok(idx.indexOf("js/errlog.js") < idx.indexOf("js/settings-defaults.js") && idx.indexOf("js/feed.js") > idx.indexOf("js/announcements.js") && idx.indexOf("js/themes.js") < idx.indexOf("js/look.js") && /css\/themes\.css/.test(idx), "ترتيب تحميل ملفات الإصدار ١٣");
   ["js/feed.js", "js/errlog.js", "js/themes.js", "css/themes.css"].forEach(function (f) { ok(sw.indexOf('"' + f + '"') >= 0, "يعمل دون اتصال: " + f); });
-  ok(/mosque-clock-v13/.test(sw), "إصدار التخزين دون اتصال v13");
+  ok(/mosque-clock-v1[34]/.test(sw), "إصدار التخزين دون اتصال v13 أو أحدث");
   ["feedUrl", "feedEveryMinutes", "screenRole", "masterUrl", "tableWarnDays", "seasonTheme", "contrast", "bigHall", "fontUnify", "viewDistance", "screenInches", "warmNight", "warmStrength", "heroArc", "softFade"].forEach(function (k) { ok(set.indexOf('data-k="' + k + '"') >= 0, "خيار في الإعدادات: " + k); });
   ok(/id="feedTest"/.test(set) && /id="feedTemplate"/.test(set) && /id="logBox"/.test(set) && /id="logDownload"/.test(set) && /id="logClear"/.test(set), "اختبار الرابط وتنزيل ملف نموذجي، وعرض السجل وتنزيله ومسحه");
   ok(/function withTable/.test(set) && /withTable\(S\)/.test(set), "الشاشة الرئيسية ترسل جدولها الرسمي مع الإعدادات");
@@ -896,6 +896,128 @@ console.log("٢٢. الإصدار ١٣: التحديث عن بُعد وعدة ش
   ok(/ClockThemes\.boostSizes/.test(look) && /swap-in/.test(look), "الأحجام حسب المسافة والقاعة الواسعة، والتلاشي عند تبدّل التوزيع");
   var jv = fs.readFileSync(path.join(root, "..", "android/app/src/main/java/om/mosque/clock/RemoteServer.java"), "utf8");
   ok(/Access-Control-Allow-Origin: \*/.test(jv), "تطبيق أندرويد: الشاشات التابعة تقرأ من الشاشة الرئيسية (CORS)");
+})();
+
+// ٢٣. الإصدار ١٤: الجماليات والمناسبات والجمعة والجدول الشهري والفحص الذاتي واللغات
+(function () {
+  console.log("٢٣. الإصدار ١٤: الخلفيات المعمارية والمناسبات والجمعة والجدول الشهري والفحص الذاتي واللغات");
+  var vm = require("vm"), root = path.join(__dirname, "..");
+  function rd(f) { return fs.readFileSync(path.join(root, f), "utf8"); }
+  var V = W.ClockV14;
+  ok(!!V, "تحميل js/v14-core.js");
+  // اللغات
+  Object.keys(V.STR.ar).forEach(function (k) { ok(V.STR.en[k] != null && V.STR.ur[k] != null, "ترجمة «" + k + "» بالإنجليزية والأردية"); });
+  ["fajr", "sunrise", "dhuhr", "jumuah", "asr", "maghrib", "isha"].forEach(function (k) { ok(V.NAMES.en[k] && V.NAMES.ur[k], "اسم الصلاة " + k + " بكل اللغات"); });
+  ok(V.t("iqamaIn", "en", { n: "Asr" }) === "Iqamah for Asr in" && V.t("prayerOf", "ar", { n: "العصر" }) === "صلاة العصر", "قوالب النصوص تُملأ");
+  ok(V.t("next", "xx") === "الصلاة القادمة", "لغة غير معروفة ترجع للعربية");
+  ok(V.digits("12:05", "en", true) === "12:05" && V.digits("12:05", "ar", true) === "١٢:٠٥" && V.digits("12:05", "ur", true) === "۱۲:۰۵" && V.digits("12:05", "ur", false) === "12:05", "الأرقام حسب اللغة");
+  ok(V.dir("en") === "ltr" && V.dir("ur") === "rtl" && V.locale("ur") === "ur-PK", "اتجاه ولغة التاريخ");
+  // فترات الصلاة
+  var tt = { fajr: 300, sunrise: 380, dhuhr: 720, asr: 915, maghrib: 1050, isha: 1130 };
+  ok(V.prayerPeriod(310, tt) === "fajr" && V.prayerPeriod(400, tt) === "fajr" && V.prayerPeriod(420, tt) === "dhuhr" && V.prayerPeriod(900, tt) === "dhuhr", "الفجر حتى نصف ساعة بعد الشروق ثم الظهر");
+  ok(V.prayerPeriod(920, tt) === "asr" && V.prayerPeriod(1035, tt) === "maghrib" && V.prayerPeriod(1100, tt) === "maghrib" && V.prayerPeriod(1200, tt) === "isha" && V.prayerPeriod(100, tt) === "isha", "العصر ثم المغرب ثم العشاء حتى الفجر");
+  for (var m = 0; m < 1440; m += 7) ok(V.PERIODS.indexOf(V.prayerPeriod(m, tt)) >= 0, "فترة صالحة " + m);
+  // الخلفيات المعمارية
+  var BGx = W.ClockBackgrounds;
+  V.PERIODS.concat(["andalus"]).forEach(function (p) {
+    var b = BGx.find("arch-" + p); ok(!!b, "خلفية معمارية " + p);
+    var h = b && b.html(); ok(h && /arch-sky as-/.test(h) && /<svg class="arch-svg"/.test(h) && !/NaN|undefined/.test(h), "رسم الخلفية " + p + " سليم");
+  });
+  ok(BGx.archFor("maghrib") === "arch-maghrib" && BGx.archFor("x") === "arch-isha", "اختيار الخلفية حسب الفترة");
+  var lookJs = rd("js/look.js");
+  ok(/S\.background === "archi"/.test(lookJs) && /S\.archAuto !== false/.test(lookJs) && /\["eid", "ramadan", "friday"\]\.indexOf\(id\) < 0/.test(lookJs), "التلقائية: المواسم أولاً ثم المعمارية حسب الصلاة");
+  // تقويم المناسبات
+  var H = W.ClockSeasons.hijri, from = new Date(2026, 10, 29, 12);
+  var occ = V.occasions(from, { hijri: H });
+  var ids = occ.map(function (o) { return o.id; });
+  ["ramadan", "eidFitr", "arafah", "eidAdha", "newYear", "ashura", "white", "mon", "thu"].forEach(function (id) { ok(ids.indexOf(id) >= 0, "المناسبة " + id + " موجودة"); });
+  ok(occ.every(function (o, i) { return !i || o.days >= occ[i - 1].days; }), "مرتبة بالأقرب");
+  occ.forEach(function (o) {
+    var h = H(o.date, 0);
+    if (o.id === "ramadan") { ok(h.m === 9 && h.d === 1 && H(new Date(o.date.getFullYear(), o.date.getMonth(), o.date.getDate() - 1, 12), 0).m === 8, "أول رمضان صحيح (" + o.date.toDateString() + ")"); ok(o.days > 30 && o.days < 120, "رمضان ١٤٤٨ بعد " + o.days + " يوماً"); }
+    if (o.id === "eidFitr") ok(h.m === 10 && h.d === 1, "عيد الفطر أول شوال");
+    if (o.id === "eidAdha") ok(h.m === 12 && h.d === 10, "عيد الأضحى ١٠ ذي الحجة");
+    if (o.id === "white") ok(h.d >= 13 && h.d <= 15, "الأيام البيض ١٣–١٥");
+    if (o.id === "mon") ok(o.date.getDay() === 1 && o.days <= 7, "أقرب اثنين");
+    if (o.id === "thu") ok(o.date.getDay() === 4 && o.days <= 7, "أقرب خميس");
+  });
+  var eF = occ.filter(function (o) { return o.id === "eidFitr"; })[0], rA = occ.filter(function (o) { return o.id === "ramadan"; })[0];
+  ok(eF.days - rA.days >= 29 && eF.days - rA.days <= 30, "بين أول رمضان والعيد ٢٩ أو ٣٠ يوماً");
+  // داخل رمضان: «اليوم كذا من رمضان» أولاً، ولا صيام اثنين أو خميس في رمضان
+  var inR = V.occasions(new Date(rA.date.getFullYear(), rA.date.getMonth(), rA.date.getDate() + 4, 12), { hijri: H });
+  ok(inR[0].id === "ramadanDay" && /5|٥/.test(inR[0].name), "في رمضان: اليوم الخامس من رمضان أولاً");
+  ok(inR.filter(function (o) { return o.id === "mon"; })[0].hijri.m !== 9, "لا يُقترح صيام الاثنين في رمضان");
+  ok(V.occasions(from, { hijri: H, lang: "en" }).some(function (o) { return o.name === "Ramadan"; }) && V.occasions(from, { hijri: H, lang: "ur" }).some(function (o) { return o.name === "عید الفطر"; }), "أسماء المناسبات بالإنجليزية والأردية");
+  ok(V.daysText(0, "ar") === "اليوم" && V.daysText(1, "ar") === "غداً" && V.daysText(2, "ar") === "بعد يومين" && V.daysText(5, "ar") === "بعد 5 أيام" && V.daysText(40, "ar") === "بعد 40 يوماً" && V.daysText(40, "en") === "in 40 days", "صياغة عدد الأيام");
+  // سنن الجمعة
+  var fsT = function (wd, m) { return V.fridaySunnah(wd, m, tt, "ar", tt.dhuhr).map(function (x) { return x.id; }).join(","); };
+  ok(fsT(3, 1100) === "" && fsT(4, 1000) === "" && fsT(4, 1060) === "kahf,salawat", "الخميس: بعد المغرب فقط الكهف والصلاة على النبي");
+  ok(fsT(5, 200) === "kahf,salawat" && /ghusl/.test(fsT(5, 400)) && /early/.test(fsT(5, 600)) && /listen/.test(fsT(5, 700)) && !/listen/.test(fsT(5, 600)), "الجمعة صباحاً: الغسل والتبكير، وقبيل الخطبة: الإنصات");
+  ok(/hour/.test(fsT(5, 950)) && !/hour/.test(fsT(5, 900)) && fsT(5, 1060) === "" && fsT(6, 600) === "", "ساعة الإجابة بعد العصر، وتنتهي التذكيرات بالمغرب");
+  ok(V.fridaySunnah(5, 950, tt, "en", 720)[0].text.indexOf("Asr") > 0, "سنن الجمعة بالإنجليزية");
+  // مؤقت الخطبة
+  var A = 720 * 60;
+  ok(V.khutbah(A - 10, A, 3, 0) === null, "قبل الأذان: لا مؤقت");
+  ok(V.khutbah(A + 60, A, 3, 0).phase === "before" && V.khutbah(A + 60, A, 3, 0).sec === 120, "بين الأذان والخطبة: تبدأ بعد دقيقتين");
+  ok(V.khutbah(A + 300, A, 3, 0).phase === "on" && V.khutbah(A + 300, A, 3, 0).sec === 120 && V.khutbah(A + 300, A, 3, 0).up, "تصاعدي: منذ دقيقتين");
+  ok(V.khutbah(A + 300, A, 3, 20).sec === 1080 && V.khutbah(A + 180 + 1260, A, 3, 20).phase === "over" && V.khutbah(A + 180 + 1260, A, 3, 20).sec === 60, "تنازلي ٢٠ دقيقة ثم تجاوز بدقيقة");
+  // العدّ التنازلي لكل صلاة
+  var row = { A: 915 * 60, I: 935 * 60 };
+  ok(V.countdown(900 * 60, row).kind === "adhan" && V.countdown(900 * 60, row).left === 900 && V.countdown(900 * 60, row).gap === 20, "قبل الأذان: عدّ للأذان والفاصل ٢٠");
+  ok(V.countdown(920 * 60, row).kind === "iqama" && V.countdown(920 * 60, row).left === 900, "بين الأذان والإقامة: عدّ للإقامة");
+  ok(V.countdown(940 * 60, row).kind === "", "بعد الإقامة: لا عدّ");
+  ok(V.shortDur(8100, "ar") === "2:15" && V.shortDur(61, "ar") === "2 د" && V.shortDur(600, "en") === "10 min" && V.shortDur(3600, "ar") === "1:00", "صياغة المدة المختصرة");
+  // الجدول الشهري
+  var Sx = W.ClockConfig.load();
+  var rows = V.monthRows(2026, 10, Sx, W.PrayerTimes, W.ClockSchedule, H);
+  ok(rows.length === 30 && rows[0].day === 1 && rows[29].day === 30, "نوفمبر ٢٠٢٦: ٣٠ يوماً");
+  ok(V.monthRows(2027, 1, Sx, W.PrayerTimes, W.ClockSchedule, H).length === 28 && V.monthRows(2028, 1, Sx, W.PrayerTimes, W.ClockSchedule, H).length === 29 && V.monthRows(2026, 11, Sx, W.PrayerTimes, W.ClockSchedule, H).length === 31, "فبراير ٢٨ و٢٩ (كبيسة) وديسمبر ٣١");
+  rows.forEach(function (r) {
+    var t0 = W.PrayerTimes.forDate(r.date, Sx);
+    ok(r.times.fajr === t0.fajr && r.times.isha === t0.isha && r.times.maghrib === t0.maghrib, "يوم " + r.day + ": المواقيت مطابقة للشاشة");
+    ok(r.iqama.fajr > r.times.fajr && r.iqama.isha > r.times.isha, "يوم " + r.day + ": الإقامة بعد الأذان");
+    ok(r.friday === (r.date.getDay() === 5) && r.hijri && r.hijri.m >= 1, "يوم " + r.day + ": الجمعة والهجري");
+  });
+  var txt = V.monthText(rows, { lang: "ar", arabicDigits: true, title: "مواقيت", mosque: "جامع الحي" });
+  ok(txt.split("\n").length === 33 && /الفجر \| الشروق/.test(txt) && /★/.test(txt) && /٥:/.test(txt), "نص المشاركة: عنوان ورأس و٣٠ سطراً");
+  ok(/Fajr \| Sunrise/.test(V.monthText(rows, { lang: "en" })), "نص المشاركة بالإنجليزية");
+  ok(V.hhmm(13 * 60 + 5, false) === "1:05" && V.hhmm(13 * 60 + 5, true) === "13:05" && V.hhmm(-5, true) === "23:55", "تنسيق الوقت");
+  // الفحص الذاتي
+  var nowT = Date.now(), good = { now: nowT, year: 2026, lastTick: nowT - 1000, offsetMs: 300, lastSync: nowT - 3600000, times: tt, tableToday: true, tableDaysLeft: 200, storageOk: true, errors24h: 2 };
+  var g = V.selfCheck(good); ok(g.ok && g.worst === "ok" && g.items.length >= 6, "الفحص: كل شيء سليم");
+  var bad = V.selfCheck({ now: nowT, year: 2000, lastTick: nowT - 120000, offsetMs: 180000, times: { fajr: 500, sunrise: 400, dhuhr: 720, asr: 915, maghrib: 1050, isha: 1130 }, storageOk: false });
+  ["tick", "year", "drift", "times", "storage"].forEach(function (id) { ok(bad.problems.some(function (x) { return x.id === id; }), "الفحص يكشف: " + id); });
+  ok(bad.worst === "bad", "خلل جسيم = أحمر");
+  var w = V.selfCheck(Object.assign({}, good, { offsetMs: 45000, tableDaysLeft: 5, feedUrl: "https://x", feedOk: nowT - 86400000, feedEvery: 30, follower: true, masterFails: 4 }));
+  ok(!w.ok && w.worst === "warn" && ["drift", "table", "feed", "master"].every(function (id) { return w.problems.some(function (x) { return x.id === id; }); }), "الفحص: انحراف ٤٥ ث، الجدول، التحديث، الشاشة الرئيسية = تنبيه");
+  var d1 = new Date(2026, 10, 29, 3, 40), cd = V.checkDue(d1, "03:30", "");
+  ok(cd.due && !V.checkDue(d1, "03:30", cd.key).due && !V.checkDue(new Date(2026, 10, 29, 3, 10), "03:30", "").due, "موعد الفحص اليومي مرة واحدة بعد ٣:٣٠");
+  // القوالب الكاملة
+  var tplNames = V.TEMPLATES.map(function (p) { return p.name; });
+  ["كلاسيكي", "عصري", "ذهبي", "أخضر أندلسي"].forEach(function (n) { ok(tplNames.indexOf(n) >= 0, "قالب " + n); });
+  V.TEMPLATES.forEach(function (p) {
+    ok(Object.keys(p.values).every(function (k) { return k in W.CLOCK_DEFAULTS; }), "القالب " + p.name + ": مفاتيح معروفة");
+    ok(V.TEMPLATE_KEYS.every(function (k) { return k in p.values; }), "القالب " + p.name + ": كامل");
+    ok(["default", "ruqaa", "reem", "naskh"].indexOf(p.values.headFont) >= 0 && ["slide", "fade", "off"].indexOf(p.values.digitAnim) >= 0, "القالب " + p.name + ": خط وحركة صالحان");
+  });
+  ok(W.CLOCK_PRESETS === V.TEMPLATES, "صفحة الإعدادات تعرض القوالب الكاملة");
+  // ربط الملفات
+  var idx = rd("index.html"), sw = rd("sw.js"), set = rd("settings.html"), app = rd("js/app.js"), css = rd("css/v14.css"), mon = rd("month.html"), ui = rd("js/v14.js");
+  ok(idx.indexOf("js/v14-core.js") < idx.indexOf("js/settings-defaults.js") && idx.indexOf("js/v14.js") > idx.indexOf("js/look.js") && idx.indexOf("js/v14.js") < idx.indexOf("js/app.js") && /css\/v14\.css/.test(idx), "ترتيب ملفات الإصدار ١٤ في الشاشة");
+  ok(/id="banner"/.test(idx) && /id="occBoard"/.test(idx) && /href="month\.html"/.test(idx), "الشريط ولوحة المناسبات ورابط جدول الشهر");
+  ["js/v14-core.js", "js/v14.js", "css/v14.css", "month.html", "fonts/ruqaa-arabic.woff2", "fonts/reemkufi-arabic.woff2"].forEach(function (f) { ok(sw.indexOf('"' + f + '"') >= 0 && fs.existsSync(path.join(root, f)), "يعمل دون اتصال: " + f); });
+  ok(/mosque-clock-v14/.test(sw), "إصدار التخزين v14");
+  ["archAuto", "headFont", "banner", "bannerName", "bannerText", "bannerStyle", "bannerHeight", "digitAnim", "cardCountdown", "cardGap", "occSlide", "occEveryMinutes", "occSeconds",
+    "fridaySunnah", "khutbaTimer", "khutbaMinutes", "khutbaStartAfter", "selfCheck", "selfCheckAt", "alertUrl", "alertDaily", "uiLang"].forEach(function (k) {
+    ok(k in W.CLOCK_DEFAULTS, "افتراضي: " + k); ok(set.indexOf('data-k="' + k + '"') >= 0, "في الإعدادات: " + k);
+  });
+  ok(/V14\.countdown/.test(app) && /khutbaTimer\(st\.p\)/.test(app) && /V14\.fridaySunnah/.test(app) && /data-old/.test(app) && /ClockV14UI\.tick/.test(app) && /L\("iqamaIn"/.test(app), "الشاشة: العدّاد والخطبة والسنن والانزلاق واللغة");
+  ok(/dgSlideIn/.test(css) && /\.banner/.test(css) && /\.occ-board/.test(css) && /hf-ruqaa/.test(css) && /\.arch-sky\.as-fajr/.test(css) && /\.arch-sky\.as-maghrib/.test(css), "أنماط الإصدار ١٤");
+  ok(/V\.monthRows\(/.test(mon) && /ClockV14/.test(mon) && /window\.print\(\)/.test(mon) && /wa\.me/.test(mon) && /shareImage/.test(mon) && /shareText/.test(mon) && /@media print/.test(mon), "صفحة الجدول الشهري: طباعة وصورة وواتساب");
+  ok(/sendAlert/.test(ui) && /mosqueClock\.restartNote/.test(ui) && /fontPut/.test(ui) && /occBoard/.test(ui), "الفحص الذاتي والتنبيه والخط المرفوع ولوحة المناسبات");
+  var jb = fs.readFileSync(path.join(root, "..", "android/app/src/main/java/om/mosque/clock/ClockBridge.java"), "utf8");
+  ok(/public void shareText\(final String text\)/.test(jb) && /public void shareImage\(final String base64, final String name\)/.test(jb) && /FileProvider\.getUriForFile/.test(jb), "تطبيق أندرويد: مشاركة نص الجدول وصورته");
+  ok(fs.existsSync(path.join(root, "fonts/OFL-ArefRuqaa.txt")) && fs.existsSync(path.join(root, "fonts/OFL-ReemKufi.txt")), "رخص الخطوط الجديدة (OFL)");
 })();
 
 console.log("\n" + notes.join("\n"));

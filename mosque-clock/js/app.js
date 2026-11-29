@@ -6,6 +6,18 @@
   var $ = function (id) { return document.getElementById(id); };
 
   var NAMES = { fajr: "الفجر", sunrise: "الشروق", dhuhr: "الظهر", jumuah: "الجمعة", asr: "العصر", maghrib: "المغرب", isha: "العشاء" };
+  // ——— الإصدار ١٤: لغة الواجهة (العربية، الإنجليزية، الأردية) ———
+  var V14 = window.ClockV14;
+  function L(k, a) { return V14 ? V14.t(k, S.uiLang, a) : k; }
+  function applyLang() {
+    var n = V14 ? V14.names(S.uiLang) : null;
+    if (n) Object.keys(n).forEach(function (k) { NAMES[k] = n[k]; });
+    var lg = V14 ? V14.lang(S.uiLang) : "ar";
+    document.documentElement.lang = lg;
+    ["ar", "en", "ur"].forEach(function (x) { document.body.classList.toggle("lang-" + x, x === lg); });
+    [].forEach.call(document.querySelectorAll("[data-i18n]"), function (el) { el.textContent = L(el.dataset.i18n); });
+  }
+  applyLang();
   var NAMES_EN = { fajr: "Fajr", sunrise: "Sunrise", dhuhr: "Dhuhr", jumuah: "Jumu\u2019ah", asr: "Asr", maghrib: "Maghrib", isha: "Isha" };
   function en(key) { return S.englishNames ? (NAMES_EN[key] || "") : ""; }
 
@@ -25,6 +37,7 @@
   var AR = "٠١٢٣٤٥٦٧٨٩";
   function digits(str) {
     str = String(str);
+    if (V14 && S.uiLang && S.uiLang !== "ar") return V14.digits(str, S.uiLang, S.arabicDigits);
     return S.arabicDigits ? str.replace(/[0-9]/g, function (d) { return AR[d]; }) : str;
   }
   function pad(n) { return String(n).padStart(2, "0"); }
@@ -32,14 +45,15 @@
     m = ((m % 1440) + 1440) % 1440;
     var h = Math.floor(m / 60), mm = m % 60;
     if (S.use24h) return '<span class="num">' + digits(pad(h) + ":" + pad(mm)) + "</span>";
-    var p = h < 12 ? "ص" : "م"; h = h % 12 || 12;
+    var p = h < 12 ? L("am") : L("pm"); h = h % 12 || 12;
     return '<span class="num">' + digits(h + ":" + pad(mm)) + "</span>" + (withPeriod ? "<small>" + p + "</small>" : "");
   }
   function fmtMinText(m) {
     m = ((m % 1440) + 1440) % 1440;
     var h = Math.floor(m / 60), mm = m % 60;
     if (S.use24h) return digits(pad(h) + ":" + pad(mm));
-    return digits((h % 12 || 12) + ":" + pad(mm)) + (h < 12 ? " ص" : " م");
+    var out = digits((h % 12 || 12) + ":" + pad(mm)) + " " + (h < 12 ? L("am") : L("pm"));
+    return S.uiLang && S.uiLang !== "ar" ? "\u2066" + out + "\u2069" : out; // الإصدار ١٤: «6:39 PM» لا تنعكس داخل الواجهة العربية
   }
   function fmtDur(sec) {
     sec = Math.max(0, Math.floor(sec));
@@ -141,16 +155,25 @@
       var row = sch.filter(function (x) { return x.base === key; })[0];
       var showTomorrow = tt && key === "fajr";
       var adhan = showTomorrow ? tt.fajr : t[key];
-      var iq;
+      var iq, rowX = showTomorrow ? schT[0] : row;
+      // الإصدار ١٤: الفاصل بين الأذان والإقامة يظهر تلقائياً بجانب الإقامة
+      var gapM = rowX && rowX.I > rowX.A ? Math.round((rowX.I - rowX.A) / 60) : 0;
+      var gapTxt = S.cardGap !== false && gapM ? '<i class="gap num">+' + digits(gapM) + "</i>" : "";
       if (key === "sunrise") iq = '<div class="iq">&nbsp;</div>';
-      else if (row.key === "jumuah" && !S.iqama.jumuah) iq = '<div class="iq">الخطبة</div>';
-      else iq = '<div class="iq">الإقامة <b>' + fmtMin(showTomorrow ? schT[0].iqamaMin : row.iqamaMin) + "</b></div>"; // الإصدار ٨: يحترم الموعد الثابت والإقامة الذكية
+      else if (row.key === "jumuah" && !S.iqama.jumuah) iq = '<div class="iq">' + L("khutba") + "</div>";
+      else iq = '<div class="iq">' + L("iqama") + " <b>" + fmtMin(rowX.iqamaMin) + "</b>" + gapTxt + "</div>"; // الإصدار ٨: يحترم الموعد الثابت والإقامة الذكية
       var cls = "p" + (key === "sunrise" ? " minor" : "") + (key === nx.key ? " is-next" : "") +
         (!nx.tomorrow && key !== nx.key && t[key] * 60 <= ns ? " done" : "") + (nx.tomorrow && key !== "fajr" ? " done" : "");
-      var tagTxt = showTomorrow ? "غداً" : "";
+      var tagTxt = showTomorrow ? L("tomorrow") : "", tagCls = "tag";
       if (key === "fajr" && S.imsakMinutes > 0 && inRamadan(showTomorrow ? tomorrow(d) : d))
-        tagTxt = (tagTxt ? tagTxt + " • " : "") + "الإمساك " + fmtMinText(adhan - S.imsakMinutes);
-      return '<div class="' + cls + '">' + (tagTxt ? '<span class="tag">' + tagTxt + "</span>" : "") +
+        tagTxt = (tagTxt ? tagTxt + " • " : "") + L("imsak") + " " + fmtMinText(adhan - S.imsakMinutes);
+      // الإصدار ١٤: عدّ تنازلي لكل صلاة: «بعد ٢:١٥» حتى الأذان، ثم «الإقامة بعد ١٢ د» حتى الإقامة
+      if (!tagTxt && S.cardCountdown !== false && V14 && (row || key === "sunrise") && !nx.tomorrow) {
+        var cdn = V14.countdown(ns, key === "sunrise" ? { A: t.sunrise * 60, I: t.sunrise * 60 } : row);
+        if (cdn && cdn.kind === "adhan") { tagTxt = L("inT", { t: V14.shortDur(cdn.left, S.uiLang, digits) }); tagCls = "tag cd"; }
+        else if (cdn && cdn.kind === "iqama" && key !== "sunrise") { tagTxt = L("iqama") + " " + L("inT", { t: V14.shortDur(cdn.left, S.uiLang, digits) }); tagCls = "tag cd iq-cd"; }
+      }
+      return '<div class="' + cls + '">' + (tagTxt ? '<span class="' + tagCls + '">' + tagTxt + "</span>" : "") +
         '<div class="name">' + name + (S.englishNames ? '<span class="en">' + NAMES_EN[row && row.key === "jumuah" ? "jumuah" : key] + "</span>" : "") + "</div>" +
         '<div class="adhan">' + fmtMin(adhan, true) + "</div>" + iq + "</div>";
     }).join("");
@@ -166,9 +189,19 @@
   function renderSeason(d) {
     var el = $("season");
     if (!S.showSeasons || !window.ClockSeasons) { el.hidden = true; return; }
-    if (seasonFor !== dayKey(d)) { seasonFor = dayKey(d); seasonList = ClockSeasons.messages(d, { hijriOffset: S.hijriOffset }); }
-    if (!seasonList.length) { el.hidden = true; return; }
-    var txt = digits(seasonList[Math.floor(Date.now() / 12000) % seasonList.length]);
+    if (seasonFor !== dayKey(d)) {
+      seasonFor = dayKey(d); seasonList = ClockSeasons.messages(d, { hijriOffset: S.hijriOffset });
+      // الإصدار ١٤: بغير العربية تُعرض المناسبات القادمة بلغة الشاشة
+      if (S.uiLang && S.uiLang !== "ar" && window.ClockV14UI) seasonList = ClockV14UI.occList(d).slice(0, 3).map(function (o) { return o.name + (o.now ? "" : " • " + V14.daysText(o.days, S.uiLang, digits)); });
+    }
+    // الإصدار ١٤: سنن الجمعة في مواضعها (الكهف من مغرب الخميس، التبكير صباح الجمعة، الإنصات قبيل الخطبة، ساعة الإجابة بعد العصر)
+    var list = seasonList;
+    if (S.fridaySunnah !== false && V14) {
+      var tt = timesFor(d), fs = V14.fridaySunnah(d.getDay(), d.getHours() * 60 + d.getMinutes(), tt, S.uiLang, tt.dhuhr).map(function (x) { return x.text; });
+      if (fs.length) list = fs.concat(seasonList.filter(function (m) { return !/سورة الكهف/.test(m); }));
+    }
+    if (!list.length) { el.hidden = true; return; }
+    var txt = digits(list[Math.floor(Date.now() / 12000) % list.length]);
     el.hidden = false;
     if (el.textContent !== txt) el.textContent = txt;
   }
@@ -178,16 +211,17 @@
   function renderDates(d) {
     if (dateFor === dayKey(d)) return;
     dateFor = dayKey(d);
-    var wd = new Intl.DateTimeFormat("ar-u-nu-latn", { weekday: "long" }).format(d);
-    var g = new Intl.DateTimeFormat("ar-u-nu-latn", { day: "numeric", month: "long", year: "numeric" }).format(d);
+    var loc = V14 ? V14.locale(S.uiLang) : "ar"; // الإصدار ١٤
+    var wd = new Intl.DateTimeFormat(loc + "-u-nu-latn", { weekday: "long" }).format(d);
+    var g = new Intl.DateTimeFormat(loc + "-u-nu-latn", { day: "numeric", month: "long", year: "numeric" }).format(d);
     var h = "";
     try {
-      h = new Intl.DateTimeFormat("ar-u-ca-islamic-umalqura-nu-latn", { day: "numeric", month: "long", year: "numeric" })
+      h = new Intl.DateTimeFormat(loc + "-u-ca-islamic-umalqura-nu-latn", { day: "numeric", month: "long", year: "numeric" })
         .format(new Date(d.getTime() + S.hijriOffset * 86400000));
     } catch (e) {}
     $("weekday").textContent = wd;
-    $("hijri").textContent = h ? digits(h.replace(/\s*هـ?$/, "")) + " هـ" : "";
-    $("greg").textContent = digits(g) + " م";
+    $("hijri").textContent = h ? digits(h.replace(/\s*(هـ|AH|ھ|ہجری)?\.?$/, "")) + L("hijriSuffix") : "";
+    $("greg").textContent = digits(g) + L("gregSuffix");
     // الإصدار ١٢: التاريخان متلازمان في سطر واحد (شريط الأذكار والآيات، وشاشات الأذان والإقامة والخشوع)
     datePair = '<span class="dp-wd">' + wd + '</span><span class="dp-h">' + $("hijri").textContent + '</span>' +
       (h ? '<span class="dp-sep">•</span>' : "") + '<span class="dp-g">' + $("greg").textContent + "</span>";
@@ -217,6 +251,8 @@
     C.ayat.forEach(function (x) { list.push({ kind: "آية", text: x.text, ref: x.ref }); });
     C.ahadith.forEach(function (x) { list.push({ kind: "حديث شريف", text: "«" + x.text + "»", ref: x.ref }); });
     (S.customMessages || []).forEach(function (x) { if (x) list.push({ kind: "تنبيه", text: x }); });
+    // الإصدار ١٤: شريحة «تقويم المناسبات» بالعدّ التنازلي لرمضان والعيد والأيام البيض والاثنين والخميس
+    if (S.occSlide !== false && window.ClockV14UI && ClockV14UI.occLine) { var ol = ClockV14UI.occLine(now(), 5); if (ol) list.push({ kind: L("occTitle"), text: ol }); }
     // الإصدار ١٠: جدول الدروس هذا الأسبوع وموضوع خطبة الجمعة
     if (S.lessonsSlide !== false && window.ClockEvents && ClockEvents.weekLessons) {
       var wl = ClockEvents.weekLessons(S, now()).slice(0, 5);
@@ -408,19 +444,20 @@
     var big = $("ovBig"), title = "", text = "", sub = "", cls = "ov-big", dots = "";
     var name = st.p ? NAMES[st.p.key] : "";
     if (st.name === "adhan") {
-      title = "حان الآن موعد أذان"; cls += " text"; text = "صلاة " + name;
+      title = L("adhanNow"); cls += " text"; text = L("prayerOf", { n: name });
       sub = "اللهم ربَّ هذه الدعوةِ التامة، والصلاةِ القائمة، آتِ محمداً الوسيلةَ والفضيلة";
     } else if (st.name === "iqama") {
-      title = "الإقامة لصلاة " + name + " بعد"; text = fmtDur(st.left);
+      title = L("iqamaIn", { n: name }); text = fmtDur(st.left);
       var msgs = S.customMessages && S.customMessages.length ? S.customMessages : [""];
       sub = msgs[Math.floor(st.left / 20) % msgs.length];
       if (S.rowsReminder && st.left <= 60) sub = "استووا واعتدلوا، وسُدّوا الفُرَج • أغلقوا الهواتف";
       else if (st.p.key === "jumuah" && khutbaLine()) sub = khutbaLine();
     } else if (st.name === "prayer") {
-      cls += " text"; text = st.p.key === "jumuah" && !S.iqama.jumuah ? "الخطبة والصلاة" : "الصلاة قائمة";
+      cls += " text"; text = st.p.key === "jumuah" && !S.iqama.jumuah ? L("khutbaPrayer") : L("prayerOn");
       if (st.p.key === "jumuah" && khutbaLine()) sub = khutbaLine();
+      if (st.p.key === "jumuah" && khutbaTimer(st.p)) sub = khutbaTimer(st.p) + (sub ? " • " + sub : ""); // الإصدار ١٤
     } else if (st.name === "adhkar") {
-      title = "أذكار بعد الصلاة"; cls += " adhkar";
+      title = L("adhkarAfter"); cls += " adhkar";
       var per = Math.max(20, S.afterPrayerAdhkarMinutes * 60 / C.afterPrayer.length);
       text = C.afterPrayer[Math.floor(st.since / per) % C.afterPrayer.length];
     } else if (st.name === "rest") {
@@ -478,9 +515,10 @@
   function renderQuiet(phase, st, d, ns, t, sch) {
     if (!window.ClockQuiet) return;
     var fri = isFriday(d), key = st.p.key, cur = st.p.base;
-    var top = phase === "before" ? "الإقامة لصلاة " + NAMES[key] + " بعد " + fmtDur(st.left) : (key === "jumuah" && !S.iqama.jumuah ? "الخطبة والصلاة" : "صلاة " + NAMES[key]);
+    var top = phase === "before" ? L("iqamaIn", { n: NAMES[key] }) + " " + fmtDur(st.left) : (key === "jumuah" && !S.iqama.jumuah ? L("khutbaPrayer") : L("prayerOf", { n: NAMES[key] }));
+    if (phase === "prayer" && key === "jumuah" && khutbaTimer(st.p)) top += " • " + khutbaTimer(st.p); // الإصدار ١٤: مؤقت الخطبة
     var h = d.getHours(), ap = "";
-    if (!S.use24h) { ap = h < 12 ? "ص" : "م"; h = h % 12 || 12; }
+    if (!S.use24h) { ap = h < 12 ? L("am") : L("pm"); h = h % 12 || 12; }
     ClockQuiet.show({
       S: S, phase: phase, minute: Math.floor(ns / 60), portrait: document.body.classList.contains("portrait"), preview: PREVIEW_MODE,
       hm: digits((S.use24h ? pad(h) : h) + ":" + pad(d.getMinutes())), sec: quietSeconds() ? digits(pad(d.getSeconds())) : "", ap: ap,
@@ -557,6 +595,14 @@
     if (msg && window.ClockLog) ClockLog.add("table", msg);
   }
 
+  // ——— الإصدار ١٤: مؤقت خطبة الجمعة (تصاعدي، أو تنازلي بمدة محددة) ———
+  function khutbaTimer(p) {
+    if (!V14 || !p || S.khutbaTimer === "off" || !S.khutbaTimer) return "";
+    var k = V14.khutbah(curNs, p.A, S.khutbaStartAfter, S.khutbaTimer === "remaining" ? S.khutbaMinutes : 0);
+    if (!k) return "";
+    var tx = fmtDur(k.sec);
+    return k.phase === "before" ? L("khutbaSoon", { t: tx }) : k.phase === "over" ? L("khutbaOver", { t: tx }) : k.up ? L("khutbaSince", { t: tx }) : L("khutbaLeft", { t: tx });
+  }
   function khutbaLine() {
     var t = String(S.khutbaTopic || "").trim(), k = String(S.khatib || "").trim();
     return t || k ? (t ? "موضوع الخطبة: " + t : "") + (t && k ? " • " : "") + (k ? "الخطيب: " + k : "") : "";
@@ -574,7 +620,7 @@
     return {
       hm: $("hm").textContent, sec: S.showSeconds === false ? "" : $("sec").textContent, ap: $("ampm").textContent,
       date: $("weekday").textContent + " " + $("hijri").textContent + " • " + $("greg").textContent, dateHtml: datePair,
-      nextLabel: nx.next.key === "sunrise" ? "الشروق بعد" : "القادمة",
+      nextLabel: nx.next.key === "sunrise" ? NAMES.sunrise : L("upcoming"),
       nextName: nx.next.key === "sunrise" ? "" : NAMES[nx.next.key === "dhuhr" && fri ? "jumuah" : nx.next.key],
       nextLeft: fmtDur(nx.left), day: L.now, night: L.night,
       prayers: SCH.ORDER.map(function (k) {
@@ -682,6 +728,7 @@
     }
     chars.forEach(function (ch, i) {
       var k = kids[i]; if (k.textContent === ch) return;
+      k.setAttribute("data-old", k.textContent); // الإصدار ١٤: الرقم القديم ينزلق خارجاً والجديد يدخل
       k.textContent = ch;
       if (S.liteMode || document.body.classList.contains("lite")) return;
       k.classList.remove("in"); void k.offsetWidth; k.classList.add("in");
@@ -698,7 +745,7 @@
 
     // الساعة
     var h = d.getHours(), ap = "";
-    if (!S.use24h) { ap = h < 12 ? "ص" : "م"; h = h % 12 || 12; }
+    if (!S.use24h) { ap = h < 12 ? L("am") : L("pm"); h = h % 12 || 12; }
     var hm = digits((S.use24h ? pad(h) : h) + ":" + pad(d.getMinutes()));
     if ($("hm").textContent !== hm) setDigits($("hm"), hm);
     var secTxt = digits(pad(d.getSeconds()));
@@ -767,13 +814,13 @@
 
     // الصلاة القادمة
     var key = nx.next.key === "dhuhr" && isFriday(d) ? "jumuah" : nx.next.key;
-    $("heroLabel").textContent = nx.next.key === "sunrise" ? "القادم" : (nx.next.tomorrow ? "الصلاة القادمة (غداً)" : "الصلاة القادمة");
+    $("heroLabel").textContent = nx.next.key === "sunrise" ? L("upcoming") : (nx.next.tomorrow ? L("nextTomorrow") : L("next"));
     $("heroName").textContent = NAMES[key];
     $("heroCount").textContent = fmtDur(nx.left);
     var atMin = Math.round(nx.next.at / 60);
-    $("heroAt").textContent = (nx.next.key === "sunrise" ? "" : "الأذان ") + fmtMinText(atMin);
+    $("heroAt").textContent = (nx.next.key === "sunrise" ? "" : L("adhan") + " ") + fmtMinText(atMin);
     var nrow = nx.next.key === "sunrise" ? null : (nx.next.tomorrow ? schFor(tomorrow(d))[0] : sch.filter(function (x) { return x.base === nx.next.key; })[0]);
-    $("heroIq").textContent = nrow && nrow.iqamaMin > nrow.adhan ? "الإقامة " + fmtMinText(nrow.iqamaMin) : "";
+    $("heroIq").textContent = nrow && nrow.iqamaMin > nrow.adhan ? L("iqama") + " " + fmtMinText(nrow.iqamaMin) + (S.cardGap !== false ? " (" + digits(nrow.iqamaMin - nrow.adhan) + " " + L("min") + ")" : "") : "";
     if ($("dial") && window.ClockDial) {
       ClockDial.build($("dial"), t, isFriday(d));
       ClockDial.update(ns / 60, t, nx.prev.at / 60, nx.next.tomorrow ? "fajr" : nx.next.key);
@@ -814,6 +861,7 @@
     window.__clockTick = Date.now(); // نبض للمراقب الذاتي (js/health.js)
     if (d.getSeconds() % 15 === 7 || !brKey) { applyBrightness(nowMin, t); verifyToday(d, t); } // بعيداً عن لحظة تبدّل الدقيقة
     if (window.ClockThemes && ClockThemes.tick) ClockThemes.tick({ d: d, ns: ns, t: t, nx: nx, st: st }); // الإصدار ١٣
+    if (window.ClockV14UI) ClockV14UI.tick({ d: d, ns: ns, nowMin: nowMin, t: t, nx: nx, sch: sch, st: st, view: view, calm: calmAfter, S: S, digits: digits, fmtDur: fmtDur, fmtMinText: fmtMinText, L: L, NAMES: NAMES }); // الإصدار ١٤
     if (window.ClockLook) ClockLook.tick({ d: d, ns: ns, t: t, nx: nx, sch: sch, st: st, friday: isFriday(d), S: S, fmtMinText: fmtMinText, fmtDur: fmtDur, digits: digits, NAMES: NAMES, annLeft: st && st.name === "ann" ? Math.max(0, annShowUntil - Date.now()) / (S.annSeconds * 1000) : 0, quiet: quiet });
   }
 
@@ -879,8 +927,9 @@
   window.ClockApp = {
     get S() { return S; },
     setSettings: function (n) {
-      S = n; dayCache = {}; weekCache = {}; builtFor = null; dateFor = null; seasonFor = null; slideIdx = 0; lastSlide = 0;
-      applyStatic(); applyOrientation();
+      S = n; dayCache = {}; weekCache = {}; builtFor = null; dateFor = null; seasonFor = null; slideIdx = 0; lastSlide = 0; dlBuilt = "";
+      applyLang(); applyStatic(); applyOrientation();
+      if (window.ClockV14UI) ClockV14UI.apply(S);
       if (window.ClockReader) ClockReader.setSettings(S, { preview: PREVIEW_MODE });
       preloadContent();
       if (window.ClockLook) ClockLook.apply(S);
@@ -892,6 +941,7 @@
   if (window.ClockReader) ClockReader.setSettings(S, { preview: PREVIEW_MODE });
   preloadContent();
   if (window.ClockLook) ClockLook.init(S);
+  if (window.ClockV14UI) ClockV14UI.apply(S);
   tick();
   // الإصدار ١١٫٢: تحديث واحد عند بداية كل ثانية تماماً (بدل ٤ مرات في الثانية)، مرسوم مع إطار الشاشة التالي
   // فتظهر الثانية في موعدها بلا تأخر متذبذب، ويقل العمل على الأجهزة الضعيفة أربعة أضعاف.

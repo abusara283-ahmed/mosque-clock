@@ -194,6 +194,12 @@
 
   function renderBg(c) {
     var id = S.background === "auto" ? ClockBackgrounds.auto(bgContext(c)) : S.background;
+    // الإصدار ١٤: خلفيات معمارية هادئة تتبدّل حسب فترة الصلاة (فجر أزرق، ظهر ذهبي، عصر كهرماني، مغرب برتقالي، عشاء داكن)
+    if (window.ClockV14 && ClockBackgrounds.archFor) {
+      var per = ClockV14.prayerPeriod(Math.floor(c.ns / 60), c.t);
+      if (S.background === "archi") id = ClockBackgrounds.archFor(per);
+      else if (S.background === "auto" && S.archAuto !== false && ["eid", "ramadan", "friday"].indexOf(id) < 0) id = ClockBackgrounds.archFor(per);
+    }
     if (id !== bgWanted || ClockBackgrounds.current() !== id) {
       var shown = ClockBackgrounds.show(bgEl, id);
       if (shown.id !== bgWanted) bgUpdated = 0;
@@ -206,12 +212,12 @@
     }
   }
   function bgCycle(dir) {
-    var ids = ["auto"].concat(ClockBackgrounds.list().map(function (b) { return b.id; }));
+    var ids = ["auto", "archi"].concat(ClockBackgrounds.list().map(function (b) { return b.id; })); // الإصدار ١٤: «معمارية حسب الصلاة»
     var i = ids.indexOf(S.background); if (i < 0) i = 0;
     S.background = ids[(i + dir + ids.length) % ids.length];
     save(); bgWanted = null;
     var b = ClockBackgrounds.find(S.background);
-    toast(S.background === "auto" ? "الخلفية: تلقائية حسب الوقت والمناسبة" : "الخلفية: " + (b ? b.name : ""));
+    toast(S.background === "auto" ? "الخلفية: تلقائية حسب الوقت والمناسبة" : S.background === "archi" ? "الخلفية: معمارية تتبدّل حسب الصلاة" : "الخلفية: " + (b ? b.name : ""));
     if (last) tick(last);
   }
   var toastTimer;

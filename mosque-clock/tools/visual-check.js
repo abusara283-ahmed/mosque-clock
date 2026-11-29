@@ -31,6 +31,8 @@ var TIMES = quick ? ["2026-11-21T19:40:00"] : ["2026-11-21T19:40:00", "2026-11-2
     if (sz === "أقصى") Object.keys(sizes).forEach(function (k) { sizes[k] = k === "clock" ? 2.5 : 1.8; });
     var S = { layout: lay, clockStyle: st, showSeconds: sec, annMode: "ticker", autoBright: false, nightRest: false, dayRest: false, pixelShift: false, sizes: {} };
     S.sizes[o[0]] = sizes;
+    // الإصدار ١٤: إعدادات إضافية للفحص، مثل: EXTRA='{"banner":true,"headFont":"ruqaa","uiLang":"en"}'
+    if (process.env.EXTRA) { var ex = JSON.parse(process.env.EXTRA); Object.keys(ex).forEach(function (k) { S[k] = ex[k]; }); }
     var p = await b.newPage({ viewport: { width: o[1], height: o[2] } });
     p.on("pageerror", function (e) { errors.push(e.message); });
     await p.addInitScript(function (s) {

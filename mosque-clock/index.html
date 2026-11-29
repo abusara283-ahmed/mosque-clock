@@ -23,11 +23,21 @@
   <link rel="stylesheet" href="css/reader.css">
   <link rel="stylesheet" href="css/quiet.css">
   <link rel="stylesheet" href="css/themes.css">
+  <link rel="stylesheet" href="css/v14.css">
 </head>
 <body class="mihrab" data-palette="night" data-layout="side">
   <div id="bg" aria-hidden="true"><div class="bg-layer"></div><div class="bg-layer"></div><div class="bg-dim"></div></div>
   <div class="aura" aria-hidden="true"></div>
   <div id="pattern" class="spattern" aria-hidden="true" hidden></div>
+
+  <!-- الإصدار ١٤: شريط المسجد العلوي (الاسم بالخط الفني والشعار وآية) -->
+  <div class="banner" id="banner" hidden aria-hidden="true">
+    <svg class="bn-orn" viewBox="-50 -50 100 100"><path d="M0 -44L12.6 -30.4L31.1 -31.1L30.4 -12.6L44 0L30.4 12.6L31.1 31.1L12.6 30.4L0 44L-12.6 30.4L-31.1 31.1L-30.4 12.6L-44 0L-30.4 -12.6L-31.1 -31.1L-12.6 -30.4Z"/></svg>
+    <img class="bn-logo" id="bnLogo" alt="" hidden>
+    <div class="bn-name" id="bnName"></div>
+    <div class="bn-verse" id="bnVerse"></div>
+    <svg class="bn-orn" viewBox="-50 -50 100 100"><path d="M0 -44L12.6 -30.4L31.1 -31.1L30.4 -12.6L44 0L30.4 12.6L31.1 31.1L12.6 30.4L0 44L-12.6 30.4L-31.1 31.1L-30.4 12.6L-44 0L-30.4 -12.6L-31.1 -31.1L-12.6 -30.4Z"/></svg>
+  </div>
 
   <main id="board">
     <section class="window">
@@ -55,7 +65,7 @@
         <div class="ev-body"><div class="ev-title" id="evTitle"></div><div class="ev-sub" id="evSub"></div></div>
         <div class="ev-when"><div class="ev-time" id="evTime"></div><div class="ev-left" id="evLeft"></div></div>
       </div>
-      <div class="ticker" id="ticker" hidden><span class="tag">إعلان</span><span class="msg" id="tickerMsg"></span></div>
+      <div class="ticker" id="ticker" hidden><span class="tag" data-i18n="ann">إعلان</span><span class="msg" id="tickerMsg"></span></div>
     </header>
 
     <div class="clock-box" id="clockBox" data-style="digital">
@@ -96,11 +106,14 @@
   <div class="tap-zone tz-prev" id="tzPrev" title="الخلفية السابقة"></div>
   <div class="toast-bg" id="bgToast"></div>
 
+  <!-- الإصدار ١٤: لوحة تقويم المناسبات الدورية -->
+  <div class="occ-board" id="occBoard" hidden><div class="occ-title" id="occTitle"></div><div class="occ-list" id="occList"></div><div class="occ-mini" id="occMini"></div></div>
+
   <div class="overlay" id="overlay" hidden>
     <div class="rays" aria-hidden="true"></div>
     <svg class="ov-arch" viewBox="0 0 1000 1300" aria-hidden="true"><path id="ovArchPath" d="M60 1300L60 640A616 616 0 0 1 500 49.7A616 616 0 0 1 940 640L940 1300"/></svg>
     <svg class="rosette" id="rosette" aria-hidden="true"></svg>
-    <div class="ov-icon" id="ovIcon" hidden><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><rect x="14" y="5" width="20" height="38" rx="4"/><path d="M21 37h6"/><path d="M6 6l36 36"/></svg><span>فضلاً أغلق الهاتف</span></div>
+    <div class="ov-icon" id="ovIcon" hidden><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><rect x="14" y="5" width="20" height="38" rx="4"/><path d="M21 37h6"/><path d="M6 6l36 36"/></svg><span data-i18n="phoneOff">فضلاً أغلق الهاتف</span></div>
     <div class="ov-title" id="ovTitle"></div>
     <div class="ov-en" id="ovEn"></div>
     <div class="ov-date date-pair" id="ovDate"></div>
@@ -119,6 +132,7 @@
   <div class="star-menu" id="starMenu" hidden>
     <a href="settings.html">الإعدادات</a>
     <a href="announcements.html">الإعلانات</a>
+    <a href="month.html">جدول الشهر (طباعة ومشاركة)</a>
     <button data-act="bg">الخلفية التالية</button>
     <button data-act="clock">شكل الساعة التالي</button>
     <button data-act="layout">التوزيع التالي</button>
@@ -137,6 +151,7 @@
     </div>
   </div>
 
+  <script src="js/v14-core.js"></script>
   <script src="js/settings-defaults.js"></script>
   <script src="js/config.js"></script>
   <script src="js/content.js"></script>
@@ -160,6 +175,7 @@
   <script src="js/fit.js"></script>
   <script src="js/themes.js"></script>
   <script src="js/look.js"></script>
+  <script src="js/v14.js"></script>
   <script src="js/quran.js"></script>
   <script src="js/fatwa.js"></script>
   <script src="js/reader.js"></script>

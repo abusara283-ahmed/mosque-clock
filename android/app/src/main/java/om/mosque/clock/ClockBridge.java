@@ -275,6 +275,42 @@ public class ClockBridge {
     @JavascriptInterface public void reload() { a.applyModeAndReload(); }
     @JavascriptInterface public void toastMessage(String m) { toast(m); }
 
+    /** الإصدار ١٤: مشاركة نص (جدول الشهر) عبر واتساب أو غيره */
+    @JavascriptInterface
+    public void shareText(final String text) {
+        a.runOnUiThread(() -> {
+            try {
+                Intent i = new Intent(Intent.ACTION_SEND);
+                i.setType("text/plain");
+                i.putExtra(Intent.EXTRA_TEXT, text);
+                a.startActivity(Intent.createChooser(i, "مشاركة الجدول"));
+            } catch (Exception e) { toast("تعذّرت المشاركة"); }
+        });
+    }
+
+    /** الإصدار ١٤: مشاركة صورة PNG (جدول الشهر) مرسلة من الصفحة بترميز base64 */
+    @JavascriptInterface
+    public void shareImage(final String base64, final String name) {
+        a.runOnUiThread(() -> {
+            try {
+                byte[] bytes = android.util.Base64.decode(base64, android.util.Base64.DEFAULT);
+                java.io.File dir = new java.io.File(a.getCacheDir(), "share");
+                if (!dir.exists()) dir.mkdirs();
+                String safe = (name == null || name.isEmpty() ? "mosque-month" : name.replaceAll("[^A-Za-z0-9._-]", "_")) + ".png";
+                java.io.File f = new java.io.File(dir, safe);
+                java.io.FileOutputStream out = new java.io.FileOutputStream(f);
+                out.write(bytes);
+                out.close();
+                Uri uri = androidx.core.content.FileProvider.getUriForFile(a, a.getPackageName() + ".fileprovider", f);
+                Intent i = new Intent(Intent.ACTION_SEND);
+                i.setType("image/png");
+                i.putExtra(Intent.EXTRA_STREAM, uri);
+                i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                a.startActivity(Intent.createChooser(i, "مشاركة الجدول"));
+            } catch (Exception e) { toast("تعذّرت مشاركة الصورة"); }
+        });
+    }
+
     private void open(final Intent first, final Intent second, final String fail) {
         a.runOnUiThread(() -> {
             try { first.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); a.startActivity(first); return; } catch (Exception ignored) { }

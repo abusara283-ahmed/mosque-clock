@@ -4,7 +4,7 @@
  * - البيانات (data/ و api/): من الشبكة أولاً، ومن المخزن عند انقطاعها.
  * غيّر VERSION عند نشر تحديث كبير لإجبار تحديث المخزن.
  */
-var VERSION = "mosque-clock-v13";
+var VERSION = "mosque-clock-v14";
 var FILES = [
   "./", "index.html", "settings.html", "announcements.html", "manifest.webmanifest",
   "css/style.css",
@@ -28,7 +28,10 @@ var FILES = [
   // الإصدار ١٠
   "js/brightness.js", "js/health.js", "js/fit.js", "js/tvnav.js", "js/perf.js", "js/backup.js", "remote.html",
   // الإصدار ١٣: التحديث عن بُعد وعدة شاشات وسجل الأخطاء والمظهر المريح
-  "js/feed.js", "js/errlog.js", "js/themes.js", "css/themes.css"
+  "js/feed.js", "js/errlog.js", "js/themes.js", "css/themes.css",
+  // الإصدار ١٤: الخلفيات المعمارية والخطوط الفنية والمناسبات وجدول الشهر والفحص الذاتي واللغات
+  "js/v14-core.js", "js/v14.js", "css/v14.css", "month.html",
+  "fonts/ruqaa-arabic.woff2", "fonts/ruqaa-arabic-bold.woff2", "fonts/reemkufi-arabic.woff2"
 ];
 
 self.addEventListener("install", function (e) {

@@ -1,0 +1,145 @@
+/* ساعة المسجد — الإصدار ١٤: خلفيات معمارية، خط الرقعة للعناوين، شريط المسجد، انزلاق الدقيقة، عدّاد البطاقات، تقويم المناسبات */
+
+/* ——— الخطوط (OFL، مضمّنة بلا إنترنت) ——— */
+@font-face { font-family: "Ruqaa"; src: url("../fonts/ruqaa-arabic.woff2") format("woff2"); font-weight: 400; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200E; font-display: swap; }
+@font-face { font-family: "Ruqaa"; src: url("../fonts/ruqaa-arabic-bold.woff2") format("woff2"); font-weight: 700; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200E; font-display: swap; }
+@font-face { font-family: "ReemKufi"; src: url("../fonts/reemkufi-arabic.woff2") format("woff2"); font-weight: 400 700; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200E; font-display: swap; }
+:root { --font-callig: var(--font-head); }
+body.hf-ruqaa { --font-callig: "Ruqaa", var(--font-text); }
+body.hf-reem { --font-callig: "ReemKufi", var(--font-head); }
+body.hf-naskh { --font-callig: var(--font-text); }
+body.hf-custom { --font-callig: "MosqueHeadCustom", var(--font-text); }
+/* العناوين فقط بالخط الفني، والأرقام تبقى بالكوفي الواضح */
+body[class*="hf-"] .mosque-name, body[class*="hf-"] .bn-name, body[class*="hf-"] .bn-verse, body[class*="hf-"] .ov-title,
+body[class*="hf-"] .occ-title, body[class*="hf-"] .slide-kind { font-family: var(--font-callig); }
+body.hf-ruqaa .mosque-name, body.hf-ruqaa .bn-name { font-weight: 700; letter-spacing: 0; line-height: 1.5; }
+body[class*="hf-"] .num, body[class*="hf-"] .ov-big { font-family: var(--clock-font, var(--font-head)); }
+
+/* ——— الخلفيات المعمارية حسب فترة الصلاة ——— */
+.arch-sky { transition: background 4s ease; }
+.arch-sky.as-fajr { background: linear-gradient(180deg, #071533 0%, #0f2f63 55%, #2d5a8f 100%); }
+.arch-sky.as-dhuhr { background: linear-gradient(180deg, #2a1a05 0%, #5c3d0f 55%, #8a6223 100%); }
+.arch-sky.as-asr { background: linear-gradient(180deg, #2b1405 0%, #613010 55%, #9a5a1d 100%); }
+.arch-sky.as-maghrib { background: linear-gradient(180deg, #1f0d24 0%, #6b2a1c 55%, #c2601e 100%); }
+.arch-sky.as-isha { background: linear-gradient(180deg, #03050c 0%, #0a1020 60%, #121a30 100%); }
+.arch-sky.as-andalus { background: linear-gradient(180deg, #03231d 0%, #0a3d32 55%, #145646 100%); }
+.bg-layer .arch-sun { inset: auto; width: 60vmax; height: 60vmax; left: 50%; top: 62%; margin: -30vmax 0 0 -30vmax; border-radius: 50%; opacity: .55; pointer-events: none; }
+.arch-sun.as-fajr { background: radial-gradient(circle, rgba(140,190,255,.35), rgba(140,190,255,0) 60%); }
+.arch-sun.as-dhuhr { background: radial-gradient(circle, rgba(255,214,120,.35), rgba(255,214,120,0) 60%); top: 30%; }
+.arch-sun.as-asr { background: radial-gradient(circle, rgba(255,180,90,.32), rgba(255,180,90,0) 60%); top: 45%; left: 30%; }
+.arch-sun.as-maghrib { background: radial-gradient(circle, rgba(255,140,60,.45), rgba(255,120,40,0) 60%); top: 85%; }
+.arch-sun.as-isha { background: radial-gradient(circle, rgba(120,140,220,.14), rgba(120,140,220,0) 60%); }
+.arch-sun.as-andalus { background: radial-gradient(circle, rgba(217,181,98,.22), rgba(217,181,98,0) 60%); top: 40%; }
+.arch-svg { opacity: var(--arch-alpha, .26); }
+.arch-svg .ar-l { fill: none; stroke: #ffe9c2; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+.arch-svg .ar-l.t { stroke-width: 1.3; opacity: .75; }
+.arch-svg .ar-v { fill: #ffe9c2; opacity: .35; }
+.arch-svg .ar-lamp { fill: rgba(255,226,160,.5); stroke: #ffe9c2; stroke-width: 1.4; }
+.arch-svg .ar-glow { fill: rgba(255,220,150,.25); }
+.bg-layer.bg-arch-isha .arch-svg, .bg-layer.bg-arch-fajr .arch-svg { --arch-alpha: .22; }
+.bg-layer.bg-arch-andalus .arch-svg { --arch-alpha: .3; }
+.bg-layer.bg-arch-andalus .arch-svg .ar-l { stroke: #f3dc9f; }
+.bg-layer.bg-arch-andalus .arch-svg .ar-v { fill: #b8362e; opacity: .22; }
+/* انتقال أبطأ وألطف بين فترات الصلاة */
+.bg-layer[class*="bg-arch-"] { transition: opacity 4s ease; }
+
+/* ——— شريط المسجد العلوي ——— */
+.banner { position: fixed; top: 0; left: 0; right: 0; height: calc(var(--bn-h, 9vh) * var(--bn-k, 1)); z-index: 2; display: flex; align-items: center; justify-content: center; gap: 2vw;
+  padding: 0 3vw; pointer-events: none; overflow: hidden; }
+.banner[hidden] { display: none; }
+.banner::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(4,7,16,.78), rgba(4,7,16,.45)); border-bottom: .3vh solid var(--gold); }
+.banner::after { content: ""; position: absolute; left: 0; right: 0; bottom: .9vh; height: 0; border-bottom: 1px solid var(--line); }
+.banner.bs-green::before { background: linear-gradient(180deg, rgba(4,40,32,.9), rgba(6,43,37,.6)); border-bottom-color: #d9b562; }
+.banner.bs-gold::before { background: linear-gradient(180deg, rgba(42,22,6,.85), rgba(20,12,4,.55)); }
+.banner.bs-plain::before { background: rgba(0,0,0,.35); border-bottom: 1px solid var(--line); }
+.banner.bs-plain::after { display: none; }
+.bn-logo { height: 70%; max-width: 14vw; object-fit: contain; }
+.bn-logo[hidden] { display: none; }
+.bn-name { font-size: calc(var(--bn-h, 9vh) * var(--bn-k, 1) * .5); font-weight: 800; color: var(--gold2); white-space: nowrap; text-shadow: 0 .2vh 1vh rgba(0,0,0,.6); line-height: 1.2; }
+.bn-verse { font-size: calc(var(--bn-h, 9vh) * var(--bn-k, 1) * .3); color: var(--text); opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; max-width: 46vw; font-family: var(--font-text); }
+.bn-orn { width: 3.2vh; height: 3.2vh; flex: none; fill: none; stroke: var(--gold); stroke-width: 4; opacity: .8; }
+body.has-banner #board { height: calc(100vh - var(--bn-h, 9vh) * var(--bn-k, 1)); margin-top: calc(var(--bn-h, 9vh) * var(--bn-k, 1)); }
+body.has-banner .top .mosque-name, body.has-banner .top .mosque-logo { display: none !important; }
+body.portrait { --bn-h: 6.5vh; }
+body.portrait .bn-verse { display: none; }
+/* الشريط لا يظهر في الشاشات الكاملة والهادئة */
+body.kh-quiet .banner, body.kh-prayer .banner { visibility: hidden; }
+
+/* ——— انزلاق الدقيقة (بدل التبدّل المفاجئ) ——— */
+body.dga-slide #hm .dg { position: relative; }
+body.dga-slide #hm .dg.in { animation: dgSlideIn .7s cubic-bezier(.2,.75,.25,1); clip-path: inset(-.05em -.3em -.05em -.3em); }
+body.dga-slide #hm .dg.in::before { content: attr(data-old); position: absolute; inset: 0; animation: dgSlideOut .7s cubic-bezier(.4,0,.6,1) forwards; }
+@keyframes dgSlideIn { 0% { transform: translateY(.55em); opacity: 0; } 35% { opacity: .2; } 100% { transform: none; opacity: 1; } }
+@keyframes dgSlideOut { from { transform: translateY(-.55em); opacity: 1; } to { transform: translateY(-1.15em); opacity: 0; } }
+body.dga-fade #hm .dg.in { animation: dgFade .9s ease; }
+@keyframes dgFade { from { opacity: 0; } to { opacity: 1; } }
+body.dga-off #hm .dg.in { animation: none; }
+@media (prefers-reduced-motion: reduce) { body.dga-slide #hm .dg.in, body.dga-slide #hm .dg.in::before { animation: none; } }
+body.lite #hm .dg.in::before { display: none; }
+
+/* ——— عدّاد لكل صلاة والفاصل بين الأذان والإقامة ——— */
+.p .tag.cd { background: transparent; color: var(--gold2); border: 1px solid var(--line); font-weight: 700; }
+.p .tag.cd.iq-cd { background: var(--gold); color: var(--hl-text); border-color: transparent; }
+.p.is-next .tag.cd { border-color: rgba(0,0,0,.25); color: var(--hl-text); }
+.p .iq .gap { font-size: .62em; font-weight: 700; opacity: .7; margin: 0 .5em; font-style: normal; }
+body.bighall .p .tag.cd, body.bighall .p .iq .gap { display: none; }
+
+/* ——— لوحة تقويم المناسبات (تظهر دورياً) ——— */
+.occ-board { position: fixed; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.4vh; padding: 5vh 6vw;
+  background: radial-gradient(ellipse at 50% 30%, rgba(14,26,52,.96), rgba(4,7,16,.98)); opacity: 0; transition: opacity 1.2s ease; pointer-events: none; }
+.occ-board.on { opacity: 1; }
+.occ-board[hidden] { display: none; }
+.occ-title { font-size: 6vh; color: var(--gold2); font-weight: 800; }
+.occ-list { display: grid; grid-template-columns: 1fr; gap: 1.2vh; width: min(80vw, 140vh); }
+.occ-row { display: grid; align-items: center; gap: 2vw; padding: 1.2vh 2.4vw; border-radius: 1.6vh; background: rgba(255,255,255,.05); border: 1px solid var(--line); }
+.occ-row.near { background: linear-gradient(90deg, rgba(227,189,107,.22), rgba(227,189,107,.06)); border-color: var(--gold); }
+.occ-row .o-name { font-size: 4vh; font-weight: 800; color: var(--text); }
+.occ-row .o-date { font-size: 2.6vh; color: var(--muted); }
+.occ-row .o-left { font-size: 3.6vh; font-weight: 800; color: var(--gold2); text-align: left; }
+.occ-row .o-fast { font-size: .6em; color: var(--gold); margin-inline-start: .6em; font-weight: 700; }
+.occ-mini { position: absolute; bottom: 3vh; left: 4vw; font-size: 4vh; color: var(--text); opacity: .8; }
+body.portrait .occ-board { padding: 4vh 4vw; }
+body.portrait .occ-list { width: 92vw; }
+body.portrait .occ-row { grid-template-columns: 1.4fr 1fr; }
+body.portrait .occ-row .o-date { display: none; }
+body.portrait .occ-row .o-name { font-size: 3.2vh; }
+body.portrait .occ-row .o-left { font-size: 3vh; }
+
+/* ——— الفحص الذاتي: شارة المسؤول ——— */
+.health .sc-bad { background: #7a1d16; color: #fff; }
+
+/* ——— اللغة الإنجليزية: نصوص لاتينية داخل توزيع RTL ——— */
+body.lang-en .hero-name, body.lang-en .p .name, body.lang-en .ov-title, body.lang-en .ov-big.text, body.lang-en .occ-row .o-name { font-family: "Kufi", "Segoe UI", Tahoma, sans-serif; letter-spacing: 0; }
+body.lang-en .p .name .en, body.lang-en .hero-head .en { display: none; }
+body.lang-ur .p .name, body.lang-ur .hero-name { font-family: var(--font-text); }
+
+/* ——— العمودي ——— */
+body.portrait .p .iq .gap { display: none; }
+body.portrait .p .tag.cd { margin-right: 1.6vw; margin-left: 1.6vw; }
+/* زر النجمة في العمودي أعلى الوسط: مع الشريط ينتقل إلى طرفه الأيسر فلا يغطي الاسم */
+body.portrait.has-banner .star-btn { top: calc(var(--bn-h, 6.5vh) * .12) !important; bottom: auto !important; left: 2vw !important; margin-left: 0 !important; width: calc(var(--bn-h, 6.5vh) * .76); height: calc(var(--bn-h, 6.5vh) * .76); }
+body.portrait .bn-name { font-size: calc(var(--bn-h, 6.5vh) * .44); line-height: 1.7; }
+body.hf-ruqaa .bn-name { line-height: 1.75; padding-top: .4vh; }
+body.lang-en .dates, body.lang-en .greg, body.lang-en .hijri, body.lang-en .p, body.lang-en .hero, body.lang-en .season { direction: ltr; }
+body.lang-en .dates { text-align: left; }
+body.lang-en .weekday { margin-inline-end: .5em; }
+.occ-row { grid-template-columns: 1.2fr 1.5fr .8fr; }
+.occ-mini { left: 50%; transform: translateX(-50%); white-space: nowrap; }
+/* الإنجليزية في «نافذة المحراب»: الاسم يساراً والعدّاد في طرف الخلية الآخر فلا يتراكبان */
+body.mihrab.lang-en[data-layout="side"] .p .name { text-align: left; justify-self: start; }
+body.mihrab.lang-en[data-layout="side"] .p .tag { justify-self: end; margin: 0 .6vw; }
+
+/* الشريط مع «نافذة المحراب» و«الشريط السفلي» الأفقيين: شريط أنحف، والاسم في الشريط وحده (يُخفى سطر المدينة) وبطاقات أرشق، فلا يُقص نص */
+body.mihrab.has-banner:not(.portrait)[data-layout="side"], body.mihrab.has-banner:not(.portrait)[data-layout="bar"] { --bn-k: .78; }
+body.mihrab.has-banner:not(.portrait)[data-layout="side"] .top .mosque { display: none; }
+body.mihrab.has-banner:not(.portrait)[data-layout="side"] #board { row-gap: 1vh; padding-top: 1.6vh; padding-bottom: 1.4vh; }
+body.mihrab.has-banner:not(.portrait)[data-layout="side"] .p .name { font-size: 3.5vh; }
+body.mihrab.has-banner:not(.portrait)[data-layout="side"] .p .adhan { font-size: 4.3vh; }
+body.mihrab.has-banner:not(.portrait)[data-layout="side"] .p .iq { font-size: 2.6vh; }
+body.mihrab.has-banner:not(.portrait)[data-layout="side"] .prayers { gap: .6vh; }
+body.mihrab.has-banner:not(.portrait)[data-layout="cards"] { --bn-k: .78; }
+body.mihrab.has-banner:not(.portrait)[data-layout="cards"] .top .mosque { display: none; }
+body.mihrab.has-banner:not(.portrait)[data-layout="cards"] #board { row-gap: 1vh; padding-top: 1.6vh; padding-bottom: 1.4vh; }
+body.mihrab.has-banner:not(.portrait)[data-layout="cards"] .p .name { font-size: 3.2vh; }
+body.mihrab.has-banner:not(.portrait)[data-layout="cards"] .p .adhan { font-size: 5vh; }
+body.mihrab.has-banner:not(.portrait)[data-layout="cards"] .p .iq { font-size: 2.2vh; }

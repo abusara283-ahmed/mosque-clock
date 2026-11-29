@@ -274,7 +274,44 @@
         <label>موعد ثابت لأذان الجمعة (مثل 12:15، فارغ = وقت الظهر)<input data-k="jumuahFixed" placeholder="12:15" style="direction:ltr"></label>
         <label>موضوع خطبة الجمعة<input data-k="khutbaTopic" placeholder="مثل: بر الوالدين"></label>
         <label>اسم الخطيب (اختياري)<input data-k="khatib" placeholder="الشيخ …"></label>
+        <label>مؤقت الخطبة على شاشة الجمعة <span class="new">الإصدار ١٤</span><select data-k="khutbaTimer"><option value="elapsed">منذ بداية الخطبة (تصاعدي)</option><option value="remaining">تنازلي بمدة محددة</option><option value="off">إيقاف</option></select></label>
+        <label>مدة الخطبة للعدّ التنازلي (دقيقة)<input type="number" min="5" max="90" data-k="khutbaMinutes"></label>
+        <label>تبدأ الخطبة بعد أذان الجمعة بـ (دقيقة)<input type="number" min="0" max="20" data-k="khutbaStartAfter"></label>
+        <label class="chk"><input type="checkbox" data-k="fridaySunnah">تذكير بسنن الجمعة في مواضعها: الكهف والصلاة على النبي ﷺ من مغرب الخميس، والغسل والتبكير صباح الجمعة، والإنصات قبيل الخطبة، وساعة الإجابة بعد العصر</label>
       </div>
+    </section>
+
+    <section data-tab="look" id="v14LookSec">
+      <h2>جماليات الإصدار ١٤ <span class="new">الإصدار ١٤</span></h2>
+      <p class="hint" style="margin-top:0">القوالب الجاهزة في أعلى «المظهر» صارت كاملة: التوزيع والخلفية والألوان وخط العناوين والشريط بلمسة واحدة (كلاسيكي، عصري، ذهبي، أخضر أندلسي…).</p>
+      <div class="grid">
+        <label class="chk"><input type="checkbox" data-k="archAuto">الخلفية التلقائية: مشاهد معمارية هادئة (محراب، قباب، أقواس) تتبدّل حسب الصلاة: فجر أزرق، ظهر ذهبي، عصر كهرماني، مغرب برتقالي، عشاء داكن. رمضان والعيد والجمعة تبقى بخلفياتها</label>
+        <label>تبدّل أرقام الدقيقة<select data-k="digitAnim"><option value="slide">انزلاق ناعم (موصى به)</option><option value="fade">تلاشٍ</option><option value="off">بلا حركة</option></select></label>
+        <label>خط العناوين (اسم المسجد، الشريط، عناوين الشاشات). الأرقام تبقى بالخط الواضح
+          <select data-k="headFont" id="headFontSel"><option value="default">كوفي الواجهة (افتراضي)</option><option value="ruqaa">خط الرقعة الفني</option><option value="reem">كوفي فني (ريم)</option><option value="naskh">نسخ (أميري)</option><option value="custom">خط أرفعه (ثلث أو ديواني)</option></select></label>
+        <div id="headFontBox" class="hint" style="margin:0">
+          <span id="headFontName">لا يوجد خط مرفوع</span>
+          <button type="button" id="headFontBtn" class="lite">رفع ملف خط (TTF أو OTF أو WOFF)</button>
+          <button type="button" id="headFontDel" class="lite">إزالة</button>
+          <input type="file" id="headFontFile" accept=".ttf,.otf,.woff,.woff2,font/*" hidden>
+        </div>
+      </div>
+      <h2 style="margin-top:18px">شريط اسم المسجد العلوي</h2>
+      <div class="grid">
+        <label class="chk"><input type="checkbox" data-k="banner">إظهار شريط علوي أنيق باسم المسجد وشعاره (يُرفع الشعار من «النظام ← هوية المسجد»)</label>
+        <label>نمط الشريط<select data-k="bannerStyle"><option value="gold">ذهبي داكن</option><option value="green">أخضر أندلسي</option><option value="plain">بسيط شفاف</option></select></label>
+        <label>الاسم في الشريط (فارغ = اسم المسجد)<input data-k="bannerName" placeholder="جامع …"></label>
+        <label>آية أو عبارة بجانب الاسم (فارغ = بلا)<input data-k="bannerText"></label>
+        <label>ارتفاع الشريط (٪ من الشاشة، ٥ – ١٤)<input type="number" min="5" max="14" step="0.5" data-k="bannerHeight"></label>
+      </div>
+      <h2 style="margin-top:18px">بطاقات الصلوات ولغة الشاشة</h2>
+      <div class="grid">
+        <label class="chk"><input type="checkbox" data-k="cardCountdown">عدّ تنازلي على بطاقة كل صلاة: «بعد ٢:١٥» حتى الأذان، ثم «الإقامة بعد ١٢ د»</label>
+        <label class="chk"><input type="checkbox" data-k="cardGap">إظهار الفاصل بين الأذان والإقامة تلقائياً (+٢٠)</label>
+        <label>لغة شاشة الساعة<select data-k="uiLang"><option value="ar">العربية</option><option value="en">English (الإنجليزية)</option><option value="ur">اردو (الأردية)</option></select></label>
+        <p class="hint" style="margin:0">الأسماء والعناوين والتاريخ تتبع اللغة. الآيات والأذكار والإعلانات تبقى كما كُتبت. صفحة الإعدادات بالعربية.</p>
+      </div>
+      <div class="row" style="margin-top:8px"><a class="btn" href="month.html" id="monthLink">📅 جدول الشهر: طباعة ومشاركة عبر واتساب</a></div>
     </section>
 
     <section data-tab="look" id="comfortSec">
@@ -456,6 +493,17 @@
       </div>
       <div class="tk-demo" id="tkDemo"><span class="tk-tag">إعلانات</span><span class="tk-win"><span class="tk-run"></span></span></div>
       <p class="hint">لكل إعلان من <a href="announcements.html">صفحة الإعلانات</a>: نوعه بلون (إعلان، تنبيه، دعاء، درس، تعزية، عاجل)، وأولويته (المهم يتكرر في الدورة)، وأيامه وساعات عرضه، ومكانه (الشريط أو الشاشة الكاملة أو الاثنان). الشريط يختفي وحده قبل الإقامة بدقائق وأثناء الصلاة (وضع الخشوع)، والتعزية تظهر بشريط رمادي هادئ.</p>
+    </section>
+
+    <section data-tab="content" id="occSec">
+      <h2>تقويم المناسبات <span class="new">الإصدار ١٤</span></h2>
+      <p class="hint" style="margin-top:0">رمضان والعيدان ويوم عرفة والعشر من ذي الحجة ورأس السنة وعاشوراء والأيام البيض وصيام الاثنين والخميس وست من شوال، مع عدّ الأيام. من التقويم الهجري (أم القرى) مع تصحيح «الهجري» في الإعدادات.</p>
+      <div class="grid">
+        <label class="chk"><input type="checkbox" data-k="occSlide">سطر «تقويم المناسبات» ضمن شريط الآيات</label>
+        <label>لوحة المناسبات كاملة الشاشة كل (دقيقة، ٠ = إيقاف)<input type="number" min="0" max="240" data-k="occEveryMinutes"></label>
+        <label>مدة ظهور اللوحة (ثانية)<input type="number" min="8" max="120" data-k="occSeconds"></label>
+      </div>
+      <div id="occPreview" class="hint" style="line-height:2"></div>
     </section>
 
     <section data-tab="system" id="opsSec">
@@ -698,6 +746,20 @@
       <p class="hint" id="roleHint"></p>
     </section>
 
+    <section data-tab="system" id="selfSec">
+      <h2>الفحص الذاتي اليومي وتنبيه المسؤول <span class="new">الإصدار ١٤</span></h2>
+      <p class="hint" style="margin-top:0">تفحص الشاشة نفسها كل يوم وبعد ٣ دقائق من التشغيل: هل الساعة تعمل، وتاريخ الجهاز، وفرق الوقت عن التوقيت الدقيق، ومنطقية المواقيت، والجدول الرسمي، وملف التحديث، والشاشة الرئيسية، والحفظ. أي خلل يظهر شارة على الشاشة ويُسجَّل، ويُرسل للمسؤول إن وُضع رابط.</p>
+      <div class="grid">
+        <label class="chk"><input type="checkbox" data-k="selfCheck">تفعيل الفحص الذاتي</label>
+        <label>موعد الفحص اليومي<input data-k="selfCheckAt" placeholder="03:30" style="direction:ltr"></label>
+        <label>رابط تنبيه المسؤول (اختياري)<input data-k="alertUrl" placeholder="https://ntfy.sh/masjid-xyz-123" style="direction:ltr"></label>
+        <label class="chk"><input type="checkbox" data-k="alertDaily">رسالة «سليم» كل يوم (إن لم تصل فالساعة متوقفة أو بلا كهرباء)</label>
+      </div>
+      <p class="hint">الأسهل: ثبّت تطبيق <b>ntfy</b> المجاني على جوال المسؤول، واشترك في اسم خاص صعب التخمين مثل masjid-alhay-4821، واكتب هنا الرابط https://ntfy.sh/masjid-alhay-4821. أو تيليجرام: https://api.telegram.org/bot‹الرمز›/sendMessage?chat_id=‹الرقم›&amp;text={text}</p>
+      <div class="row"><button type="button" id="alertTest">إرسال رسالة تجربة</button></div>
+      <pre id="selfReport" style="direction:rtl;text-align:right;white-space:pre-wrap;background:rgba(0,0,0,.05);padding:10px;border-radius:10px;font-size:13px;line-height:1.8">لم يُجرَ فحص على هذا الجهاز بعد (يجري على شاشة الساعة نفسها).</pre>
+    </section>
+
     <section data-tab="system" id="logSec">
       <h2>سجل الأخطاء والأحداث <span class="new">الإصدار ١٣</span></h2>
       <p class="hint" style="margin-top:0">آخر ٣٠٠ حدث على هذا الجهاز: الأخطاء، وإعادة التشغيل التلقائية، وانقطاع الشبكة، والتحديثات الواصلة، وانحراف الساعة، وانتهاء الجدول الرسمي. أرسله للدعم إن ظهرت مشكلة.</p>
@@ -738,6 +800,7 @@
     })();
   </script>
 
+  <script src="js/v14-core.js"></script>
   <script src="js/settings-defaults.js"></script>
   <script src="js/config.js"></script>
   <script src="data/prayer-table.js"></script>
@@ -756,6 +819,8 @@
   <script src="js/errlog.js"></script>
   <script src="js/feed.js"></script>
   <script src="js/themes.js"></script>
+  <script src="js/seasons.js"></script>
+  <script src="js/v14.js"></script>
   <script>
     // أسماء السور في قوائم النطاق
     document.querySelectorAll(".surahSel").forEach(function (sel) {
@@ -964,11 +1029,13 @@
       fill(); postLive(); toast("طُبّق القالب، اضغط حفظ لاعتماده");
     }
     var PRESET_KEYS = ["layout", "layoutRotateMinutes", "background", "bgDim", "bgBlur", "clockStyle", "clockFont", "clockColor", "clockScale",
-      "clockWeight", "showSeconds", "ampmPos", "arabicDigits", "sizes", "smartFit"]; // الإصدار ١١: القالب يحمل أحجام العناصر لكل اتجاه أيضاً
+      "clockWeight", "showSeconds", "ampmPos", "arabicDigits", "sizes", "smartFit"].concat((window.ClockV14 && ClockV14.TEMPLATE_KEYS) || [], ["banner"]); // الإصدار ١١: القالب يحمل أحجام العناصر لكل اتجاه أيضاً. الإصدار ١٤: والألوان والخطوط والشريط
     function presetsUI() {
       var box = document.getElementById("presets"); box.innerHTML = "";
       (window.CLOCK_PRESETS || []).forEach(function (p) {
-        var b = document.createElement("button"); b.type = "button"; b.textContent = p.name; b.onclick = function () { applyPreset(p.values); }; box.appendChild(b);
+        var b = document.createElement("button"); b.type = "button"; b.textContent = p.name; b.onclick = function () { applyPreset(p.values); };
+        if (p.sw) { b.style.background = "linear-gradient(135deg," + p.sw[0] + " 55%," + p.sw[1] + ")"; b.style.color = "#fff"; b.style.textShadow = "0 1px 3px rgba(0,0,0,.7)"; } // الإصدار ١٤: لون القالب
+        box.appendChild(b);
       });
       (S.customPresets || []).forEach(function (p, i) {
         var b = document.createElement("button"); b.type = "button"; b.className = "mine"; b.innerHTML = "<span></span><i title='حذف'>×</i>";
@@ -991,11 +1058,13 @@
     function bgThumb(b) {
       return { ink: "linear-gradient(135deg,#13213f,#060b16)", sky: "linear-gradient(180deg,#2c5aa0,#8fb5e0)", domes: "linear-gradient(180deg,#24406e 60%,#03060d 60%)",
         geometry: "linear-gradient(135deg,#16304a,#071220)", dunes: "linear-gradient(180deg,#6d93c6 55%,#c98a4a 55%)", mashrabiya: "linear-gradient(135deg,#6b3c15,#1a0d05)",
-        ramadan: "linear-gradient(135deg,#2a1650,#0c0820)", eid: "linear-gradient(135deg,#0f4a44,#031413)", friday: "linear-gradient(135deg,#2c5a46,#04130f)" }[b.id] || "#0b1426";
+        ramadan: "linear-gradient(135deg,#2a1650,#0c0820)", eid: "linear-gradient(135deg,#0f4a44,#031413)", friday: "linear-gradient(135deg,#2c5a46,#04130f)",
+        archi: "linear-gradient(90deg,#0f2f63 20%,#8a6223 20% 40%,#9a5a1d 40% 60%,#c2601e 60% 80%,#0a1020 80%)", "arch-fajr": "linear-gradient(180deg,#071533,#2d5a8f)", "arch-dhuhr": "linear-gradient(180deg,#2a1a05,#8a6223)",
+        "arch-asr": "linear-gradient(180deg,#2b1405,#9a5a1d)", "arch-maghrib": "linear-gradient(180deg,#1f0d24,#c2601e)", "arch-isha": "linear-gradient(180deg,#03050c,#121a30)", "arch-andalus": "linear-gradient(180deg,#03231d,#145646)" }[b.id] || "#0b1426";
     }
     function bgUI() {
       var sel = document.getElementById("bgSel"), box = document.getElementById("bgs"), cur = S.background || "auto";
-      var list = [{ id: "auto", name: "تلقائية" }].concat(ClockBackgrounds.list());
+      var list = [{ id: "auto", name: "تلقائية" }, { id: "archi", name: "معمارية حسب الصلاة" }].concat(ClockBackgrounds.list());
       sel.innerHTML = list.map(function (b) { return '<option value="' + b.id + '"></option>'; }).join("");
       sel.value = cur;
       box.innerHTML = "";
@@ -1249,6 +1318,39 @@
       $("logDownload").onclick = function () { ClockLog._reset(); download("mosque-clock-log.txt", ClockLog.text() || "", "text/plain;charset=utf-8"); };
       $("logClear").onclick = function () { if (confirm("مسح السجل؟")) { ClockLog.clear(); logUI(); } };
       logUI();
+      // ——— الإصدار ١٤: خط العناوين المرفوع، تنبيه المسؤول، تقرير الفحص الذاتي، معاينة المناسبات ———
+      function headFontUI() {
+        $("headFontBox").style.display = $("headFontSel").value === "custom" ? "" : "none";
+        if (window.ClockV14UI) ClockV14UI.fontGet().then(function (r) { $("headFontName").textContent = r ? "الخط المرفوع: " + r.name : "لا يوجد خط مرفوع"; });
+      }
+      $("headFontSel").addEventListener("change", headFontUI); setTimeout(headFontUI, 0);
+      $("headFontBtn").onclick = function () { $("headFontFile").click(); };
+      $("headFontFile").onchange = function (e) {
+        var f = e.target.files[0]; if (!f) return;
+        if (f.size > 8e6) { toast("ملف الخط كبير جداً (أكثر من ٨ ميغابايت)"); return; }
+        ClockV14UI.fontPut(f).then(function () { read(); S.headFont = "custom"; fill(); headFontUI(); reloadLive(); toast("حُفظ الخط في هذا الجهاز، اضغط حفظ"); }).catch(function () { toast("تعذّر حفظ الخط"); });
+        e.target.value = "";
+      };
+      $("headFontDel").onclick = function () { ClockV14UI.fontDel().then(function () { read(); S.headFont = "default"; fill(); headFontUI(); reloadLive(); }); };
+      $("alertTest").onclick = function () {
+        read();
+        if (!/^https?:\/\//.test(S.alertUrl || "")) { toast("اكتب رابط التنبيه أولاً"); return; }
+        ClockV14UI.sendAlert("رسالة تجربة من ساعة المسجد ✓", S).then(function (ok) { toast(ok ? "أُرسلت. تأكد من وصولها إلى جوال المسؤول" : "تعذّر الإرسال: تحقق من الرابط والإنترنت"); });
+      };
+      function selfUI() {
+        var r = window.ClockV14UI && ClockV14UI.lastCheck(); if (!r) return;
+        var d = new Date(r.at);
+        $("selfReport").textContent = "آخر فحص: " + d.toLocaleString("ar-u-nu-latn") + " • " + (r.ok ? "كل شيء سليم ✓" : "يوجد ما يحتاج انتباهاً") + "\n" +
+          r.items.map(function (x) { return (x.ok ? "✓ " : x.level === "bad" ? "✗ " : "⚠ ") + x.msg; }).join("\n");
+      }
+      selfUI();
+      function occUI() {
+        if (!window.ClockV14 || !window.ClockSeasons) return;
+        read();
+        var l = ClockV14.occasions(new Date(), { hijriOffset: S.hijriOffset }).slice(0, 8);
+        $("occPreview").innerHTML = "<b>القادم:</b><br>" + l.map(function (o) { return o.name + " — " + (o.now ? "الآن" : ClockV14.daysText(o.days, "ar")) + " (" + o.date.toLocaleDateString("ar-u-nu-latn", { day: "numeric", month: "long", year: "numeric" }) + ")"; }).join("<br>");
+      }
+      setTimeout(occUI, 0);
       // مسافة الرؤية: تقرير المعاينة الحية
       function distUI(rep) {
         var el = $("distRes"); read();

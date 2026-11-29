@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <script src="js/android-app.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>جدول مواقيت الشهر</title>
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <style>
+    @font-face { font-family: "Kufi"; src: url("fonts/kufi-arabic.woff2") format("woff2"); font-weight: 100 900; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200E; }
+    @font-face { font-family: "Kufi"; src: url("fonts/kufi-latin.woff2") format("woff2"); font-weight: 100 900; unicode-range: U+0000-00FF, U+2000-206F; }
+    @font-face { font-family: "Ruqaa"; src: url("fonts/ruqaa-arabic-bold.woff2") format("woff2"); font-weight: 700; }
+    :root { --acc: #0b5a4b; --gold: #b0862f; --line: #d9cfb8; --bg: #fbf8f0; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Kufi", Tahoma, sans-serif; background: var(--bg); color: #1d2420; }
+    header { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 12px 16px; background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 2; }
+    header h1 { font-size: 18px; margin: 0 0 0 auto; color: var(--acc); }
+    button, select, a.btn { font: inherit; font-size: 14px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--acc); background: var(--acc); color: #fff; cursor: pointer; text-decoration: none; }
+    button.lite, select { background: #fff; color: var(--acc); }
+    label.chk { display: inline-flex; gap: 6px; align-items: center; font-size: 14px; }
+    .sheet { max-width: 1000px; margin: 16px auto; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; }
+    .sheet .head { display: flex; align-items: center; gap: 14px; border-bottom: 2px solid var(--gold); padding-bottom: 10px; margin-bottom: 10px; }
+    .sheet .head img { height: 56px; }
+    .sheet .mname { font-family: "Ruqaa", "Kufi", serif; font-size: 30px; color: var(--acc); font-weight: 700; }
+    .sheet .sub { font-size: 14px; color: #5c6a62; }
+    .sheet .ttl { margin-inline-start: auto; text-align: left; font-size: 18px; font-weight: 800; color: var(--gold); }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { border: 1px solid var(--line); padding: 4px 6px; text-align: center; }
+    th { background: var(--acc); color: #fff; font-weight: 700; }
+    td.d { font-weight: 800; }
+    td.h, td.wd { color: #5c6a62; font-size: 12.5px; }
+    td .iq { display: block; font-size: 11px; color: #8a6d2c; }
+    tr.fri td { background: #f2f7f2; }
+    tr.today td { background: #fff3cf; font-weight: 700; }
+    td.occ { font-size: 11.5px; color: #0b5a4b; text-align: right; }
+    .num { font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
+    .foot { margin-top: 10px; font-size: 12px; color: #5c6a62; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #1d2420; color: #fff; padding: 10px 16px; border-radius: 10px; opacity: 0; transition: opacity .3s; pointer-events: none; }
+    .toast.show { opacity: 1; }
+    body[dir="ltr"] td.occ { text-align: left; }
+    @media print {
+      header, .toast { display: none !important; }
+      body { background: #fff; }
+      .sheet { border: 0; margin: 0; padding: 0; max-width: none; }
+      table { font-size: 11px; }
+      th, td { padding: 2px 4px; }
+      @page { size: A4 portrait; margin: 10mm; }
+      tr { break-inside: avoid; }
+      th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      tr.fri td, tr.today td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+    @media (max-width: 640px) { table { font-size: 11px; } th, td { padding: 3px 2px; } td.h, td.occ, th.h, th.occ { display: none; } .sheet { padding: 12px 8px; } .sheet .mname { font-size: 22px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📅 جدول مواقيت الشهر</h1>
+    <button class="lite" id="prev" type="button">◀ الشهر السابق</button>
+    <select id="lang" aria-label="اللغة"><option value="ar">العربية</option><option value="en">English</option><option value="ur">اردو</option></select>
+    <button class="lite" id="next" type="button">الشهر التالي ▶</button>
+    <label class="chk"><input type="checkbox" id="withIq" checked>الإقامة</label>
+    <button id="print" type="button">🖨 طباعة أو PDF</button>
+    <button id="shareImg" type="button">🖼 مشاركة صورة</button>
+    <button id="shareWa" type="button" style="background:#1f9d55;border-color:#1f9d55">واتساب (نص)</button>
+    <a class="btn lite" href="index.html" style="background:#fff;color:var(--acc)">عرض الساعة</a>
+  </header>
+  <div class="sheet" id="sheet">
+    <div class="head">
+      <img id="logo" alt="" hidden>
+      <div><div class="mname" id="mname"></div><div class="sub" id="msub"></div></div>
+      <div class="ttl" id="ttl"></div>
+    </div>
+    <table id="tbl"></table>
+    <div class="foot"><span id="src"></span><span id="gen"></span></div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script src="js/v14-core.js"></script>
+  <script src="js/settings-defaults.js"></script>
+  <script src="js/config.js"></script>
+  <script src="data/prayer-table.js"></script>
+  <script src="js/prayertimes.js"></script>
+  <script src="js/schedule.js"></script>
+  <script src="js/seasons.js"></script>
+  <script>
+  (function () {
+    var S = ClockConfig.load(), V = ClockV14, $ = function (id) { return document.getElementById(id); };
+    var q = new URLSearchParams(location.search), base = new Date();
+    if (q.get("m")) { var mm = /^(\d{4})-(\d{1,2})$/.exec(q.get("m")); if (mm) base = new Date(+mm[1], +mm[2] - 1, 1); }
+    var Y = base.getFullYear(), M = base.getMonth(), lang = q.get("lang") || S.uiLang || "ar", rows = [];
+    $("lang").value = lang;
+    function L(k, a) { return V.t(k, lang, a); }
+    function dg(x) { return V.digits(String(x), lang, S.arabicDigits); }
+    function tm(m) { return dg(V.hhmm(m, S.use24h)); }
+    var HM = { ar: ["محرم", "صفر", "ربيع ١", "ربيع ٢", "جمادى ١", "جمادى ٢", "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة"],
+      en: ["Muh", "Saf", "Rab I", "Rab II", "Jum I", "Jum II", "Raj", "Sha", "Ram", "Shaw", "Dhul-Q", "Dhul-H"],
+      ur: ["محرم", "صفر", "ربیع ۱", "ربیع ۲", "جمادی ۱", "جمادی ۲", "رجب", "شعبان", "رمضان", "شوال", "ذوالقعدہ", "ذوالحجہ"] };
+    var LBL = { ar: { day: "اليوم", wd: "", h: "هجري", occ: "مناسبة", src: "المصدر", table: "جدول وزارة الأوقاف", calc: "حساب فلكي", gen: "أُعدّ في", fri: "★ الجمعة" },
+      en: { day: "Date", wd: "", h: "Hijri", occ: "Occasion", src: "Source", table: "Ministry of Awqaf table", calc: "astronomical calculation", gen: "Generated", fri: "★ Friday" },
+      ur: { day: "تاریخ", wd: "", h: "ہجری", occ: "موقع", src: "ماخذ", table: "وزارتِ اوقاف کا جدول", calc: "فلکی حساب", gen: "تیار کردہ", fri: "★ جمعہ" } };
+    function occOf(h, wd) {
+      if (!h) return "";
+      var o = [];
+      if (h.m === 9) o.push(V.occName("ramadan", lang) + " " + dg(h.d));
+      if (h.m === 10 && h.d === 1) o.push(V.occName("eidFitr", lang));
+      if (h.m === 12 && h.d === 9) o.push(V.occName("arafah", lang));
+      if (h.m === 12 && h.d === 10) o.push(V.occName("eidAdha", lang));
+      if (h.m === 1 && h.d === 1) o.push(V.occName("newYear", lang));
+      if (h.m === 1 && h.d === 10) o.push(V.occName("ashura", lang));
+      if (h.m !== 9 && h.d >= 13 && h.d <= 15 && !(h.m === 12 && h.d === 13)) o.push(V.occName("white", lang));
+      return o.join("، ");
+    }
+    function render() {
+      var Lb = LBL[V.lang(lang)];
+      document.body.dir = V.dir(lang); document.documentElement.lang = V.lang(lang);
+      rows = V.monthRows(Y, M, S, PrayerTimes, ClockSchedule, ClockSeasons.hijri);
+      var loc = V.locale(lang), names = V.names(lang), keys = ["fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha"], withIq = $("withIq").checked;
+      var mName = new Intl.DateTimeFormat(loc + "-u-nu-latn", { month: "long", year: "numeric" }).format(new Date(Y, M, 15));
+      $("ttl").textContent = L("monthTitle", { m: dg(mName) });
+      $("mname").textContent = S.mosqueName || "";
+      $("msub").textContent = S.cityName || "";
+      var lg = $("logo"); lg.hidden = !S.logo; if (S.logo) lg.src = S.logo;
+      var today = new Date(), wdf = new Intl.DateTimeFormat(loc, { weekday: "short" });
+      var html = "<thead><tr><th>" + Lb.day + "</th><th></th><th class='h'>" + Lb.h + "</th>" + keys.map(function (k) { return "<th>" + names[k] + "</th>"; }).join("") + "<th class='occ'>" + Lb.occ + "</th></tr></thead><tbody>";
+      rows.forEach(function (r) {
+        var isToday = r.date.getFullYear() === today.getFullYear() && r.date.getMonth() === today.getMonth() && r.day === today.getDate();
+        html += '<tr class="' + (r.friday ? "fri" : "") + (isToday ? " today" : "") + '"><td class="d num">' + dg(r.day) + '</td><td class="wd">' + wdf.format(r.date) + '</td><td class="h">' +
+          (r.hijri ? dg(r.hijri.d) + " " + HM[V.lang(lang)][r.hijri.m - 1] : "") + "</td>" +
+          keys.map(function (k) {
+            var iq = withIq && r.iqama[k] != null ? '<span class="iq num">' + tm(r.iqama[k]) + "</span>" : "";
+            return '<td><span class="num">' + tm(r.times[k]) + "</span>" + iq + "</td>";
+          }).join("") + '<td class="occ">' + occOf(r.hijri, r.wd) + "</td></tr>";
+      });
+      $("tbl").innerHTML = html + "</tbody>";
+      var src = rows.some(function (r) { return r.source === "table"; }) ? Lb.table : Lb.calc;
+      $("src").textContent = Lb.src + ": " + src + (withIq ? " • " + (lang === "en" ? "small figures = Iqamah" : lang === "ur" ? "چھوٹے اعداد = اقامت" : "الأرقام الصغيرة = الإقامة") : "") + " • " + Lb.fri;
+      $("gen").textContent = Lb.gen + ": " + dg(new Intl.DateTimeFormat(loc + "-u-nu-latn", { day: "numeric", month: "long", year: "numeric" }).format(today));
+    }
+    function go(d) { M += d; if (M < 0) { M = 11; Y--; } if (M > 11) { M = 0; Y++; } render(); }
+    $("prev").onclick = function () { go(-1); };
+    $("next").onclick = function () { go(1); };
+    $("lang").onchange = function () { lang = this.value; render(); };
+    $("withIq").onchange = render;
+    $("print").onclick = function () { window.print(); };
+    function toast(m) { var t = $("toast"); t.textContent = m; t.classList.add("show"); setTimeout(function () { t.classList.remove("show"); }, 2600); }
+    function text() { return V.monthText(rows, { lang: lang, arabicDigits: S.arabicDigits, use24h: S.use24h, title: $("ttl").textContent, mosque: (S.mosqueName || "") + (S.cityName ? " • " + S.cityName : "") }); }
+    var A = window.AndroidClock;
+    $("shareWa").onclick = function () {
+      var t = text();
+      if (A && typeof A.shareText === "function") { A.shareText(t); return; }
+      if (navigator.share) { navigator.share({ text: t }).catch(function () {}); return; }
+      window.open("https://wa.me/?text=" + encodeURIComponent(t), "_blank");
+    };
+    // صورة الجدول (مرسومة على لوحة رسم، بلا مكتبات) لمشاركتها في مجموعات واتساب
+    function drawImage() {
+      var keys = ["fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha"], names = V.names(lang), rtl = V.dir(lang) === "rtl";
+      var W = 1240, rh = 38, top = 190, H = top + rh * (rows.length + 1) + 70;
+      var c = document.createElement("canvas"); c.width = W; c.height = H;
+      var x = c.getContext("2d");
+      x.fillStyle = "#fbf8f0"; x.fillRect(0, 0, W, H);
+      x.fillStyle = "#0b5a4b"; x.fillRect(0, 0, W, 150);
+      x.fillStyle = "#b0862f"; x.fillRect(0, 150, W, 6);
+      x.direction = rtl ? "rtl" : "ltr"; x.textBaseline = "middle";
+      x.fillStyle = "#fff"; x.font = "700 52px Ruqaa, Kufi, serif"; x.textAlign = rtl ? "right" : "left";
+      x.fillText(S.mosqueName || "", rtl ? W - 40 : 40, 62);
+      x.font = "600 24px Kufi, sans-serif"; x.fillStyle = "#f3dc9f";
+      x.fillText($("ttl").textContent + (S.cityName ? "  •  " + S.cityName : ""), rtl ? W - 40 : 40, 118);
+      var cols = [Lb2("day")].concat(keys.map(function (k) { return names[k]; })), cw = (W - 80) / cols.length;
+      function colX(i) { return rtl ? W - 40 - cw * i - cw / 2 : 40 + cw * i + cw / 2; }
+      x.textAlign = "center";
+      x.fillStyle = "#0b5a4b"; x.fillRect(40, top - rh / 2 - 4, W - 80, rh + 4);
+      x.fillStyle = "#fff"; x.font = "700 22px Kufi, sans-serif";
+      cols.forEach(function (h, i) { x.fillText(h, colX(i), top); });
+      var today = new Date(), wdf = new Intl.DateTimeFormat(V.locale(lang), { weekday: "short" });
+      rows.forEach(function (r, j) {
+        var y = top + rh * (j + 1);
+        var isToday = r.date.getMonth() === today.getMonth() && r.date.getFullYear() === today.getFullYear() && r.day === today.getDate();
+        x.fillStyle = isToday ? "#fff3cf" : r.friday ? "#e8f2ec" : j % 2 ? "#ffffff" : "#f6f1e4";
+        x.fillRect(40, y - rh / 2, W - 80, rh);
+        x.fillStyle = "#1d2420"; x.font = (r.friday || isToday ? "800 " : "600 ") + "21px Kufi, sans-serif";
+        x.fillText(dg(r.day) + " " + wdf.format(r.date), colX(0), y);
+        keys.forEach(function (k, i) { x.fillText(tm(r.times[k]), colX(i + 1), y); });
+      });
+      x.fillStyle = "#5c6a62"; x.font = "500 18px Kufi, sans-serif";
+      x.fillText($("src").textContent, W / 2, H - 32);
+      return c;
+    }
+    function Lb2(k) { return LBL[V.lang(lang)][k]; }
+    $("shareImg").onclick = function () {
+      var c = drawImage(), name = "mosque-times-" + Y + "-" + String(M + 1).padStart(2, "0");
+      if (A && typeof A.shareImage === "function") { A.shareImage(c.toDataURL("image/png").split(",")[1], name); return; }
+      c.toBlob(function (b) {
+        var f = window.File ? new File([b], name + ".png", { type: "image/png" }) : null;
+        if (f && navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], title: $("ttl").textContent }).catch(function () {}); return; }
+        var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name + ".png"; a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+        toast("نُزّلت الصورة: أرسلها في واتساب من معرض الصور");
+      }, "image/png");
+    };
+    render();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () {});
+    window.__monthRows = function () { return rows; };
+  })();
+  </script>
+</body>
+</html>

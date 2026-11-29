@@ -41,6 +41,71 @@
       '<path class="lan-top" d="M-14 84L14 84L6 96L-6 96Z"/></g></g>';
   }
 
+  // ——— الإصدار ١٤: خلفيات معمارية هادئة (محراب، قباب، أقواس) بخطوط شفافة، ولون لكل فترة صلاة ———
+  function pointedArch(x0, x1, base, spring, k) {
+    var w = x1 - x0, R = w * (k || .78), xm = (x0 + x1) / 2, top = spring - Math.sqrt(Math.max(0, R * R - Math.pow(R - w / 2, 2)));
+    return "M" + x0 + " " + base + "V" + spring + "A" + R.toFixed(1) + " " + R.toFixed(1) + " 0 0 1 " + xm + " " + top.toFixed(1) +
+      "A" + R.toFixed(1) + " " + R.toFixed(1) + " 0 0 1 " + x1 + " " + spring + "V" + base;
+  }
+  function horseshoe(x0, x1, base, spring) {
+    var w = x1 - x0, r = w * .56, xm = (x0 + x1) / 2, i = w * .06;
+    return "M" + (x0 + i) + " " + base + "V" + spring + "A" + r.toFixed(1) + " " + r.toFixed(1) + " 0 1 1 " + (x1 - i) + " " + spring + "V" + base;
+  }
+  function archMihrab() {
+    var s = '<path class="ar-l" d="' + pointedArch(560, 1040, 900, 430, .8) + '"/><path class="ar-l t" d="' + pointedArch(610, 990, 900, 450, .8) + '"/>' +
+      '<path class="ar-l t" d="' + pointedArch(680, 920, 900, 520, .8) + '"/><path class="ar-l" d="M500 900V380H1100V900"/>';
+    for (var k = 0; k < 5; k++) s += '<path class="ar-l t" d="M' + (690 + k * 46) + " 520Q" + (713 + k * 46) + " 488 " + (736 + k * 46) + ' 520"/>';
+    s += '<line class="ar-l t" x1="800" y1="150" x2="800" y2="560"/><path class="ar-lamp" d="M776 560h48l14 26-24 40h-28l-24-40z"/><circle class="ar-glow" cx="800" cy="600" r="70"/>';
+    return '<svg class="arch-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">' + s + "</svg>";
+  }
+  function archDomes() {
+    var s = '<path class="ar-l" d="M0 760H1600"/>';
+    [[420, 150, 120], [800, 230, 170], [1180, 150, 120]].forEach(function (q) {
+      var x = q[0], rw = q[1], h = q[2], b = 640;
+      s += '<path class="ar-l" d="M' + (x - rw) + " 760V" + b + "H" + (x + rw) + "V760M" + (x - rw * .86) + " " + b + "Q" + (x - rw * .9) + " " + (b - h * 1.05) + " " + x + " " + (b - h * 1.25) +
+        "Q" + (x + rw * .9) + " " + (b - h * 1.05) + " " + (x + rw * .86) + " " + b + '"/><line class="ar-l t" x1="' + x + '" y1="' + (b - h * 1.25) + '" x2="' + x + '" y2="' + (b - h * 1.25 - 46) + '"/>' +
+        '<path class="ar-l t" d="M' + (x + 10) + " " + (b - h * 1.25 - 56) + "A12 12 0 1 1 " + (x + 10) + " " + (b - h * 1.25 - 36) + "A9 9 0 1 0 " + (x + 10) + " " + (b - h * 1.25 - 56) + '"/>';
+      for (var i = -2; i <= 2; i++) s += '<path class="ar-l t" d="' + pointedArch(x + i * rw * .36 - rw * .12, x + i * rw * .36 + rw * .12, 760, 700, .8) + '"/>';
+    });
+    [[240, 340], [1360, 340], [610, 260], [990, 260]].forEach(function (m) {
+      var x = m[0], h = m[1];
+      s += '<path class="ar-l" d="M' + (x - 16) + " 760V" + (760 - h) + "H" + (x + 16) + "V760M" + (x - 24) + " " + (760 - h * .62) + "H" + (x + 24) + "M" + (x - 22) + " " + (760 - h) + "H" + (x + 22) +
+        "M" + (x - 12) + " " + (760 - h) + "Q" + x + " " + (760 - h - 70) + " " + (x + 12) + " " + (760 - h) + '"/>';
+    });
+    return '<svg class="arch-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">' + s + "</svg>";
+  }
+  function archColonnade(shoe) {
+    var s = "", n = 7, w = 1600 / n;
+    for (var i = 0; i < n; i++) {
+      var x0 = i * w + w * .12, x1 = (i + 1) * w - w * .12;
+      s += '<path class="ar-l" d="' + (shoe ? horseshoe(x0, x1, 900, 560) : pointedArch(x0, x1, 900, 520, .8)) + '"/>';
+      if (shoe) { // صنجات متناوبة كأقواس الأندلس
+        var cx = (x0 + x1) / 2, ww = x1 - x0, r = ww * .56, c = ww * .44, cy = 560 - Math.sqrt(r * r - c * c), dl = Math.asin((560 - cy) / r);
+        var a0 = Math.PI - dl, a1 = 2 * Math.PI + dl, N = 15, R2 = r + 34;
+        for (var k = 0; k < N; k++) {
+          if (!(k % 2)) continue;
+          var a = a0 + (a1 - a0) * k / N, b = a0 + (a1 - a0) * (k + 1) / N;
+          var P = function (rad, ang) { return (cx + rad * Math.cos(ang)).toFixed(1) + " " + (cy + rad * Math.sin(ang)).toFixed(1); };
+          s += '<path class="ar-v" d="M' + P(r, a) + "L" + P(R2, a) + "L" + P(R2, b) + "L" + P(r, b) + 'Z"/>';
+        }
+      }
+      s += '<path class="ar-l t" d="M' + (x0 - 8) + " 900V" + (shoe ? 560 : 520) + "M" + (x1 + 8) + " 900V" + (shoe ? 560 : 520) + '"/>';
+    }
+    s += '<path class="ar-l t" d="M0 ' + (shoe ? 330 : 300) + 'H1600"/>';
+    return '<svg class="arch-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">' + s + "</svg>";
+  }
+  function archScene(period, drawing, starN) {
+    return function () { return '<div class="arch-sky as-' + period + '"></div>' + (starN ? stars(starN, 7, 500) : "") + '<div class="arch-sun as-' + period + '"></div>' + drawing(); };
+  }
+  var ARCH = [
+    { id: "arch-fajr", name: "محراب الفجر (أزرق)", period: "fajr", html: archScene("fajr", archMihrab, 90) },
+    { id: "arch-dhuhr", name: "قباب الظهر (ذهبي)", period: "dhuhr", html: archScene("dhuhr", archDomes, 0) },
+    { id: "arch-asr", name: "أقواس العصر (كهرماني)", period: "asr", html: archScene("asr", function () { return archColonnade(false); }, 0) },
+    { id: "arch-maghrib", name: "قباب المغرب (برتقالي)", period: "maghrib", html: archScene("maghrib", archDomes, 30) },
+    { id: "arch-isha", name: "أقواس العشاء (داكن)", period: "isha", html: archScene("isha", function () { return archColonnade(false); }, 200) },
+    { id: "arch-andalus", name: "أقواس أندلسية (أخضر)", period: "andalus", html: archScene("andalus", function () { return archColonnade(true); }, 0) }
+  ];
+
   var BUILTIN = [
     { id: "ink", name: "المحراب الليلي", html: function () { return '<div class="bg-ink"></div>'; } },
     { id: "sky", name: "السماء الحية", live: true, html: function () {
@@ -66,7 +131,7 @@
       for (var i = 0; i < 60; i++) { var x = r() * 1600, y = r() * 900, z = 4 + r() * 18; s += '<path class="' + (r() > .6 ? "tw" : "") + '" style="animation-delay:-' + (r() * 4).toFixed(1) + 's" d="' + star8(x, y, z) + '"/>'; }
       return '<div class="bg-eid"></div><svg class="bg-eid-stars" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">' + s + "</svg>"; } },
     { id: "friday", name: "نور الجمعة", html: function () { return '<div class="bg-friday"></div><div class="bg-rays"></div>'; } }
-  ];
+  ].concat(ARCH);
 
   // ——— الصور المرفوعة (IndexedDB) ———
   var DB = "mosqueClock.bg", STORE = "images";
@@ -150,6 +215,8 @@
     container.classList.toggle("is-night", sun.alt < -6);
   }
 
-  root.ClockBackgrounds = { BUILTIN: BUILTIN, list: list, find: find, auto: auto, show: show, update: update,
+  /** الإصدار ١٤: معرّف الخلفية المعمارية لفترة الصلاة */
+  function archFor(period) { return "arch-" + (["fajr", "dhuhr", "asr", "maghrib", "isha"].indexOf(period) >= 0 ? period : "isha"); }
+  root.ClockBackgrounds = { BUILTIN: BUILTIN, ARCH: ARCH, archFor: archFor, list: list, find: find, auto: auto, show: show, update: update,
     loadCustom: loadCustom, addCustom: addCustom, removeCustom: removeCustom, current: function () { return current; } };
 })(typeof window !== "undefined" ? window : globalThis);
