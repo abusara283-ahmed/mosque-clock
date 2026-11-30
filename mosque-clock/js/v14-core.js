@@ -102,7 +102,7 @@
    */
   function occasions(date, opts) {
     opts = opts || {};
-    var H = opts.hijri || (root.ClockSeasons && root.ClockSeasons.hijri), off = opts.hijriOffset || 0, l = opts.lang;
+    var H = opts.hijri || (root.ClockSeasons && root.ClockSeasons.hijri), off = opts.hijriAnchors ? { hijriOffset: opts.hijriOffset, hijriAnchors: opts.hijriAnchors } : (opts.hijriOffset || 0), l = opts.lang;
     if (!H) return [];
     var max = opts.maxDays || 400, out = [], seen = {};
     function add(id, i, d, h, fast) { if (seen[id]) return; seen[id] = 1; out.push({ id: id, name: occName(id, l), days: i, date: d, hijri: h, fast: !!fast }); }
@@ -213,7 +213,7 @@
       var wk = SCH.needsWeek(S) ? SCH.weekMax(date, function (x) { return PT.forDate(x, S); }) : null;
       var sch = SCH.build(tt, fri, S, wk), iq = {};
       sch.forEach(function (r) { iq[r.base] = r.I > r.A ? r.iqamaMin : null; });
-      out.push({ date: date, day: d, wd: date.getDay(), hijri: H ? H(date, S.hijriOffset || 0) : null, friday: fri, source: tt.source,
+      out.push({ date: date, day: d, wd: date.getDay(), hijri: H ? H(date, S) : null, friday: fri, source: tt.source,
         times: { fajr: tt.fajr, sunrise: tt.sunrise, dhuhr: tt.dhuhr, asr: tt.asr, maghrib: tt.maghrib, isha: tt.isha }, iqama: iq });
     }
     return out;
@@ -241,11 +241,24 @@
    *      tableDaysLeft, feedUrl, feedOk (ms), feedEvery (دقائق), follower (bool), masterFails, storageOk, errors24h }
    * يُرجع { ok, items: [{ id, ok, level: ok|warn|bad, msg }] }
    */
+  /**
+   * الإصدار ١٥: هل المنطقة الزمنية للجهاز تطابق إعداد الساعة؟ deviceOffsetMin = -new Date().getTimezoneOffset()
+   * صناديق التلفاز الرخيصة تأتي كثيراً على غرينتش، فتعرض الشاشة وقتاً متأخراً ٤ ساعات ويأتي الأذان في غير وقته.
+   */
+  function tzCheck(deviceOffsetMin, settingTz) {
+    var dev = +deviceOffsetMin, set = +settingTz;
+    if (!isFinite(dev) || !isFinite(set)) return { ok: true, dev: dev, set: set, msg: "" };
+    var ok = Math.abs(dev - set * 60) < 1;
+    function gmt(min) { var sg = min < 0 ? "−" : "+", a = Math.abs(min), h = Math.floor(a / 60), m = a % 60; return "GMT" + sg + h + (m ? ":" + String(m).padStart(2, "0") : ""); }
+    return { ok: ok, dev: dev, set: set, msg: ok ? "المنطقة الزمنية للجهاز مطابقة (" + gmt(dev) + ")" :
+      "المنطقة الزمنية للجهاز " + gmt(dev) + " لا تطابق إعداد الساعة " + gmt(set * 60) + ": الوقت والأذان قد يظهران في غير وقتهما. اضبط المنطقة الزمنية في إعدادات الجهاز على مسقط (GMT+4)" };
+  }
   function selfCheck(c) {
     var items = [];
     function add(id, good, level, msg) { items.push({ id: id, ok: !!good, level: good ? "ok" : level, msg: msg }); }
     var now = c.now || Date.now();
     add("tick", c.lastTick && now - c.lastTick < 10000, "bad", c.lastTick && now - c.lastTick < 10000 ? "الساعة تعمل" : "الساعة متوقفة عن التحديث");
+    if (c.tzDevice != null) { var tz = tzCheck(c.tzDevice, c.tzSetting); add("tz", tz.ok, "bad", tz.msg); }
     add("year", (c.year || 0) >= 2025, "bad", (c.year || 0) >= 2025 ? "تاريخ الجهاز مضبوط" : "تاريخ الجهاز غير مضبوط");
     var off = Math.abs(+c.offsetMs || 0);
     add("drift", off < 30000, off < 120000 ? "warn" : "bad", off < 30000 ? "فرق الوقت عن التوقيت الدقيق " + Math.round(off / 1000) + " ث" : "اختلّ الوقت: فرق " + Math.round(off / 1000) + " ثانية عن التوقيت الدقيق");
@@ -285,7 +298,7 @@
     NAMES: NAMES, STR: STR, LOCALE: LOCALE, t: t, names: names, lang: lang, digits: digits, locale: function (l) { return LOCALE[lang(l)]; },
     dir: function (l) { return lang(l) === "en" ? "ltr" : "rtl"; },
     PERIODS: PERIODS, prayerPeriod: prayerPeriod,
-    occasions: occasions, occName: occName, daysText: daysText,
+    occasions: occasions, tzCheck: tzCheck, occName: occName, daysText: daysText,
     SUNNAH: SUNNAH, fridaySunnah: fridaySunnah, khutbah: khutbah,
     countdown: countdown, shortDur: shortDur,
     monthRows: monthRows, monthText: monthText, hhmm: hhmm,

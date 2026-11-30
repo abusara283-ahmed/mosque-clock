@@ -85,8 +85,7 @@
   function greg(d) { return D(new Intl.DateTimeFormat("ar-u-nu-latn", { day: "numeric", month: "long", year: "numeric" }).format(d)); }
   function hijri(d) {
     try {
-      var h = new Intl.DateTimeFormat("ar-u-ca-islamic-umalqura-nu-latn", { day: "numeric", month: "long", year: "numeric" })
-        .format(new Date(d.getTime() + (S.hijriOffset || 0) * 86400000));
+      var h = ClockSeasons.format(ClockSeasons.hijri(d, S), "ar"); // الإصدار ١٥
       return D(h.replace(/\s*هـ?$/, "")) + "\u00a0هـ";
     } catch (e) { return ""; }
   }
@@ -178,7 +177,7 @@
     };
     // المناسبات (جنازة، درس، عيد، تراويح…)
     try {
-      var dm = C.day(d, S), hj = ClockSeasons.hijri(d, S.hijriOffset);
+      var dm = C.day(d, S), hj = ClockSeasons.hijri(d, S);
       ClockEvents.forDay(d, { sch: dm.sch, hijri: hj, S: S }).forEach(function (ev) {
         if (ns >= ev.until) return;
         var when = ev.when || C.fmt(Math.round(ev.at / 60), S);
@@ -196,7 +195,7 @@
     } catch (e) {}
     // المواسم
     if (S.showSeasons !== false) {
-      try { ClockSeasons.messages(d, { hijriOffset: S.hijriOffset }).slice(0, 2).forEach(function (m) {
+      try { ClockSeasons.messages(d, { hijriOffset: S.hijriOffset, hijriAnchors: S.hijriAnchors }).slice(0, 2).forEach(function (m) {
         out.push('<div class="card note"><div class="ic">' + ICON.moon + '</div><div class="tx"><p style="color:var(--text);margin:0">' + esc(D(m)) + "</p></div></div>");
       }); } catch (e) {}
     }

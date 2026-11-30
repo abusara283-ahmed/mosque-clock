@@ -22,7 +22,7 @@
     var mode = S.seasonTheme || "auto";
     if (mode === "off") return "";
     if (mode !== "auto") return mode; // معاينة يدوية من الإعدادات
-    var h = root.ClockSeasons ? ClockSeasons.hijri(date, S.hijriOffset) : null;
+    var h = root.ClockSeasons ? ClockSeasons.hijri(date, S) : null;
     return seasonOf(h, date.getDay());
   }
 

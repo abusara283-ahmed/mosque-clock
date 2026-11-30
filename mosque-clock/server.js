@@ -34,6 +34,41 @@ var TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; char
   ".json": "application/json; charset=utf-8", ".webmanifest": "application/manifest+json", ".svg": "image/svg+xml",
   ".png": "image/png", ".woff2": "font/woff2", ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".csv": "text/csv; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".md": "text/plain; charset=utf-8" };
 
+// ——— الإصدار ١٥: الأسرار وحدّ محاولات الرمز ———
+var SECRET = ["alertUrl"]; // رابط تنبيه المسؤول (قد يحمل رمز بوت تيليجرام): لا يُقرأ عبر الشبكة
+var FAILS = {}, GLOBAL = { at: 0, n: 0, until: 0 };
+function ipOf(req) { return String((req.socket && req.socket.remoteAddress) || "?"); }
+function lockedFor(req) {
+  var now = Date.now(), f = FAILS[ipOf(req)];
+  if (GLOBAL.until > now) return GLOBAL.until - now;
+  return f && f.until > now ? f.until - now : 0;
+}
+/** يتحقق من الرمز مع حدّ للمحاولات: ٥ أخطاء = إيقاف يبدأ بدقيقة ويتضاعف حتى ٣٠ دقيقة، و٣٠ خطأ عاماً في ١٠ دقائق = ٥ دقائق للجميع */
+function pinOk(req) {
+  if (lockedFor(req)) return false;
+  var ip = ipOf(req), given = String(req.headers["x-pin"] || ""), now = Date.now();
+  var a = Buffer.from(given), b = Buffer.from(PIN);
+  var ok = a.length === b.length && require("crypto").timingSafeEqual(a, b);
+  if (ok) { delete FAILS[ip]; return true; }
+  if (now - GLOBAL.at > 600000) { GLOBAL.at = now; GLOBAL.n = 0; }
+  if (++GLOBAL.n >= 30) { GLOBAL.until = now + 300000; GLOBAL.n = 0; }
+  var f = FAILS[ip] = FAILS[ip] || { n: 0, until: 0, lock: 30000 };
+  if (++f.n >= 5) { f.lock = Math.min(1800000, f.lock * 2); f.until = now + f.lock; f.n = 0; }
+  return false;
+}
+function deny(res, req) {
+  var w = lockedFor(req);
+  return w ? send(res, 429, JSON.stringify({ error: "locked", seconds: Math.ceil(w / 1000) })) : send(res, 403, JSON.stringify({ error: "pin" }));
+}
+function stripSecrets(txt) {
+  try { var j = JSON.parse(txt); if (j && j.settings) SECRET.forEach(function (k) { delete j.settings[k]; }); return JSON.stringify(j); }
+  catch (e) { return JSON.stringify({ rev: 0, settings: null }); }
+}
+function keepSecrets(obj) {
+  var old = null; try { old = JSON.parse(fs.readFileSync(SET, "utf8")).settings; } catch (e) {}
+  if (old) SECRET.forEach(function (k) { if (!String(obj[k] || "").trim() && old[k]) obj[k] = old[k]; });
+  return obj;
+}
 function isLoopback(req) { var a = String((req.socket && req.socket.remoteAddress) || ""); return a === "127.0.0.1" || a === "::1" || a === "::ffff:127.0.0.1"; }
 function send(res, code, body, type, cors) {
   var h = { "Content-Type": type || "application/json; charset=utf-8", "Cache-Control": "no-cache" };
@@ -79,19 +114,22 @@ http.createServer(function (req, res) {
 
   if (url.pathname === "/api/settings") {
     if (req.method === "GET") {
-      fs.readFile(SET, "utf8", function (err, txt) { send(res, 200, err ? JSON.stringify({ rev: 0, settings: null }) : txt, null, true); });
+      // الشاشة على الجهاز نفسه تقرأ كل شيء؛ ومن الشبكة تُحذف الأسرار
+      fs.readFile(SET, "utf8", function (err, txt) { send(res, 200, err ? JSON.stringify({ rev: 0, settings: null }) : isLoopback(req) ? txt : stripSecrets(txt), null, true); });
       return;
     }
     if (req.method === "POST") {
       // X-Seed: الشاشة تضع إعداداتها أول مرة فقط (حين لا يوجد ملف)، ليبدأ الجوال منها لا من الافتراضي
-      var seed = req.headers["x-seed"] === "1" && !fs.existsSync(SET);
+      // الإصدار ١٥: من الجهاز نفسه فقط، لا من أي جهاز على الشبكة
+      var seed = req.headers["x-seed"] === "1" && isLoopback(req) && !fs.existsSync(SET);
       // الإصدار ١٣: الشاشة الرئيسية على الجهاز نفسه تنشر إعداداتها للشاشات التابعة بلا رمز (من localhost فقط)
       var local = req.headers["x-local"] === "1" && isLoopback(req);
-      if (!seed && !local && req.headers["x-pin"] !== PIN) return send(res, 403, JSON.stringify({ error: "pin" }));
+      if (!seed && !local && !pinOk(req)) return deny(res, req);
       return readBody(req, function (body) {
         try {
           var obj = JSON.parse(body);
           if (!obj || typeof obj !== "object" || Array.isArray(obj)) throw 0;
+          if (!local) obj = keepSecrets(obj);
           var rev = Date.now(), out = JSON.stringify({ rev: rev, settings: obj }, null, 2);
           fs.writeFile(SET, out, function (err) { send(res, err ? 500 : 200, JSON.stringify({ ok: !err, rev: rev })); });
         } catch (e) { send(res, 400, JSON.stringify({ error: "json" })); }
@@ -103,7 +141,7 @@ http.createServer(function (req, res) {
   if (url.pathname === "/api/autostart") {
     if (req.method === "GET") return autostart("status", function (code, out) { send(res, 200, statusJSON(code, out)); });
     if (req.method === "POST") {
-      if (req.headers["x-pin"] !== PIN) return send(res, 403, JSON.stringify({ error: "pin" }));
+      if (!pinOk(req)) return deny(res, req);
       return readBody(req, function (body) {
         var action; try { action = JSON.parse(body).action; } catch (e) {}
         if (action !== "enable" && action !== "disable") return send(res, 400, JSON.stringify({ error: "action" }));
@@ -122,7 +160,7 @@ http.createServer(function (req, res) {
       return;
     }
     if (req.method === "POST") {
-      if (req.headers["x-pin"] !== PIN && !(req.headers["x-local"] === "1" && isLoopback(req))) return send(res, 403, JSON.stringify({ error: "pin" }));
+      if (!(req.headers["x-local"] === "1" && isLoopback(req)) && !pinOk(req)) return deny(res, req);
       var body = "";
       req.on("data", function (c) { body += c; if (body.length > 6e6) req.destroy(); });
       req.on("end", function () {

@@ -46,6 +46,9 @@
 
   setInterval(function () {
     if (S().watchdog === false || preview) return;
+    // الإصدار ١٥: الصفحة المخفية (الشاشة في وضع الاستعداد عبر HDMI-CEC، أو تطبيق آخر فوقها) لا تحدّث الساعة عمداً؛
+    // لا نعدّها متوقفة، ونبدأ العدّ من جديد حين تعود ظاهرة
+    if (document.hidden) { born = Date.now(); return; }
     var stalled = Date.now() - Math.max(window.__clockTick || 0, born) > 60000;
     if (stalled) restart("توقفت الساعة عن التحديث");
     else if (errs > 40) restart("أخطاء متكررة");

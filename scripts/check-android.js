@@ -73,6 +73,12 @@ var rsrv = read(jdir + "RemoteServer.java");
 ok(/RemoteServer\.get\(this\)\.startIfWanted\(\)/.test(main) && /Prefs\.isScreen/.test(rsrv), "لوحة الإمام تعمل في وضع شاشة المسجد فقط");
 ok(/pinOk\(h\)/.test(rsrv) && (rsrv.match(/!pinOk\(h\)/g) || []).length >= 2 && /SecureRandom/.test(rsrv), "الحفظ من الجوال يتطلب رمزاً سرياً عشوائياً");
 ok(/contains\("\.\."\)/.test(rsrv) && /"public" \+ path/.test(rsrv), "الملفات من داخل التطبيق فقط (لا خروج من المجلد)");
+// الإصدار ١٥: الأسرار، وحدّ محاولات الرمز، والإعداد الأول من الجهاز نفسه فقط
+ok(/SECRET = \{ "alertUrl" \}/.test(rsrv) && /json\(out, 200, publicSettingsJson\(\)\)/.test(rsrv) && /putSettings\(keepSecrets\(body\)\)/.test(rsrv), "رابط تنبيه المسؤول لا يُقرأ عبر الشبكة ولا يُمسح من الجوال");
+ok(/remoteSettings\(\) \{ return rs\(\)\.settingsJson\(\); \}/.test(bridge), "الشاشة نفسها تقرأ الإعدادات كاملة عبر الجسر");
+ok(/\+\+f\[0\] >= 5/.test(rsrv) && /globalCount >= 30/.test(rsrv) && /json\(out, 429/.test(rsrv) && /MessageDigest\.isEqual/.test(rsrv), "حدّ لمحاولات الرمز السري (٥ أخطاء = إيقاف يتضاعف) ومقارنة ثابتة الزمن");
+ok(/"1"\.equals\(h\.get\("_loop"\)\)/.test(rsrv), "الإعداد الأول بلا رمز من الجهاز نفسه فقط، لا من الشبكة");
+ok(/MC_VERSION_CODE=\$\(\(1500 \+ GITHUB_RUN_NUMBER\)\)/.test(wf) && /MC_VERSION_NAME=15\.0\./.test(wf), "رقم الإصدار ١٥ (يزيد دائماً عن ١٤)");
 ok(/screenBrightness/.test(main) && /BRIGHTNESS_OVERRIDE_NONE/.test(main), "السطوع التلقائي يضبط سطوع النافذة ويعيده للنظام");
 ok(/OnBackPressedCallback/.test(main), "زر الرجوع عبر OnBackPressedDispatcher (أندرويد ١٦ والرجوع التنبّئي)");
 ok(/KEYCODE_MENU/.test(main) && /ClockRemote/.test(main), "زر القائمة في الريموت");

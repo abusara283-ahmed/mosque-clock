@@ -247,7 +247,7 @@
     }
     function post(url, body, pin) {
       return fetch(url, { method: "POST", headers: { "Content-Type": "application/json", "X-Pin": pin }, body: JSON.stringify(body) })
-        .then(function (r) { if (r.status === 403) throw "pin"; if (!r.ok) throw "err"; return r.json(); });
+        .then(function (r) { if (r.status === 403) throw "pin"; if (r.status === 429) return r.json().then(function (j) { throw { locked: j.seconds || 60 }; }); if (!r.ok) throw "err"; return r.json(); });
     }
     $("save").onclick = function () {
       if (!S) return load();
@@ -260,7 +260,7 @@
       if (lSizeTouched) S.remoteLook = { clock: +$("lSize").value, at: Date.now() };
       post("api/settings", S, pin).then(function () { return post("api/announcements", anns, pin); })
         .then(function () { toast("أُرسل إلى الشاشة ✓"); })
-        .catch(function (e) { toast(e === "pin" ? "الرمز السري غير صحيح" : "تعذّر الإرسال، حاول مجدداً"); });
+        .catch(function (e) { toast(e === "pin" ? "الرمز السري غير صحيح" : e && e.locked ? "محاولات كثيرة خاطئة، انتظر " + Math.ceil(e.locked / 60) + " دقيقة ثم حاول" : "تعذّر الإرسال، حاول مجدداً"); });
     };
     load();
   })();

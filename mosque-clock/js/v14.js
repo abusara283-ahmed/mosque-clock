@@ -67,8 +67,8 @@
   var occCache = { key: "", list: [] };
   function occList(date) {
     if (!V || !root.ClockSeasons || !S) return [];
-    var key = date.getFullYear() + "-" + date.getMonth() + "-" + date.getDate() + "|" + S.hijriOffset + "|" + S.uiLang;
-    if (occCache.key !== key) occCache = { key: key, list: V.occasions(date, { hijriOffset: S.hijriOffset, lang: S.uiLang }) };
+    var key = date.getFullYear() + "-" + date.getMonth() + "-" + date.getDate() + "|" + S.hijriOffset + JSON.stringify(S.hijriAnchors || []) + "|" + S.uiLang;
+    if (occCache.key !== key) occCache = { key: key, list: V.occasions(date, { hijriOffset: S.hijriOffset, hijriAnchors: S.hijriAnchors, lang: S.uiLang }) };
     return occCache.list;
   }
   function dg(x) { return V ? V.digits(String(x), S && S.uiLang, S ? S.arabicDigits : true) : String(x); }
@@ -138,7 +138,7 @@
     return { now: Date.now(), year: c.d.getFullYear(), lastTick: root.__clockTick || Date.now(), offsetMs: Math.abs(info.drift || 0) > Math.abs(info.offset || 0) ? info.drift : info.offset,
       lastSync: navigator.onLine === false ? null : (info.lastSync || null), times: c.t, tableToday: cov ? !!cov.today : null, tableDaysLeft: cov ? cov.daysLeft : null,
       feedUrl: S.feedUrl, feedOk: fs.url && fs.url.ok || fs.ok || 0, feedEvery: S.feedEveryMinutes, follower: S.screenRole === "follower", masterFails: fs.master && fs.master.fails || 0,
-      storageOk: storageOk(), errors24h: errs };
+      storageOk: storageOk(), errors24h: errs, tzDevice: -c.d.getTimezoneOffset(), tzSetting: S.timezone };
   }
   function runCheck(c, reason) {
     if (!V) return null;
@@ -150,6 +150,14 @@
     if (root.ClockHealth) ClockHealth.set("selfcheck", r.ok ? "" : "فحص ذاتي: " + probs, r.worst === "bad" ? "bad" : "warn");
     if (!r.ok) sendAlert("⚠ تنبيه من الفحص الذاتي: " + probs);
     else if (reason === "daily" && S.alertDaily) sendAlert("✓ الفحص اليومي سليم. (إن لم تصلك هذه الرسالة غداً فالساعة متوقفة)");
+    // الإصدار ١٥: تذكير الرؤية: يوم ٢٩ من الشهر الهجري (بالتاريخ المصحَّح)
+    if (reason === "daily" && S.hijriRemind !== false && root.ClockSeasons) {
+      var hj = ClockSeasons.hijri(c.d, S);
+      if (hj && hj.d === 29) {
+        var nm = ClockSeasons.MONTHS[hj.m % 12];
+        sendAlert("🌙 اليوم ٢٩ " + ClockSeasons.MONTHS[hj.m - 1] + " بحسب الشاشة. إن أُعلنت رؤية هلال " + nm + " الليلة، أو أُعلن إتمام الشهر ٣٠ يوماً، فثبّت أول " + nm + " من الإعدادات ← التاريخ الهجري (من الجوال أو الشاشة).");
+      }
+    }
     return r;
   }
   var ckBoot = Date.now(), ckBootDone = false;

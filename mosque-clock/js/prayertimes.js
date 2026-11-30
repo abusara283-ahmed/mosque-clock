@@ -43,7 +43,10 @@
     egypt:     { name: "الهيئة المصرية العامة للمساحة", fajr: 19.5, isha: 17.5 },
     custom:    { name: "مخصّصة (الزوايا أدناه)" }
   };
-  function isRamadan(date) {
+  function isRamadan(date, s) {
+    // الإصدار ١٥: رمضان بالتاريخ المصحَّح (الرؤية) إن توفّر محرك الهجري
+    var CS = (typeof window !== "undefined" ? window : globalThis).ClockSeasons;
+    if (CS) { var h = CS.hijri(date, s); if (h) return h.m === 9; }
     try {
       var m = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { month: "numeric" }).format(date);
       return parseInt(m, 10) === 9;
@@ -57,7 +60,7 @@
     for (k in s) r[k] = s[k];
     r.fajrAngle = m.fajr;
     r.ishaAngle = m.isha || s.ishaAngle;
-    r.ishaFixedMinutes = m.ishaMinutes ? (m.ramadanIshaMinutes && isRamadan(date) ? m.ramadanIshaMinutes : m.ishaMinutes) : 0;
+    r.ishaFixedMinutes = m.ishaMinutes ? (m.ramadanIshaMinutes && isRamadan(date, s) ? m.ramadanIshaMinutes : m.ishaMinutes) : 0;
     r.maghribAfterSunset = 0;
     r.adjust = {};
     ["fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha"].forEach(function (x) {

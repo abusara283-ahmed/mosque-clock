@@ -679,7 +679,6 @@
         <label>اتجاه الشاشة
           <select data-k="orientation"><option value="auto">تلقائي</option><option value="landscape">أفقي</option><option value="portrait">عمودي</option></select>
         </label>
-        <label>تصحيح التاريخ الهجري (يوم)<input type="number" data-k="hijriOffset"></label>
         <label>مدة الشريحة (ثانية)<input type="number" data-k="slideSeconds"></label>
         <label class="chk"><input type="checkbox" data-k="use24h">نظام ٢٤ ساعة</label>
         <label class="chk"><input type="checkbox" data-k="showWeather">إظهار الطقس (يحتاج إنترنت)</label>
@@ -690,6 +689,26 @@
       </div>
       <div class="row"><a class="btn" href="announcements.html" style="background:var(--acc);color:#fff">إدارة الإعلانات</a></div>
       <label style="margin-top:12px">رسائل التنبيه (رسالة في كل سطر)<textarea data-k="customMessages" data-type="lines"></textarea></label>
+    </section>
+
+    <section data-tab="look" id="hijriSec">
+      <h2>التاريخ الهجري ورؤية الهلال <span class="new">الإصدار ١٥</span></h2>
+      <p class="hint" style="margin-top:0">أول الشهر الهجري يتبع رؤية الهلال، وقد يخالف الحساب بيوم. التصحيح يغيّر التاريخ الهجري وحده، ولا يغيّر مواقيت الصلاة. وتتبعه ثيمات رمضان والعيد وعدّاداتهما والمناسبات وجدول الشهر.</p>
+      <div class="grid">
+        <label>تصحيح دائم للتاريخ الهجري
+          <select data-k="hijriOffset" data-num="1"><option value="-2">−٢ يومان (التاريخ يتأخر يومين)</option><option value="-1">−١ يوم (التاريخ يتأخر يوماً)</option><option value="0">بلا تصحيح (تقويم أم القرى)</option><option value="1">+١ يوم (التاريخ يتقدّم يوماً)</option><option value="2">+٢ يومان (التاريخ يتقدّم يومين)</option></select>
+        </label>
+        <label class="chk"><input type="checkbox" data-k="hijriRemind">تذكير المسؤول قبيل آخر كل شهر بمراجعة الإعلان الرسمي (مع الفحص اليومي)</label>
+      </div>
+      <p class="hint" id="hijriNow"></p>
+      <h3 style="margin:14px 0 6px;font-size:1em">تثبيت أول الشهر بعد الإعلان الرسمي</h3>
+      <p class="hint" style="margin-top:0">إن أعلنت وزارة الأوقاف أن غداً أول رمضان مثلاً، اختر الشهر واليوم الميلادي الذي يوافق أوله، ثم احفظ. يسري التثبيت على ذلك الشهر، ثم يعود الحساب تلقائياً من الشهر الذي يليه. ويصل إلى كل الشاشات التابعة وملف التحديث.</p>
+      <div class="grid">
+        <label>الشهر الهجري<select id="hjMonth"></select></label>
+        <label>أوله يوافق (ميلادي)<input type="date" id="hjDate" style="direction:ltr"></label>
+      </div>
+      <div class="row"><button type="button" id="hjPin">تثبيت أول الشهر</button><button type="button" id="hjClear" class="lite">حذف كل التثبيتات</button></div>
+      <div id="hjList" class="hint"></div>
     </section>
 
     <section data-tab="alerts">
@@ -752,10 +771,11 @@
       <div class="grid">
         <label class="chk"><input type="checkbox" data-k="selfCheck">تفعيل الفحص الذاتي</label>
         <label>موعد الفحص اليومي<input data-k="selfCheckAt" placeholder="03:30" style="direction:ltr"></label>
-        <label>رابط تنبيه المسؤول (اختياري)<input data-k="alertUrl" placeholder="https://ntfy.sh/masjid-xyz-123" style="direction:ltr"></label>
+        <label>رابط تنبيه المسؤول (اختياري)<input data-k="alertUrl" id="alertUrlIn" placeholder="https://ntfy.sh/masjid-xyz-123" style="direction:ltr"></label>
         <label class="chk"><input type="checkbox" data-k="alertDaily">رسالة «سليم» كل يوم (إن لم تصل فالساعة متوقفة أو بلا كهرباء)</label>
       </div>
       <p class="hint">الأسهل: ثبّت تطبيق <b>ntfy</b> المجاني على جوال المسؤول، واشترك في اسم خاص صعب التخمين مثل masjid-alhay-4821، واكتب هنا الرابط https://ntfy.sh/masjid-alhay-4821. أو تيليجرام: https://api.telegram.org/bot‹الرمز›/sendMessage?chat_id=‹الرقم›&amp;text={text}</p>
+      <p class="hint">🔒 الإصدار ١٥: هذا الرابط سرّي، فلا يُقرأ عبر الشبكة، ولا يُنشر للشاشات التابعة، ولا يُكتب في ملف التحديث. من الجوال تجده فارغاً: اتركه فارغاً ليبقى المحفوظ في الشاشة، أو اكتب رابطاً جديداً ليحلّ محله.</p>
       <div class="row"><button type="button" id="alertTest">إرسال رسالة تجربة</button></div>
       <pre id="selfReport" style="direction:rtl;text-align:right;white-space:pre-wrap;background:rgba(0,0,0,.05);padding:10px;border-radius:10px;font-size:13px;line-height:1.8">لم يُجرَ فحص على هذا الجهاز بعد (يجري على شاشة الساعة نفسها).</pre>
     </section>
@@ -890,6 +910,7 @@
       });
       methodUI();
       preview();
+      if (typeof window.hijriUI === "function") window.hijriUI();
       if (typeof lookUI === "function") lookUI();
     }
     function read() {
@@ -1197,6 +1218,52 @@
       }).catch(function () {});
     }
 
+    // ——— الإصدار ١٥: التاريخ الهجري والرؤية ———
+    (function () {
+      var CS = window.ClockSeasons; if (!CS) return;
+      var $h = function (id) { return document.getElementById(id); };
+      var AR = function (x) { return String(x).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[d]; }); };
+      $h("hjMonth").innerHTML = CS.MONTHS.map(function (n, i) { return '<option value="' + (i + 1) + '">' + AR(i + 1) + " — " + n + "</option>"; }).join("");
+      function ymd(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+      // الافتراضي: الشهر القادم وأوله حسب الحساب
+      (function () {
+        var t = new Date(); t.setHours(12);
+        for (var i = 0; i < 31; i++) { var d = new Date(t.getFullYear(), t.getMonth(), t.getDate() + i, 12), h = CS.hijri(d, S); if (h && h.d === 1 && i > 0) { $h("hjMonth").value = h.m; $h("hjDate").value = ymd(d); return; } }
+        $h("hjDate").value = ymd(t);
+      })();
+      function gtext(g) { var p = g.split("-"); return AR(new Date(+p[0], +p[1] - 1, +p[2], 12).toLocaleDateString("ar-u-nu-latn", { weekday: "long", day: "numeric", month: "long", year: "numeric" })); }
+      window.hijriUI = function () {
+        var today = new Date(), h = CS.hijri(today, S), b = CS.hijri(today, 0);
+        var eng = CS.engine() === "intl" ? "" : " • هذا الجهاز لا يدعم تقويم أم القرى في المتصفح، فيُستعمل جدول أم القرى المضمّن (١٤٤٠–١٤٧٥ هـ)";
+        $h("hijriNow").textContent = "اليوم: " + AR(CS.format(h)) + " هـ" + (JSON.stringify(h) !== JSON.stringify(b) && b ? " (الحساب بلا تصحيح: " + AR(CS.format(b)) + ")" : "") + eng;
+        var list = S.hijriAnchors || [];
+        $h("hjList").innerHTML = list.length ? "<b>التثبيتات:</b><br>" + list.map(function (a, i) {
+          var sh = CS.anchorShift(a, S);
+          return "أول " + CS.MONTHS[a.m - 1] + " " + AR(a.y) + " = " + gtext(a.g) + (sh ? " (" + (sh > 0 ? "بعد" : "قبل") + " الحساب بـ" + (Math.abs(sh) === 1 ? "يوم" : "يومين") + ")" : " (مطابق للحساب)") +
+            ' <button type="button" class="lite" data-hjdel="' + i + '" style="padding:2px 10px;min-height:0">حذف</button>';
+        }).join("<br>") : "لا تثبيت. التاريخ يتبع الحساب مع التصحيح الدائم.";
+      };
+      $h("hjPin").onclick = function () {
+        read();
+        var g = $h("hjDate").value, m = +$h("hjMonth").value;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(g)) { toast("اختر اليوم الميلادي"); return; }
+        var y = CS.anchorYear(g, m, S), a = { g: g, m: m, y: y };
+        var sh = CS.anchorShift(a, S);
+        if (Math.abs(sh) > 2 || (sh === 0 && CS.hijri(new Date(g + "T12:00"), 0).m !== m && !CS.hijri(new Date(g + "T12:00"), S).pinned)) {
+          if (!confirm("هذا اليوم بعيد عن أول " + CS.MONTHS[m - 1] + " في الحساب بأكثر من يومين. هل أنت متأكد؟")) return;
+        }
+        var list = (S.hijriAnchors || []).filter(function (x) { return !(x.m === m && x.y === y); });
+        list.push(a);
+        S.hijriAnchors = CS.pruneAnchors(list, new Date());
+        hijriUI(); toast("ثُبّت أول " + CS.MONTHS[m - 1] + "، اضغط حفظ");
+      };
+      $h("hjClear").onclick = function () { if (!confirm("حذف كل تثبيتات أول الشهر؟")) return; S.hijriAnchors = []; hijriUI(); toast("حُذفت، اضغط حفظ"); };
+      $h("hjList").onclick = function (e) { var i = e.target.dataset && e.target.dataset.hjdel; if (i == null) return; S.hijriAnchors.splice(+i, 1); hijriUI(); toast("حُذف، اضغط حفظ"); };
+      document.querySelector('[data-k="hijriOffset"]').addEventListener("change", function () { read(); hijriUI(); });
+      hijriUI();
+    })();
+    if (REMOTE) { var au = document.getElementById("alertUrlIn"); if (au) au.placeholder = "محفوظ في الشاشة (مخفي) • اكتب رابطاً جديداً لتغييره"; }
+
     // ——— الإصدار ١٠: لوحة الإمام داخل تطبيق أندرويد ———
     (function () {
       var A = window.MC_EMBEDDED && window.AndroidClock;
@@ -1347,7 +1414,7 @@
       function occUI() {
         if (!window.ClockV14 || !window.ClockSeasons) return;
         read();
-        var l = ClockV14.occasions(new Date(), { hijriOffset: S.hijriOffset }).slice(0, 8);
+        var l = ClockV14.occasions(new Date(), { hijriOffset: S.hijriOffset, hijriAnchors: S.hijriAnchors }).slice(0, 8);
         $("occPreview").innerHTML = "<b>القادم:</b><br>" + l.map(function (o) { return o.name + " — " + (o.now ? "الآن" : ClockV14.daysText(o.days, "ar")) + " (" + o.date.toLocaleDateString("ar-u-nu-latn", { day: "numeric", month: "long", year: "numeric" }) + ")"; }).join("<br>");
       }
       setTimeout(occUI, 0);

@@ -880,7 +880,7 @@ console.log("٢٢. الإصدار ١٣: التحديث عن بُعد وعدة ش
   var idx = rd("index.html"), sw = rd("sw.js"), set = rd("settings.html"), rem = rd("remote.html"), look = rd("js/look.js"), srv = rd("server.js"), tk = rd("js/ticker.js"), ann = rd("js/announcements.js"), ts = rd("js/timesync.js"), css = rd("css/themes.css");
   ok(idx.indexOf("js/errlog.js") < idx.indexOf("js/settings-defaults.js") && idx.indexOf("js/feed.js") > idx.indexOf("js/announcements.js") && idx.indexOf("js/themes.js") < idx.indexOf("js/look.js") && /css\/themes\.css/.test(idx), "ترتيب تحميل ملفات الإصدار ١٣");
   ["js/feed.js", "js/errlog.js", "js/themes.js", "css/themes.css"].forEach(function (f) { ok(sw.indexOf('"' + f + '"') >= 0, "يعمل دون اتصال: " + f); });
-  ok(/mosque-clock-v1[34]/.test(sw), "إصدار التخزين دون اتصال v13 أو أحدث");
+  ok(/mosque-clock-v1[3-9]/.test(sw), "إصدار التخزين دون اتصال v13 أو أحدث");
   ["feedUrl", "feedEveryMinutes", "screenRole", "masterUrl", "tableWarnDays", "seasonTheme", "contrast", "bigHall", "fontUnify", "viewDistance", "screenInches", "warmNight", "warmStrength", "heroArc", "softFade"].forEach(function (k) { ok(set.indexOf('data-k="' + k + '"') >= 0, "خيار في الإعدادات: " + k); });
   ok(/id="feedTest"/.test(set) && /id="feedTemplate"/.test(set) && /id="logBox"/.test(set) && /id="logDownload"/.test(set) && /id="logClear"/.test(set), "اختبار الرابط وتنزيل ملف نموذجي، وعرض السجل وتنزيله ومسحه");
   ok(/function withTable/.test(set) && /withTable\(S\)/.test(set), "الشاشة الرئيسية ترسل جدولها الرسمي مع الإعدادات");
@@ -1006,7 +1006,7 @@ console.log("٢٢. الإصدار ١٣: التحديث عن بُعد وعدة ش
   ok(idx.indexOf("js/v14-core.js") < idx.indexOf("js/settings-defaults.js") && idx.indexOf("js/v14.js") > idx.indexOf("js/look.js") && idx.indexOf("js/v14.js") < idx.indexOf("js/app.js") && /css\/v14\.css/.test(idx), "ترتيب ملفات الإصدار ١٤ في الشاشة");
   ok(/id="banner"/.test(idx) && /id="occBoard"/.test(idx) && /href="month\.html"/.test(idx), "الشريط ولوحة المناسبات ورابط جدول الشهر");
   ["js/v14-core.js", "js/v14.js", "css/v14.css", "month.html", "fonts/ruqaa-arabic.woff2", "fonts/reemkufi-arabic.woff2"].forEach(function (f) { ok(sw.indexOf('"' + f + '"') >= 0 && fs.existsSync(path.join(root, f)), "يعمل دون اتصال: " + f); });
-  ok(/mosque-clock-v14/.test(sw), "إصدار التخزين v14");
+  ok(/mosque-clock-v1[4-9]/.test(sw), "إصدار التخزين v14 أو أحدث");
   ["archAuto", "headFont", "banner", "bannerName", "bannerText", "bannerStyle", "bannerHeight", "digitAnim", "cardCountdown", "cardGap", "occSlide", "occEveryMinutes", "occSeconds",
     "fridaySunnah", "khutbaTimer", "khutbaMinutes", "khutbaStartAfter", "selfCheck", "selfCheckAt", "alertUrl", "alertDaily", "uiLang"].forEach(function (k) {
     ok(k in W.CLOCK_DEFAULTS, "افتراضي: " + k); ok(set.indexOf('data-k="' + k + '"') >= 0, "في الإعدادات: " + k);
@@ -1019,6 +1019,122 @@ console.log("٢٢. الإصدار ١٣: التحديث عن بُعد وعدة ش
   ok(/public void shareText\(final String text\)/.test(jb) && /public void shareImage\(final String base64, final String name\)/.test(jb) && /androidx\.core\.content\.FileProvider/.test(jb) && /"getUriForFile"/.test(jb), "تطبيق أندرويد: مشاركة نص الجدول وصورته");
   (function(){ var ap=require("fs").readFileSync(require("path").join(__dirname,"..","js","app.js"),"utf8"); var m=ap.match(/function dockData[\s\S]*?\n  }\n/); ok(m && !/var L\b/.test(m[0]) && /L\("upcoming"\)/.test(m[0]), "شريط الوقت أثناء الأذكار لا يحجب دالة الترجمة L"); })();
   ok(fs.existsSync(path.join(root, "fonts/OFL-ArefRuqaa.txt")) && fs.existsSync(path.join(root, "fonts/OFL-ReemKufi.txt")), "رخص الخطوط الجديدة (OFL)");
+})();
+
+// ٢٤. الإصدار ١٥: الهجري والرؤية، والمنطقة الزمنية، والأسرار، وملف التحديث، وحدّ الرمز
+console.log("٢٤. الإصدار ١٥: الهجري والرؤية والمنطقة الزمنية والأمان");
+(function () {
+  var root = path.join(__dirname, ".."), rd = function (f) { return fs.readFileSync(path.join(root, f), "utf8"); };
+  var CS = W.ClockSeasons, V = W.ClockV14;
+  function D(y, m, d) { return new Date(y, m - 1, d, 12); }
+  function jdn(h) { return Math.floor((11 * h.y + 3) / 30) + 354 * h.y + 30 * h.m - Math.floor((h.m - 1) / 2) + h.d; }
+  // ١. التصحيح الدائم −٢..+٢ ويُقصّ ما خرج عنه
+  var base = CS.hijri(D(2026, 11, 30));
+  [-2, -1, 0, 1, 2].forEach(function (o) { ok(jdn(CS.hijri(D(2026, 11, 30), o)) - jdn(base) === o, "تصحيح الهجري " + o); });
+  ok(jdn(CS.hijri(D(2026, 11, 30), 5)) - jdn(base) === 2 && jdn(CS.hijri(D(2026, 11, 30), { hijriOffset: -9 })) - jdn(base) === -2, "التصحيح محصور بين −٢ و+٢");
+  // ٢. التثبيت: أول رمضان ١٤٤٧ بعد الحساب بيوم ثم قبله بيوم، والتسلسل لا يكرر يوماً ولا يسقطه
+  function seqOk(cfg, from, n) {
+    var prev = null, bad = 0;
+    for (var i = 0; i < n; i++) {
+      var h = CS.hijri(new Date(from.getFullYear(), from.getMonth(), from.getDate() + i, 12), cfg);
+      if (prev && !((h.m === prev.m && h.y === prev.y && h.d === prev.d + 1) || (h.d === 1 && (prev.d === 29 || prev.d === 30) && h.m === prev.m % 12 + 1))) bad++;
+      if (h.d < 1 || h.d > 30) bad++;
+      prev = h;
+    }
+    return bad === 0;
+  }
+  var r1 = null; for (var x = D(2026, 2, 10); !r1; x.setDate(x.getDate() + 1)) { var hh = CS.hijri(x); if (hh.m === 9 && hh.d === 1) r1 = new Date(x); }
+  function ymd(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function plus(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, 12); }
+  [-2, -1, 0, 1, 2].forEach(function (sh) {
+    [-1, 0, 1].forEach(function (off) {
+      var g = plus(r1, sh + off), cfg = { hijriOffset: off, hijriAnchors: [{ g: ymd(g), m: 9, y: 1447 }] };
+      var h = CS.hijri(g, cfg);
+      ok(h.m === 9 && h.d === 1 && h.y === 1447, "التثبيت (" + sh + "، تصحيح " + off + "): اليوم المعلن أول رمضان");
+      ok(seqOk(cfg, plus(r1, -70), 200), "التثبيت (" + sh + "، تصحيح " + off + "): ٢٠٠ يوم بلا تكرار ولا سقوط");
+      var eid = null; for (var i = 25; i < 34; i++) { var e = CS.hijri(plus(g, i), cfg); if (e.m === 10 && e.d === 1) { eid = i; break; } }
+      ok(eid === 29 || eid === 30, "التثبيت (" + sh + "، تصحيح " + off + "): رمضان ٢٩ أو ٣٠ يوماً");
+    });
+  });
+  // بعد الشهر المثبّت بشهرين يعود الحساب (مع التصحيح العام)
+  var cfgL = { hijriOffset: 0, hijriAnchors: [{ g: ymd(plus(r1, 1)), m: 9, y: 1447 }] };
+  ok(JSON.stringify(CS.hijri(plus(r1, 100), cfgL)) === JSON.stringify(CS.hijri(plus(r1, 100))), "بعد التثبيت يعود الحساب");
+  ok(CS.hijri(plus(r1, 0), cfgL).m === 8 && CS.hijri(plus(r1, 0), cfgL).d >= 29, "قبل التثبيت المتأخر يكتمل شعبان (٣٠)");
+  // ٣. البديل حين لا تدعم WebView أم القرى: الجدول المضمّن يطابق Intl في ١٤٤٠–١٤٧٥ هـ
+  var diff = 0, n = 0;
+  for (var d = D(2018, 10, 1); d < D(2052, 1, 1); d.setDate(d.getDate() + 3)) {
+    W.__forceTabularHijri = false; CS._reset(); var a = CS.hijri(d);
+    W.__forceTabularHijri = true; CS._reset(); var b = CS.hijri(d);
+    n++; if (JSON.stringify(a) !== JSON.stringify(b)) diff++;
+  }
+  ok(CS.engine() === "tabular" && diff === 0 && n > 4000, "الهجري البديل يطابق أم القرى تماماً (" + n + " يوماً)");
+  var far = CS.hijri(D(2060, 6, 1)); ok(far && far.y >= 1480 && far.m >= 1 && far.m <= 12, "خارج الجدول: حساب جدولي معقول");
+  W.__forceTabularHijri = false; CS._reset(); ok(CS.engine() === "intl", "المحرك الأصلي حين يتوفر");
+  ok(CS.format({ d: 5, m: 9, y: 1447 }) === "5 رمضان 1447" && CS.format({ d: 1, m: 10, y: 1447 }, "en") === "1 Shawwal 1447", "نص التاريخ الهجري بالعربية والإنجليزية");
+  // ٤. رمضان والعيد والمناسبات تتبع التاريخ المصحَّح
+  var g0 = plus(r1, 1), cfgR = W.ClockConfig.merge(S, { hijriAnchors: [{ g: ymd(g0), m: 9, y: 1447 }] });
+  var occ = V.occasions(plus(r1, -5), { hijriOffset: 0, hijriAnchors: cfgR.hijriAnchors });
+  var ram = occ.filter(function (o) { return o.id === "ramadan"; })[0];
+  ok(ram && ram.days === 6, "عدّاد رمضان يتبع التثبيت (بعد ٦ أيام لا ٥)");
+  var th = W.ClockThemes && W.ClockThemes.season ? W.ClockThemes.season(r1, cfgR) : null;
+  ok(W.ClockSeasons.messages(r1, cfgR).every(function (m) { return !/رمضان المبارك، تقبّل/.test(m); }), "يوم الحساب الأول ليس رمضان بعد التثبيت المتأخر");
+  ok(W.ClockSeasons.messages(g0, cfgR).some(function (m) { return /اليوم 1 من شهر رمضان/.test(m); }), "اليوم المعلن: «اليوم ١ من رمضان»");
+  var uqS = W.ClockConfig.merge(S, { method: "ummalqura", useTable: false, hijriAnchors: cfgR.hijriAnchors });
+  ok(PT.forDate(r1, uqS).isha - PT.forDate(r1, uqS).maghrib === 90 && PT.forDate(g0, uqS).isha - PT.forDate(g0, uqS).maghrib === 120, "عشاء رمضان (أم القرى) يتبع التاريخ المصحَّح");
+  var om1 = PT.forDate(g0, W.ClockConfig.merge(S, { useTable: false })), om2 = PT.forDate(g0, W.ClockConfig.merge(S, { useTable: false, hijriOffset: 2, hijriAnchors: cfgR.hijriAnchors }));
+  ok(JSON.stringify(om1) === JSON.stringify(om2), "التصحيح لا يغيّر مواقيت الصلاة");
+  var rows = V.monthRows(g0.getFullYear(), g0.getMonth(), cfgR, PT, SCH, CS.hijri);
+  ok(rows.filter(function (r) { return r.day === g0.getDate(); })[0].hijri.d === 1, "جدول الشهر يتبع التثبيت");
+  ok(CS.anchorYear(ymd(g0), 9) === 1447 && CS.anchorYear("2026-06-16", 1) === 1448, "السنة الهجرية للتثبيت تُستنتج");
+  ok(CS.pruneAnchors([{ g: "2020-01-01", m: 1, y: 1441 }, { g: ymd(g0), m: 9, y: 1447 }, { g: "bad", m: 1, y: 1 }], D(2026, 3, 1)).length === 1, "التثبيتات القديمة والتالفة تُحذف");
+  // ٥. التثبيت والتصحيح يصلان بملف التحديث ومن الجوال، ويُضبطان
+  var F = require(path.join(root, "js/feed.js"));
+  var p = F.parse(JSON.stringify({ kind: "mosque-clock-feed", settings: { hijriOffset: 7, hijriAnchors: [{ g: "2026-02-19", m: 9, y: 1447 }, { g: "x", m: 13 }], alertUrl: "https://evil" } }), PT);
+  ok(p.settings.hijriOffset === 2 && p.settings.hijriAnchors.length === 1 && !("alertUrl" in p.settings), "ملف التحديث: التصحيح محصور، والتثبيت مفحوص، ورابط التنبيه مرفوض");
+  var mine = W.ClockConfig.merge(S, { alertUrl: "https://ntfy.sh/secret-1", screenRole: "master" });
+  var n2 = F.applyTo(mine, { kind: "server", settings: { hijriOffset: 1, alertUrl: "https://evil" } }, W.ClockConfig.merge, W.CLOCK_DEFAULTS);
+  ok(n2.hijriOffset === 1 && n2.alertUrl === "https://ntfy.sh/secret-1", "الشاشة التابعة تأخذ التصحيح وتُبقي رابط تنبيهها");
+  ok(!("alertUrl" in F.shared(mine)) && !("alertUrl" in F.build(mine, [], null).settings) && "hijriAnchors" in F.shared(mine), "رابط التنبيه لا يُنشر ولا يُكتب في ملف التحديث، والتثبيت يُنشر");
+  ok(F.SECRET.indexOf("alertUrl") >= 0 && F.LOCAL.indexOf("hijriOffset") < 0 && F.LOCAL.indexOf("hijriAnchors") < 0, "قوائم الأسرار والمشترك");
+  // ٦. ملف التحديث: https، وفحص الأوقات
+  ok(F.urlAllowed("https://gist.githubusercontent.com/a/b") && !F.urlAllowed("http://example.com/f.json") && F.urlAllowed("http://192.168.1.20:8080/api/settings") && F.urlAllowed("http://10.0.0.5") && !F.urlAllowed("ftp://x"), "https عبر الإنترنت، وhttp داخل الشبكة المحلية فقط");
+  ok(F.normUrl("gist.github.com/x") === "https://gist.github.com/x" && F.normUrl("192.168.1.9:8787") === "http://192.168.1.9:8787", "الرابط بلا بروتوكول: https افتراضياً");
+  function rej(tbl) { try { F.parse(JSON.stringify({ kind: "mosque-clock-feed", table: tbl }), PT); return false; } catch (e) { return /[؀-ۿ]/.test(e.message); } }
+  var goodDay = ["05:05", "06:22", "12:01", "15:20", "17:42", "18:58"];
+  ok(!rej({ "11-30": goodDay }), "جدول سليم يُقبل");
+  ok(rej({ "11-30": ["05:05", "06:22", "12:01", "15:20", "18:58", "17:42"] }), "ترتيب الأوقات الخاطئ يُرفض");
+  ok(rej({ "11-30": ["5", "06:22", "12:01", "15:20", "17:42", "18:58"] }) && rej({ "11-30": ["25:05", "06:22", "12:01", "15:20", "17:42", "18:58"] }) && rej({ "11-30": ["05:65", "06:22", "12:01", "15:20", "17:42", "18:58"] }), "صيغة الوقت الخاطئة تُرفض");
+  ok(rej({ "11-30": goodDay, "11-31x": goodDay }) && rej({ "11-30": ["05:05", "06:22", "07:52", "15:20", "17:42", "18:58"] }), "مفتاح يوم غير صالح أو ظهر غير معقول يُرفض");
+  ok(rej({ "11-30": goodDay, "12-01": ["05:05", "06:22", "12:01"] }), "يوم ناقص يُفشل الملف كله");
+  var csvBad = "date,fajr,sunrise,dhuhr,asr,maghrib,isha\n11-30,05:05,06:22,12:01,15:20,18:58,17:42\n";
+  var cb = false; try { F.parse(csvBad, PT); } catch (e) { cb = true; } ok(cb, "CSV بأوقات غير مرتبة يُرفض");
+  var mus = PT.parseCSV(fs.readFileSync(path.join(__dirname, "reference", "oman-muscat.csv"), "utf8"));
+  ok(F.checkTable(mus.table) === true, "جدول مسقط المرجعي يجتاز الفحص");
+  var sal = PT.parseCSV(fs.readFileSync(path.join(__dirname, "reference", "oman-salalah.csv"), "utf8")), salErr = "";
+  try { F.checkTable(sal.table); } catch (e) { salErr = e.message; }
+  ok(/04-13/.test(salErr), "الفحص يكشف خطأ النسخ في جدول صلالة المرجعي (ظهر ١٣ أبريل 07:52)");
+  // ٧. المنطقة الزمنية
+  ok(V.tzCheck(240, 4).ok && !V.tzCheck(0, 4).ok && /GMT\+0/.test(V.tzCheck(0, 4).msg) && /مسقط/.test(V.tzCheck(0, 4).msg) && V.tzCheck(330, 5.5).ok, "فحص المنطقة الزمنية");
+  var nowT = Date.now(), ck = V.selfCheck({ now: nowT, year: 2026, lastTick: nowT, offsetMs: 0, times: { fajr: 300, sunrise: 380, dhuhr: 720, asr: 915, maghrib: 1050, isha: 1130 }, storageOk: true, tzDevice: 0, tzSetting: 4 });
+  ok(!ck.ok && ck.worst === "bad" && ck.problems.some(function (x) { return x.id === "tz"; }), "الفحص الذاتي: منطقة زمنية خاطئة = خلل جسيم يُرسل للمسؤول");
+  var app = rd("js/app.js"); ok(/function tzSane/.test(app) && /tzWarn/.test(app) && /tzSane\(d\)/.test(app), "تحذير المنطقة الزمنية على الشاشة");
+  ok(/tzDevice: -c\.d\.getTimezoneOffset\(\)/.test(rd("js/v14.js")), "الفحص اليومي يقيس المنطقة الزمنية");
+  // ٨. الحارس لا يعيد التحميل والصفحة مخفية
+  ok(/if \(document\.hidden\) \{ born = Date\.now\(\); return; \}/.test(rd("js/health.js")), "الحارس يتخطى الصفحة المخفية (وضع الاستعداد)");
+  // ٩. الواجهة: الإعدادات والجوال والتذكير
+  var set = rd("settings.html");
+  ok(/id="hijriSec"/.test(set) && /<select data-k="hijriOffset" data-num="1">/.test(set) && /id="hjPin"/.test(set) && /id="hjMonth"/.test(set) && /id="hjDate"/.test(set) && /data-k="hijriRemind"/.test(set), "الإعدادات: التصحيح والتثبيت والتذكير");
+  ok(!/type="number" data-k="hijriOffset"/.test(set), "حقل الرقم القديم استُبدل بقائمة −٢..+٢");
+  ["hijriAnchors", "hijriRemind"].forEach(function (k) { ok(k in W.CLOCK_DEFAULTS, "افتراضي: " + k); });
+  ok(/hijriRemind !== false/.test(rd("js/v14.js")) && /hj\.d === 29/.test(rd("js/v14.js")), "تذكير المسؤول يوم ٢٩");
+  ok(!/islamic-umalqura/.test(rd("js/app.js")) && !/islamic-umalqura/.test(rd("js/mobile.js")) && /ClockSeasons\.format\(ClockSeasons\.hijri\(d, S\)/.test(rd("js/app.js")), "كل التواريخ من المحرك الموحّد");
+  var look = rd("js/look.js"); ok(/ClockFeed\.SECRET\.forEach/.test(look) && /showQR\.hideT/.test(look), "الشاشة تُبقي السرّ، والرمز يُخفى بعد دقيقة");
+  // ١٠. خادم الحاسوب: الأسرار وحدّ الرمز والإعداد الأول
+  var srv = rd("server.js");
+  ok(/function stripSecrets/.test(srv) && /isLoopback\(req\) \? txt : stripSecrets\(txt\)/.test(srv) && /keepSecrets\(obj\)/.test(srv), "server.js: لا أسرار عبر الشبكة");
+  ok(/timingSafeEqual/.test(srv) && /f\.n >= 5/.test(srv) && /429/.test(srv) && !/req\.headers\["x-pin"\] !== PIN/.test(srv), "server.js: حدّ لمحاولات الرمز");
+  ok(/x-seed"\] === "1" && isLoopback\(req\)/.test(srv), "server.js: الإعداد الأول بلا رمز من الجهاز نفسه فقط");
+  ok(/e && e\.locked/.test(rd("remote.html")), "لوحة الجوال تشرح الإيقاف المؤقت");
 })();
 
 console.log("\n" + notes.join("\n"));

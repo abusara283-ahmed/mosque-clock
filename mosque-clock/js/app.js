@@ -180,7 +180,7 @@
   }
 
   function inRamadan(d) {
-    var h = window.ClockSeasons && ClockSeasons.hijri(d, S.hijriOffset);
+    var h = window.ClockSeasons && ClockSeasons.hijri(d, S);
     return !!(h && h.m === 9);
   }
 
@@ -190,7 +190,7 @@
     var el = $("season");
     if (!S.showSeasons || !window.ClockSeasons) { el.hidden = true; return; }
     if (seasonFor !== dayKey(d)) {
-      seasonFor = dayKey(d); seasonList = ClockSeasons.messages(d, { hijriOffset: S.hijriOffset });
+      seasonFor = dayKey(d); seasonList = ClockSeasons.messages(d, { hijriOffset: S.hijriOffset, hijriAnchors: S.hijriAnchors });
       // الإصدار ١٤: بغير العربية تُعرض المناسبات القادمة بلغة الشاشة
       if (S.uiLang && S.uiLang !== "ar" && window.ClockV14UI) seasonList = ClockV14UI.occList(d).slice(0, 3).map(function (o) { return o.name + (o.now ? "" : " • " + V14.daysText(o.days, S.uiLang, digits)); });
     }
@@ -216,8 +216,8 @@
     var g = new Intl.DateTimeFormat(loc + "-u-nu-latn", { day: "numeric", month: "long", year: "numeric" }).format(d);
     var h = "";
     try {
-      h = new Intl.DateTimeFormat(loc + "-u-ca-islamic-umalqura-nu-latn", { day: "numeric", month: "long", year: "numeric" })
-        .format(new Date(d.getTime() + S.hijriOffset * 86400000));
+      // الإصدار ١٥: من محرك الهجري الموحّد (تصحيح الرؤية والتثبيت، وبديل إن لم تدعم WebView أم القرى)
+      h = ClockSeasons.format(ClockSeasons.hijri(d, S), S.uiLang);
     } catch (e) {}
     $("weekday").textContent = wd;
     $("hijri").textContent = h ? digits(h.replace(/\s*(هـ|AH|ھ|ہجری)?\.?$/, "")) + L("hijriSuffix") : "";
@@ -553,6 +553,26 @@
       document.body.appendChild(el);
     }
     if (el) el.hidden = !bad;
+    tzSane(d);
+  }
+  // ——— الإصدار ١٥: المنطقة الزمنية للجهاز تخالف إعداد الساعة ———
+  var tzKey = "";
+  function tzSane(d) {
+    if (!window.ClockV14 || !ClockV14.tzCheck) return;
+    var r = S.clockCheck !== false && !simulating ? ClockV14.tzCheck(-d.getTimezoneOffset(), S.timezone) : { ok: true };
+    var k = r.ok ? "" : r.msg;
+    if (k === tzKey) return;
+    tzKey = k;
+    var el = $("tzWarn");
+    if (!el && !r.ok) {
+      el = document.createElement("div"); el.id = "tzWarn"; el.className = "clock-warn";
+      document.body.appendChild(el);
+    }
+    if (el) {
+      el.hidden = r.ok;
+      if (!r.ok) el.innerHTML = "<b>المنطقة الزمنية للجهاز غير صحيحة</b><span></span>", el.lastChild.textContent = r.msg;
+    }
+    if (window.ClockLog && !r.ok) ClockLog.add("error", r.msg);
   }
 
   // ——— الإصدار ١٠: السطوع التلقائي ———
@@ -652,10 +672,10 @@
   var eventsToday = [], eventsKey = "", curNs = 0;
   function computeEvents(d, sch) {
     if (!window.ClockEvents) return;
-    var k = dayKey(d) + "|" + JSON.stringify(S.events || []) + S.taraweeh + S.qiyamTime + S.eidPrayerTime + S.hijriOffset;
+    var k = dayKey(d) + "|" + JSON.stringify(S.events || []) + S.taraweeh + S.qiyamTime + S.eidPrayerTime + S.hijriOffset + JSON.stringify(S.hijriAnchors || []);
     if (k === eventsKey) return;
     eventsKey = k;
-    var hj = window.ClockSeasons && ClockSeasons.hijri(d, S.hijriOffset);
+    var hj = window.ClockSeasons && ClockSeasons.hijri(d, S);
     eventsToday = ClockEvents.forDay(d, { sch: sch, hijri: hj, S: S });
   }
   function renderEvent(ns) {
@@ -826,7 +846,7 @@
       ClockDial.update(ns / 60, t, nx.prev.at / 60, nx.next.tomorrow ? "fajr" : nx.next.key);
     }
     if ($("arch") && window.ClockMihrab) {
-      var hj = window.ClockSeasons && ClockSeasons.hijri(d, S.hijriOffset);
+      var hj = window.ClockSeasons && ClockSeasons.hijri(d, S);
       ClockMihrab.update($("arch"), d, S, hj && hj.d);
     }
     // رمضان: الإفطار والإمساك

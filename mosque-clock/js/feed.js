@@ -18,14 +18,64 @@
   var LOCAL = ["sizes", "feedUrl", "feedEveryMinutes", "screenRole", "masterUrl", "screenName", "orientation", "safeMargin",
     "perfMode", "liteMode", "hideCursorSeconds", "remoteLookAt", "viewDistance", "screenInches", "autoFullscreen", "watchdog"];
 
+  // الإصدار ١٥: أسرار لا تخرج من الشاشة: لا تُنشر للشاشات التابعة ولا تُكتب في ملف التحديث ولا تُقبل من ملف عن بُعد.
+  // (رابط تنبيه المسؤول قد يحمل رمز بوت تيليجرام)
+  var SECRET = ["alertUrl"];
   function isObj(v) { return v && typeof v === "object" && !Array.isArray(v); }
   function hash(str) { var h = 5381; str = String(str); for (var i = 0; i < str.length; i++) h = ((h * 33) ^ str.charCodeAt(i)) >>> 0; return h.toString(36); }
 
   /** الإعدادات المشتركة فقط (بلا مفاتيح الشاشة) */
   function shared(S) {
     var o = {};
-    Object.keys(S || {}).forEach(function (k) { if (LOCAL.indexOf(k) < 0 && k.charAt(0) !== "_") o[k] = S[k]; });
+    Object.keys(S || {}).forEach(function (k) { if (LOCAL.indexOf(k) < 0 && SECRET.indexOf(k) < 0 && k.charAt(0) !== "_") o[k] = S[k]; });
     return o;
+  }
+
+  // ——— الإصدار ١٥: فحص محتوى الملف قبل تطبيقه (يُرفض الملف كله إن فشل) ———
+  var KEY_RE = /^(\d{4}-)?\d{2}-\d{2}$/;
+  function toMin(v) {
+    if (typeof v === "number" && isFinite(v)) return v >= 0 && v < 1440 ? v : NaN;
+    var m = /^\s*(\d{1,2}):(\d{2})\s*$/.exec(String(v == null ? "" : v));
+    if (!m || +m[1] > 23 || +m[2] > 59) return NaN;
+    return +m[1] * 60 + +m[2];
+  }
+  /** كل يوم: ستة أوقات صحيحة HH:MM بترتيب الفجر ← الشروق ← الظهر ← العصر ← المغرب ← العشاء، وفروق معقولة */
+  function checkTable(tbl) {
+    var keys = Object.keys(tbl), bad = [];
+    if (keys.length > 800) throw new Error("الجدول أكبر من المعقول (" + keys.length + " يوماً)");
+    keys.forEach(function (k) {
+      var v = tbl[k];
+      if (!KEY_RE.test(k) || !Array.isArray(v) || v.length < 6) { bad.push(k); return; }
+      var t = v.slice(0, 6).map(toMin);
+      var okk = t.every(function (x) { return !isNaN(x); }) && t[0] < t[1] && t[1] < t[2] && t[2] < t[3] && t[3] < t[4] && t[4] < t[5] &&
+        t[1] - t[0] >= 50 && t[1] - t[0] <= 110 && t[2] >= 660 && t[2] <= 780 && t[5] - t[4] >= 45 && t[5] - t[4] <= 150;
+      if (!okk) bad.push(k);
+    });
+    if (bad.length) throw new Error("الجدول فيه أيام ناقصة أو أوقات غير صحيحة أو بغير ترتيبها في: " + bad.slice(0, 3).join("، ") + (bad.length > 3 ? " (و" + (bad.length - 3) + " غيرها)" : "") + "، لم يُطبَّق شيء من الملف");
+    return true;
+  }
+  /** يحذف من إعدادات الملف ما لا يجوز قبوله من بعيد، ويضبط القيم الحساسة في حدودها */
+  function cleanSettings(set) {
+    var o = {};
+    Object.keys(set).forEach(function (k) { if (SECRET.indexOf(k) < 0) o[k] = set[k]; });
+    if ("hijriOffset" in o) { var h = Math.round(+o.hijriOffset || 0); o.hijriOffset = Math.max(-2, Math.min(2, h)); }
+    if ("hijriAnchors" in o) {
+      o.hijriAnchors = Array.isArray(o.hijriAnchors) ? o.hijriAnchors.filter(function (a) {
+        return isObj(a) && /^\d{4}-\d{2}-\d{2}$/.test(a.g) && +a.m >= 1 && +a.m <= 12 && +a.y > 1300 && +a.y < 1600;
+      }).slice(-24).map(function (a) { return { g: a.g, m: +a.m, y: +a.y }; }) : [];
+    }
+    ["latitude", "longitude", "timezone"].forEach(function (k) {
+      if (k in o && !(isFinite(+o[k]) && Math.abs(+o[k]) <= (k === "timezone" ? 14 : k === "latitude" ? 90 : 180))) throw new Error("قيمة غير صحيحة في الملف: " + k);
+    });
+    return o;
+  }
+  /** هل الرابط مقبول لملف التحديث؟ https، أو http داخل شبكة المسجد المحلية فقط (خادم server.js) */
+  function urlAllowed(u) {
+    var m = /^(https?):\/\/([^\/:?#]+)/i.exec(String(u || ""));
+    if (!m) return false;
+    if (m[1].toLowerCase() === "https") return true;
+    var h = m[2].toLowerCase();
+    return h === "localhost" || /^127\./.test(h) || /^10\./.test(h) || /^192\.168\./.test(h) || /^172\.(1[6-9]|2\d|3[01])\./.test(h) || /\.local$/.test(h);
   }
 
   /** يحوّل نص الملف (JSON أو CSV) إلى { rev, settings, table, announcements, annMode, kind } أو يرمي خطأً واضحاً بالعربية */
@@ -41,6 +91,7 @@
       if (!PT || !PT.parseCSV) throw new Error("صيغة غير معروفة");
       var r = PT.parseCSV(s);
       if (!r.count) throw new Error("لم أجد في الملف أي يوم بستة أوقات");
+      checkTable(r.table);
       out.table = r.table; out.kind = "csv"; out.rev = "csv:" + hash(s); out.days = r.count;
       return out;
     }
@@ -64,10 +115,8 @@
     } else if (j.iqama || j.mosqueName || j.method || j.latitude) {
       out.kind = "settings"; out.settings = j;
     } else throw new Error("لا يحوي الملف إعدادات ولا مواقيت ولا إعلانات");
-    if (out.table) { // تحقق سريع من الجدول
-      var bad = Object.keys(out.table).filter(function (k) { var v = out.table[k]; return !Array.isArray(v) || v.length < 6; });
-      if (bad.length) throw new Error("الجدول فيه أيام ناقصة: " + bad.slice(0, 3).join("، "));
-    }
+    if (out.table) checkTable(out.table);
+    if (out.settings) out.settings = cleanSettings(out.settings);
     if (!out.settings && !out.table && !out.announcements) throw new Error("الملف لا يحوي شيئاً يُطبَّق");
     out.rev = String(j.rev || j.version || j.created || "") + ":" + hash(s);
     return out;
@@ -77,13 +126,14 @@
   function applyTo(S, payload, mergeFn, defaults) {
     if (!payload || !payload.settings) return S;
     var inc = {};
-    Object.keys(payload.settings).forEach(function (k) { if (LOCAL.indexOf(k) < 0 && k.charAt(0) !== "_") inc[k] = payload.settings[k]; });
+    Object.keys(payload.settings).forEach(function (k) { if (LOCAL.indexOf(k) < 0 && SECRET.indexOf(k) < 0 && k.charAt(0) !== "_") inc[k] = payload.settings[k]; });
     // ملف التحديث جزئي (يُدمج فوق الحالي)، والنسخة الكاملة أو الشاشة الرئيسية تحلّ محل المشترك كله
     var full = payload.kind === "backup" || payload.kind === "server" || payload.kind === "settings";
     var base = full ? mergeFn(defaults || {}, {}) : mergeFn(S, {});
-    LOCAL.forEach(function (k) { if (S && k in S) base[k] = S[k]; });
+    var keep = LOCAL.concat(SECRET);
+    keep.forEach(function (k) { if (S && k in S) base[k] = S[k]; });
     var n = mergeFn(base, inc);
-    LOCAL.forEach(function (k) { if (S && k in S) n[k] = S[k]; });
+    keep.forEach(function (k) { if (S && k in S) n[k] = S[k]; });
     return n;
   }
 
@@ -119,11 +169,11 @@
   function normUrl(u) {
     u = String(u || "").trim();
     if (!u) return "";
-    if (!/^https?:\/\//i.test(u)) u = "http://" + u;
+    if (!/^https?:\/\//i.test(u)) u = (urlAllowed("http://" + u) ? "http://" : "https://") + u; // الإصدار ١٥: https افتراضياً، وhttp للشبكة المحلية
     return u.replace(/\/+$/, "");
   }
 
-  var api = { parse: parse, applyTo: applyTo, coverage: coverage, shared: shared, mergeAnnouncements: mergeAnnouncements, build: build, normUrl: normUrl, LOCAL: LOCAL, KIND: FEED_KIND, hash: hash };
+  var api = { parse: parse, applyTo: applyTo, coverage: coverage, shared: shared, mergeAnnouncements: mergeAnnouncements, build: build, normUrl: normUrl, LOCAL: LOCAL, SECRET: SECRET, checkTable: checkTable, cleanSettings: cleanSettings, urlAllowed: urlAllowed, KIND: FEED_KIND, hash: hash };
   root.ClockFeed = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 
@@ -186,6 +236,11 @@
     var every = Math.max(5, +s.feedEveryMinutes || 30) * 60000;
     if (!force && Date.now() - lastUrlCheck < every) return Promise.resolve(null);
     lastUrlCheck = Date.now();
+    if (!urlAllowed(url)) {
+      status("url", false, "الرابط يجب أن يبدأ بـ https (أو http داخل شبكة المسجد فقط)");
+      if (root.ClockHealth) ClockHealth.set("feedErr", "رابط ملف التحديث غير آمن (http عبر الإنترنت) • استعمل رابط https", "warn");
+      return Promise.resolve(null);
+    }
     return getText(url + (url.indexOf("?") < 0 ? "?" : "&") + "t=" + Date.now()).then(function (txt) {
       var p = parse(txt, root.PrayerTimes);
       var st = readJ(STATE, {});

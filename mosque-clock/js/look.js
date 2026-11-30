@@ -156,7 +156,7 @@
   // ——— الخلفيات ———
   var bgUpdated = 0, bgWanted = null;
   function bgContext(c) {
-    var hj = window.ClockSeasons && ClockSeasons.hijri(c.d, c.S.hijriOffset), fr = c.friday;
+    var hj = window.ClockSeasons && ClockSeasons.hijri(c.d, c.S), fr = c.friday;
     // الإصدار ١٣: معاينة ثيم الموسم يدوياً تختار خلفيته أيضاً
     var fs = c.S.seasonTheme;
     if (fs === "ramadan") hj = { d: 15, m: 9, y: hj && hj.y }; else if (fs === "eid") hj = { d: 1, m: 10, y: hj && hj.y }; else if (fs === "friday") fr = true;
@@ -167,7 +167,7 @@
   var patternFor = null;
   function patternSeason(c) {
     if (window.ClockThemes && S.seasonTheme && S.seasonTheme !== "auto") return ClockThemes.season(c.d, S); // الإصدار ١٣: المعاينة أو الإيقاف
-    var h = window.ClockSeasons && ClockSeasons.hijri(c.d, S.hijriOffset);
+    var h = window.ClockSeasons && ClockSeasons.hijri(c.d, S);
     if (h && ((h.m === 10 && h.d <= 3) || (h.m === 12 && h.d >= 10 && h.d <= 13))) return "eid";
     if (h && h.m === 9) return "ramadan";
     if (c.friday) return "friday";
@@ -207,7 +207,7 @@
     }
     if (Date.now() - bgUpdated > 10000 && !c.quiet) {
       bgUpdated = Date.now();
-      var hj = window.ClockSeasons && ClockSeasons.hijri(c.d, S.hijriOffset);
+      var hj = window.ClockSeasons && ClockSeasons.hijri(c.d, S);
       ClockBackgrounds.update(bgEl, ClockSky.sun(c.d, S.latitude, S.longitude, S.timezone), hj && hj.d);
     }
   }
@@ -372,6 +372,9 @@
       $("qrUrl").textContent = url;
       if (window.qrcode) { var q0 = qrcode(0, "M"); q0.addData(url); q0.make(); $("qrCode").innerHTML = q0.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); }
       $("qrHint").innerHTML = "امسح الرمز بجوال الإمام وهو على شبكة الواي فاي نفسها.<br>الرمز السري: <b dir=\"ltr\" style=\"font-size:1.6em;letter-spacing:.15em\">" + String(info.pin).replace(/[^0-9]/g, "") + "</b><br>يعدّل منه الإعلانات ومواعيد الإقامة وموضوع الخطبة، وتصل للشاشة خلال ١٠ ثوانٍ.";
+      // الإصدار ١٥: يُخفى الرمز السري عن شاشة المسجد بعد دقيقة (فلا يقرؤه كل من يمرّ)
+      clearTimeout(showQR.hideT);
+      showQR.hideT = setTimeout(function () { var b = $("qrHint").querySelector("b[dir=ltr]"); if (b) b.textContent = "••••••"; }, 60000);
       return;
     }
     if (RA && !app && info && !info.enabled) {
@@ -422,6 +425,8 @@
       if (S && S.sizes) n.sizes = S.sizes; // الإصدار ١٠: الأحجام خاصة بكل شاشة
       // الإصدار ١٣: وكذلك دور الشاشة ورابط التحديث ومسافة الرؤية وغيرها من مفاتيح الشاشة
       if (S && window.ClockFeed) ClockFeed.LOCAL.forEach(function (k) { if (k in S) n[k] = S[k]; });
+      // الإصدار ١٥: الأسرار (رابط التنبيه) لا تُقرأ عبر الشبكة، فالجوال يرسلها فارغة ما لم يكتبها من جديد: نُبقي ما في الشاشة
+      if (S && window.ClockFeed && ClockFeed.SECRET) ClockFeed.SECRET.forEach(function (k) { if (!String(inc[k] || "").trim() && S[k]) n[k] = S[k]; });
       // الإصدار ١١: طلب حجم من لوحة الإمام يُطبَّق مرة واحدة على اتجاه هذه الشاشة الحالي (والملاءمة الذكية تحدّه)
       var rl = j.settings.remoteLook, seen = +(S && S.remoteLookAt) || 0;
       if (rl && +rl.at > seen && +rl.clock > 0) {

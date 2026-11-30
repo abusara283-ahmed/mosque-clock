@@ -35,7 +35,8 @@ import java.util.concurrent.Executors;
  * يحاكي واجهة server.js نفسها، فتعمل صفحات remote.html و announcements.html و settings.html من الجوال كما هي:
  *   GET  /api/time            الوقت
  *   GET  /api/info            عناوين الشاشة في الشبكة
- *   GET  /api/settings        { rev, settings }      POST برأس X-Pin (أو X-Seed: 1 أول مرة فقط)
+ *   GET  /api/settings        { rev, settings } بلا الأسرار     POST برأس X-Pin (أو X-Seed: 1 أول مرة من الجهاز نفسه فقط)
+ *   الإصدار ١٥: ٥ محاولات خاطئة للرمز = إيقاف مؤقت يتضاعف (429)
  *   GET  /api/announcements   [ ... ]                 POST برأس X-Pin
  *   وأي ملف آخر من ملفات الساعة المضمّنة في التطبيق (assets/public).
  * الصفحة على الشاشة نفسها تقرأ وتكتب عبر الجسر AndroidClock (لا عبر الشبكة).
@@ -120,6 +121,46 @@ final class RemoteServer {
     }
 
     String settingsJson() { String s = read("remote-settings.json"); return s == null ? "{\"rev\":0,\"settings\":null}" : s; }
+    // الإصدار ١٥: الأسرار (رابط تنبيه المسؤول وفيه رمز بوت تيليجرام) لا تُقرأ عبر الشبكة؛ تبقى في الشاشة وتصلها عبر الجسر فقط
+    static final String[] SECRET = { "alertUrl" };
+    String publicSettingsJson() {
+        try {
+            JSONObject o = new JSONObject(settingsJson());
+            JSONObject st = o.optJSONObject("settings");
+            if (st != null) for (String k : SECRET) st.remove(k);
+            return o.toString();
+        } catch (Exception e) { return "{\"rev\":0,\"settings\":null}"; }
+    }
+    /** إن جاء السرّ فارغاً أو غائباً من الجوال نُبقي المحفوظ (لأن الجوال لا يقرؤه) */
+    private String keepSecrets(String body) {
+        try {
+            JSONObject inc = new JSONObject(body), old = new JSONObject(settingsJson()).optJSONObject("settings");
+            if (old == null) return body;
+            for (String k : SECRET) if (inc.optString(k, "").trim().isEmpty() && old.has(k)) inc.put(k, old.get(k));
+            return inc.toString();
+        } catch (Exception e) { return body; }
+    }
+
+    // ——— الإصدار ١٥: حدّ لمحاولات الرمز السري ———
+    // ٥ أخطاء من الجهاز نفسه = إيقاف دقيقة، ثم يتضاعف حتى ٣٠ دقيقة. و٣٠ خطأ من كل الأجهزة خلال ١٠ دقائق = إيقاف ٥ دقائق للجميع.
+    private final Map<String, long[]> fails = new HashMap<>(); // ip -> {count, lockedUntil, lockMs}
+    private long globalWindow = 0, globalUntil = 0; private int globalCount = 0;
+    synchronized long lockedFor(String ip) {
+        long now = System.currentTimeMillis();
+        if (globalUntil > now) return globalUntil - now;
+        long[] f = fails.get(ip);
+        return f != null && f[1] > now ? f[1] - now : 0;
+    }
+    synchronized void failed(String ip) {
+        long now = System.currentTimeMillis();
+        if (now - globalWindow > 600_000) { globalWindow = now; globalCount = 0; }
+        if (++globalCount >= 30) { globalUntil = now + 300_000; globalCount = 0; }
+        long[] f = fails.get(ip);
+        if (f == null) { if (fails.size() > 500) fails.clear(); f = new long[] { 0, 0, 30_000 }; fails.put(ip, f); }
+        if (++f[0] >= 5) { f[2] = Math.min(1_800_000, f[2] * 2); f[1] = now + f[2]; f[0] = 0; }
+    }
+    synchronized void succeeded(String ip) { fails.remove(ip); }
+
     String announcementsJson() { return read("remote-ann.json"); }
 
     /** يحفظ الإعدادات ويرجع رقم المراجعة، أو 0 إن كان المحتوى غير صالح */
@@ -212,22 +253,40 @@ final class RemoteServer {
                 body = new byte[len]; int got = 0;
                 while (got < len) { int n = in.read(body, got, len - got); if (n < 0) break; got += n; }
             }
+            InetAddress ra = s.getInetAddress();
+            h.put("_ip", ra == null ? "?" : ra.getHostAddress());
+            h.put("_loop", ra != null && ra.isLoopbackAddress() ? "1" : "0");
             route(out, method, path, h, new String(body, StandardCharsets.UTF_8));
         } catch (Exception ignored) {}
     }
 
-    private boolean pinOk(Map<String, String> h) { return pin(ctx).equals(h.get("x-pin")); }
+    private boolean pinOk(Map<String, String> h) {
+        String ip = h.get("_ip");
+        if (lockedFor(ip) > 0) return false;
+        String given = h.get("x-pin");
+        // مقارنة ثابتة الزمن
+        boolean ok = given != null && java.security.MessageDigest.isEqual(pin(ctx).getBytes(StandardCharsets.UTF_8), given.getBytes(StandardCharsets.UTF_8));
+        if (ok) succeeded(ip); else failed(ip);
+        return ok;
+    }
+    /** ٤٠٣ مع سبب: رمز خاطئ، أو إيقاف مؤقت بعد محاولات كثيرة (429) */
+    private void denied(OutputStream out, Map<String, String> h) throws IOException {
+        long w = lockedFor(h.get("_ip"));
+        if (w > 0) json(out, 429, "{\"error\":\"locked\",\"seconds\":" + ((w + 999) / 1000) + "}");
+        else json(out, 403, "{\"error\":\"pin\"}");
+    }
 
     private void route(OutputStream out, String method, String path, Map<String, String> h, String body) throws IOException {
         String J = "application/json; charset=utf-8";
         if (path.equals("/api/time")) { json(out, 200, "{\"now\":" + System.currentTimeMillis() + "}"); return; }
         if (path.equals("/api/info")) { JSONObject o = new JSONObject(); try { o.put("urls", new JSONArray(urls())); } catch (Exception ignored) {} json(out, 200, o.toString()); return; }
         if (path.equals("/api/settings")) {
-            if ("GET".equals(method)) { json(out, 200, settingsJson()); return; }
+            if ("GET".equals(method)) { json(out, 200, publicSettingsJson()); return; }
             if ("POST".equals(method)) {
-                boolean seed = "1".equals(h.get("x-seed")) && !file("remote-settings.json").exists();
-                if (!seed && !pinOk(h)) { json(out, 403, "{\"error\":\"pin\"}"); return; }
-                long rev = putSettings(body);
+                // الإصدار ١٥: الإعداد الأول بلا رمز من الجهاز نفسه فقط (الصفحة في التطبيق تستعمل الجسر)، لا من الشبكة
+                boolean seed = "1".equals(h.get("x-seed")) && "1".equals(h.get("_loop")) && !file("remote-settings.json").exists();
+                if (!seed && !pinOk(h)) { denied(out, h); return; }
+                long rev = putSettings(keepSecrets(body));
                 json(out, rev > 0 ? 200 : 400, rev > 0 ? "{\"ok\":true,\"rev\":" + rev + "}" : "{\"error\":\"json\"}");
                 return;
             }
@@ -236,7 +295,7 @@ final class RemoteServer {
         if (path.equals("/api/announcements")) {
             if ("GET".equals(method)) { String a = announcementsJson(); json(out, a == null ? 404 : 200, a == null ? "[]" : a); return; }
             if ("POST".equals(method)) {
-                if (!pinOk(h)) { json(out, 403, "{\"error\":\"pin\"}"); return; }
+                if (!pinOk(h)) { denied(out, h); return; }
                 boolean ok = putAnnouncements(body);
                 json(out, ok ? 200 : 400, ok ? "{\"ok\":true}" : "{\"error\":\"json\"}");
                 return;
@@ -274,7 +333,7 @@ final class RemoteServer {
         send(out, code, "application/json; charset=utf-8", s.getBytes(StandardCharsets.UTF_8));
     }
     private static void send(OutputStream out, int code, String type, byte[] data) throws IOException {
-        String reason = code == 200 ? "OK" : code == 403 ? "Forbidden" : code == 404 ? "Not Found" : code == 400 ? "Bad Request" : "Error";
+        String reason = code == 200 ? "OK" : code == 403 ? "Forbidden" : code == 404 ? "Not Found" : code == 400 ? "Bad Request" : code == 429 ? "Too Many Requests" : "Error";
         // الإصدار ١٣: Access-Control-Allow-Origin لتقرأ الشاشات التابعة الإعدادات والإعلانات والوقت من هذه الشاشة الرئيسية
         String head = "HTTP/1.1 " + code + " " + reason + "\r\nContent-Type: " + type + "\r\nContent-Length: " + data.length +
                 "\r\nCache-Control: no-store\r\nAccess-Control-Allow-Origin: *\r\nConnection: close\r\n\r\n";
