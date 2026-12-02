@@ -383,9 +383,12 @@
       if (Math.abs(tkX(a) - x0) > 2 && getComputedStyle(a).animationName !== "none") return; // تتحرك
       msg.classList.add("js");
       var runs = msg.querySelectorAll(".run"), t0 = performance.now(), ltr = msg.classList.contains("ltr");
+      // الإصدار ١٥٫١: العرض يُقاس مرة ثم كل ثانيتين، لا في كل إطار (القياس يجبر المتصفح على إعادة حساب التخطيط)
+      var w = a.getBoundingClientRect().width, wAt = t0;
       (function step(now) {
         if (!msg.isConnected || !msg.classList.contains("js")) return;
-        var w = a.getBoundingClientRect().width, p = ((now - t0) / 1000 / dur) % 1, x = (ltr ? 1 - p : p) * w;
+        if (now - wAt > 2000) { w = a.getBoundingClientRect().width; wAt = now; }
+        var p = ((now - t0) / 1000 / dur) % 1, x = (ltr ? 1 - p : p) * w;
         for (var i = 0; i < runs.length; i++) runs[i].style.transform = "translate3d(" + x.toFixed(1) + "px,0,0)";
         tkRaf = requestAnimationFrame(step);
       })(t0);
@@ -632,7 +635,15 @@
   var PREVIEW_MODE = params.get("preview") === "1";
   function preloadContent() { // المصحف دائماً (آيات الأذكار منه)، والتفاسير المختارة فقط
     if (!window.ClockQuran) return;
-    ClockQuran.ensureQuran().then(function () { return S.ayahEnabled ? ClockQuran.ensureTafsirs(S.tafsirs) : null; }).catch(function () {});
+    // الإصدار ١٥٫١: في وضع التوفير يُحمَّل المصحف والتفاسير (ملفات كبيرة حتى ٥٫٨ م.ب) في وقت فراغ المعالج بعد ثوانٍ،
+    // لا عند فتح الساعة، فلا تتجمّد الشاشة لحظة التشغيل. التفسير المختار يبقى كما اختاره المسؤول.
+    setTimeout(function () {
+      var saver = window.ClockPerf && ClockPerf.effective && ClockPerf.effective() === "saver";
+      function idle(fn) { return function (x) { return new Promise(function (res) { var go = function () { res(fn(x)); }; window.requestIdleCallback ? requestIdleCallback(go, { timeout: 4000 }) : setTimeout(go, 300); }); }; }
+      var q = saver ? idle(ClockQuran.ensureQuran) : ClockQuran.ensureQuran;
+      var t = saver ? idle(function () { return S.ayahEnabled ? ClockQuran.ensureTafsirs(S.tafsirs) : null; }) : function () { return S.ayahEnabled ? ClockQuran.ensureTafsirs(S.tafsirs) : null; };
+      setTimeout(function () { Promise.resolve(q()).then(t).catch(function () {}); }, saver ? 6000 : 0);
+    }, 0);
   }
   function dockData(d, ns, nowMin, t, nx, sch) {
     var fri = isFriday(d), nk = nx.next.tomorrow ? "fajr" : nx.next.key;

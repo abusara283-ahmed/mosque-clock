@@ -6,7 +6,7 @@
  */
 (function (root) {
   var KEY = "mosqueClock.log.v1", MAX = 300;
-  var KINDS = { error: "خطأ", restart: "إعادة تشغيل", net: "الشبكة", feed: "تحديث", "feed-err": "تعذّر التحديث", time: "الوقت", start: "تشغيل", info: "ملاحظة", table: "الجدول" };
+  var KINDS = { error: "خطأ", restart: "إعادة تشغيل", net: "الشبكة", feed: "تحديث", "feed-err": "تعذّر التحديث", time: "الوقت", start: "تشغيل", info: "ملاحظة", table: "الجدول", diag: "تشخيص" };
   var mem = null;
   function store() { try { return root.localStorage; } catch (e) { return null; } }
   function list() {

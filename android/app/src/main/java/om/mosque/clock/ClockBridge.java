@@ -73,6 +73,14 @@ public class ClockBridge {
             o.put("inches", DeviceInfo.diagonalInches(a));
             int wv = DeviceInfo.webViewMajor(a);
             o.put("webview", wv);
+            // الإصدار ١٥٫١: قدرات الجهاز لاختيار وضع الأداء من أول ثانية
+            o.put("ramMb", DeviceInfo.ramMb(a));
+            o.put("cores", Runtime.getRuntime().availableProcessors());
+            o.put("lowRam", DeviceInfo.lowRam(a));
+            o.put("displayPx", DeviceInfo.displayPx(a));
+            o.put("refreshHz", DeviceInfo.refreshHz(a));
+            o.put("out1080", Prefs.out1080(a));
+            o.put("can1080", DeviceInfo.mode1080Id(a) != 0);
             o.put("webviewOk", wv == 0 || wv >= MIN_WEBVIEW);
             o.put("minWebview", MIN_WEBVIEW);
             // شاشة المسجد
@@ -132,6 +140,8 @@ public class ClockBridge {
     public void setMode(String m) { Prefs.setMode(a, m); a.applyModeAndReload(); }
 
     @JavascriptInterface public void setBootStart(boolean v) { Prefs.setBootStart(a, v); }
+    /** الإصدار ١٥٫١: إخراج 1080p على صناديق 4K */
+    @JavascriptInterface public void setOut1080(boolean v) { Prefs.setOut1080(a, v); a.runOnUiThread(a::applyDisplayMode); }
     @JavascriptInterface public void setKeepFront(boolean v) { Prefs.setKeepFront(a, v); if (!v) KeepAliveReceiver.cancel(a); }
     @JavascriptInterface public void setFrontDelaySeconds(int s) { Prefs.setFrontDelayMs(a, s * 1000L); }
     @JavascriptInterface public String getStartUrl() { return Prefs.startUrl(a); }

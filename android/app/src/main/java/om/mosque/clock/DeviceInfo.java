@@ -45,6 +45,68 @@ final class DeviceInfo {
         } catch (Exception e) { return "?"; }
     }
 
+    /** الإصدار ١٥٫١: ذاكرة الجهاز بالميغابايت (0 إن تعذّر) */
+    static int ramMb(Context c) {
+        try {
+            android.app.ActivityManager am = (android.app.ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
+            android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo();
+            am.getMemoryInfo(mi);
+            return (int) (mi.totalMem / (1024L * 1024L));
+        } catch (Exception e) { return 0; }
+    }
+
+    /** الإصدار ١٥٫١: هل يعلن النظام أن الجهاز محدود الذاكرة */
+    static boolean lowRam(Context c) {
+        try {
+            android.app.ActivityManager am = (android.app.ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
+            return am != null && am.isLowRamDevice();
+        } catch (Exception e) { return false; }
+    }
+
+    /** الإصدار ١٥٫١: الدقة الفعلية للإخراج بالبكسل (أكبر بُعد)، مثل 1920 أو 3840 */
+    @SuppressWarnings("deprecation")
+    static int displayPx(Context c) {
+        try {
+            android.view.WindowManager wm = (android.view.WindowManager) c.getSystemService(Context.WINDOW_SERVICE);
+            android.graphics.Point p = new android.graphics.Point();
+            wm.getDefaultDisplay().getRealSize(p);
+            return Math.max(p.x, p.y);
+        } catch (Exception e) { return 0; }
+    }
+
+    /** الإصدار ١٥٫١: معدل تحديث الشاشة الحالي (Hz) */
+    @SuppressWarnings("deprecation")
+    static int refreshHz(Context c) {
+        try {
+            android.view.WindowManager wm = (android.view.WindowManager) c.getSystemService(Context.WINDOW_SERVICE);
+            return Math.round(wm.getDefaultDisplay().getRefreshRate());
+        } catch (Exception e) { return 0; }
+    }
+
+    /**
+     * الإصدار ١٥٫١: رقم وضع عرض بدقة 1080p (أكبر بُعد 1920) بأقرب معدل تحديث للحالي، أو 0 إن لم يوجد
+     * أو كانت الشاشة لا تدعم أعلى من 1080p أصلاً. يعطي الرقم نفسه قبل التحويل وبعده، فلا يتكرر تبديل الوضع.
+     */
+    @SuppressWarnings("deprecation")
+    static int mode1080Id(Context c) {
+        if (Build.VERSION.SDK_INT < 23) return 0;
+        try {
+            android.view.WindowManager wm = (android.view.WindowManager) c.getSystemService(Context.WINDOW_SERVICE);
+            android.view.Display d = wm.getDefaultDisplay();
+            android.view.Display.Mode cur = d.getMode();
+            android.view.Display.Mode[] all = d.getSupportedModes();
+            int maxPx = 0;
+            for (android.view.Display.Mode m : all) maxPx = Math.max(maxPx, Math.max(m.getPhysicalWidth(), m.getPhysicalHeight()));
+            if (maxPx <= 1920) return 0; // الشاشة ليست 4K أصلاً
+            android.view.Display.Mode best = null;
+            for (android.view.Display.Mode m : all) {
+                if (Math.max(m.getPhysicalWidth(), m.getPhysicalHeight()) != 1920) continue;
+                if (best == null || Math.abs(m.getRefreshRate() - cur.getRefreshRate()) < Math.abs(best.getRefreshRate() - cur.getRefreshRate())) best = m;
+            }
+            return best == null ? 0 : best.getModeId();
+        } catch (Exception e) { return 0; }
+    }
+
     /** الإصدار الرئيسي لمحرك WebView (مثل 120)، أو 0 إن تعذّر */
     static int webViewMajor(Context c) {
         try {

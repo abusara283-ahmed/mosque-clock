@@ -1137,6 +1137,113 @@ console.log("٢٤. الإصدار ١٥: الهجري والرؤية والمنط
   ok(/e && e\.locked/.test(rd("remote.html")), "لوحة الجوال تشرح الإيقاف المؤقت");
 })();
 
+// ٢٥. الإصدار ١٥٫١: الأداء على صناديق التلفاز
+console.log("٢٥. الإصدار ١٥٫١: الأداء على صناديق التلفاز");
+(function () {
+  var root = path.join(__dirname, ".."), vm = require("vm");
+  function rd(f) { return fs.readFileSync(path.join(root, f), "utf8"); }
+  var perfSrc = rd("js/perf.js");
+  // تشغيل perf.js في بيئة وهمية وإرجاع الوضع الفعلي
+  function perfMode(o) {
+    var store = {}, cls = {};
+    var body = { classList: { toggle: function (c, on) { cls[c] = !!on; } }, appendChild: function () {} };
+    var rootCls = o.rootCls || [];
+    var win = {
+      MC_ANDROID: o.android, ClockApp: { S: o.S || {} },
+      devicePixelRatio: o.dpr || 1, screen: { width: o.w || 1920, height: o.h || 1080 },
+      navigator: o.nav || {}, location: { search: o.search || "" },
+      localStorage: { getItem: function (k) { return store[k] || null; }, setItem: function (k, v) { store[k] = v; }, removeItem: function (k) { delete store[k]; } },
+      document: { readyState: "complete", hidden: false, body: body, addEventListener: function () {}, createElement: function () { return {}; },
+        documentElement: { classList: { contains: function (c) { return rootCls.indexOf(c) >= 0; } } } },
+      setTimeout: function () {}, setInterval: function () {}, requestAnimationFrame: function () {}, performance: { now: Date.now }
+    };
+    win.window = win;
+    vm.runInNewContext(perfSrc, win);
+    return { mode: win.ClockPerf.effective(), saverClass: !!cls["perf-saver"], reason: win.ClockPerf.reason() };
+  }
+  var weakBox = perfMode({ android: { tv: true, mode: "screen", ramMb: 1900, cores: 4, lowRam: false } });
+  ok(weakBox.mode === "saver" && weakBox.saverClass && /تلفاز/.test(weakBox.reason), "صندوق تلفاز 1080p بذاكرة ٢ جيجا: يبدأ بالتوفير من أول ثانية");
+  ok(perfMode({ android: { tv: true, mode: "screen", ramMb: 3800, cores: 4 } }).mode === "saver", "صندوق بأربع أنوية: يبدأ بالتوفير");
+  ok(perfMode({ android: { tv: true, mode: "screen", ramMb: 1500, cores: 8, lowRam: true } }).mode === "saver", "جهاز يعلن أنه محدود الذاكرة: توفير");
+  ok(perfMode({ android: { tv: true, mode: "screen", ramMb: 4000, cores: 8 } }).mode === "high", "صندوق قوي: يبقى بكل المؤثرات");
+  ok(perfMode({ android: { tv: false, mode: "phone", ramMb: 2000, cores: 4 } }).mode === "high", "الجوال لا يتأثر بقاعدة الصناديق");
+  ok(perfMode({ nav: { hardwareConcurrency: 4 } }).mode === "high", "حاسوب 1080p بأربع أنوية بلا وضع الشاشة: عالٍ كما كان");
+  ok(perfMode({ nav: { hardwareConcurrency: 4 }, search: "?kiosk=1" }).mode === "saver", "شاشة مسجد في المتصفح (kiosk) بأربع أنوية: توفير");
+  ok(perfMode({ nav: { hardwareConcurrency: 4 }, w: 1920, h: 1080, dpr: 2 }).mode === "saver", "شاشة 4K على جهاز محدود: توفير كما في ١١٫٢");
+  ok(perfMode({ android: { tv: true, mode: "screen", ramMb: 1900, cores: 4 }, S: { perfMode: "high" } }).mode === "high", "اختيار «عالٍ» يدوياً يُحترم");
+  ok(/setTimeout\(autoCheck, 5000\)/.test(perfSrc), "قياس السلاسة بعد ٥ ثوانٍ من التشغيل");
+  ok(/ClockLog\.add\("diag"/.test(perfSrc) && /visibilitychange/.test(perfSrc) && /slow \|\| !measured\+\+/.test(perfSrc), "سطور تشخيص: الجهاز والقياس واختفاء الصفحة، دون ملء السجل");
+  // إكمال وضع التوفير
+  var css = rd("css/look.css");
+  [".hero.soon .hero-count", ".analog.soon .a-arc", ".ov-adhan .rays", ".ros-seg.cur", ".rd-star svg", "#hm.flip"].forEach(function (sel) {
+    ok(css.indexOf("body.perf-saver " + sel) >= 0, "التوفير يوقف: " + sel);
+  });
+  ok(/body\.perf-saver \.aura \{ mix-blend-mode: normal !important; \}/.test(css) && /body\.perf-saver #warm[^}]*mix-blend-mode: normal/.test(rd("css/themes.css")), "التوفير بلا مزج ألوان");
+  ok(/body\.perf-saver \.bg-layer \{ animation: none !important; \}/.test(css) && /body\.perf-saver #ovProg, body\.perf-saver \.ov-prog i, body\.perf-saver \.rd-prog i, body\.perf-saver \.dl-fill \{ transition: none; \}/.test(css), "خلفية الهندسة وشريط تقدّم الأذكار ثابتان في التوفير");
+  ok(/body\.perf-saver \.hero-arc \.ha-fg \{ transition: stroke \.6s; \}/.test(css), "قوس التقدّم بلا انتقال دائم في التوفير");
+  ok(/body\.perf-saver \.event\.now:not\(\[data-tone="mourn"\]\) \{ animation: evIn 1s both !important;/.test(css), "توهج الحدث ثابت في التوفير");
+  // كل حركة دائمة في صفحة الساعة إما موقوفة في التوفير أو رخيصة (الشريط والشرائح)
+  var allCss = ["css/style.css", "css/look.css", "css/mihrab.css", "css/reader.css", "css/themes.css", "css/v14.css"].map(rd).join("\n");
+  var inf = [], rx = /([^{}]+)\{([^{}]*infinite[^{}]*)\}/g, mm;
+  while ((mm = rx.exec(allCss))) { var sel = mm[1].trim(); if (!/perf-saver|body\.lite|@media/.test(sel)) inf.push(sel); }
+  var covered = /\.hero-count|\.a-arc|\.rays|\.ros-seg|\.rd-star|\.ros-ring|\.ev-icon|\.star-btn|\.stars|\.bg-stars|\.bg-eid|\.lan|\.spattern|\.pt-a|\.pt-b|is-next|\.friday-banner|\.event\.now|\.ov-big|\.ticker|tkRun|\.hero::after|\.bg-geometry|\.bg-rays|\.loading/;
+  var unknown = inf.filter(function (l) { return !covered.test(l); });
+  ok(unknown.length === 0, "لا حركة دائمة جديدة خارج قائمة التوفير" + (unknown.length ? ": " + unknown[0].slice(0, 80) : ""));
+  // المعاينات عند الطلب
+  var set = rd("settings.html"), gate = rd("js/preview-gate.js"), sw = rd("sw.js");
+  ok(/id="liveFrame" src="about:blank" data-gate="index\.html\?preview=1"/.test(set) && /id="quietFrame" src="about:blank" data-gate=/.test(set), "معاينتا الإعدادات لا تُحمَّلان عند فتح الصفحة");
+  ok(!/frame\.src = "index\.html/.test(set) && !/qFrame\.src = /.test(set) && /ClockPreviewGate\.set\(frame/.test(set) && /ClockPreviewGate\.set\(qFrame/.test(set), "كل تحميل للمعاينة يمر عبر البوابة");
+  ok(set.indexOf("js/preview-gate.js") > set.indexOf("js/tvnav.js") && sw.indexOf('"js/preview-gate.js"') >= 0 && /mosque-clock-v15-1/.test(sw), "البوابة محمّلة ومحفوظة للعمل بلا إنترنت");
+  ok(/HIDE_MS = 10000/.test(gate) && /it\.f\.src = BLANK/.test(gate) && /عرض المعاينة/.test(gate) && /root\.classList\.contains\("tv"\)/.test(gate), "التلفاز: زر لعرض المعاينة، وتُفرَّغ بعد ١٠ ثوانٍ خارج الشاشة");
+  // البوابة سلوكياً: جهاز ضعيف لا يحمّل حتى الضغط، والتعيين قبل التحميل يُحفظ
+  (function () {
+    var made = [], frames = [];
+    function el(tag) { return { tag: tag, hidden: false, style: {}, children: [], appendChild: function (c) { this.children.push(c); made.push(c); } }; }
+    var box = el("div"); box.getBoundingClientRect = function () { return { width: 400, height: 225, top: 10, bottom: 235 }; };
+    var f = { src: "about:blank", parentNode: box, getAttribute: function () { return "index.html?preview=1"; } };
+    var ioCb = null;
+    var win = { innerHeight: 1080, MC_ANDROID: { tv: true, mode: "screen" }, navigator: {},
+      localStorage: { getItem: function () { return null; } },
+      document: { readyState: "complete", documentElement: { classList: { contains: function (c) { return c === "tv"; } } },
+        querySelectorAll: function () { return [f]; }, createElement: el },
+      IntersectionObserver: function (cb) { ioCb = cb; this.observe = function () {}; },
+      setInterval: function () {}, setTimeout: function (fn) { fn(); return 1; }, clearTimeout: function () {}, addEventListener: function () {} };
+    win.window = win;
+    vm.runInNewContext(gate, win);
+    box.querySelector = function () { return f; };
+    ioCb([{ target: box, isIntersecting: true }]);
+    ok(f.src === "about:blank" && made[0] && made[0].hidden === false, "البوابة على التلفاز: لا تحميل قبل الضغط، والزر ظاهر");
+    win.ClockPreviewGate.set(f, "index.html?preview=1&sim=x");
+    ok(f.src === "about:blank", "تعيين رابط قبل العرض لا يحمّل المعاينة");
+    made[0].onclick();
+    ok(f.src === "index.html?preview=1&sim=x" && made[0].hidden, "الضغط يحمّل آخر رابط مطلوب");
+    box.getBoundingClientRect = function () { return { width: 0, height: 0, top: 0, bottom: 0 }; };
+    ioCb([{ target: box, isIntersecting: false }]);
+    ok(f.src === "about:blank", "خارج الشاشة: تُفرَّغ المعاينة");
+    box.getBoundingClientRect = function () { return { width: 400, height: 225, top: 10, bottom: 235 }; };
+    ioCb([{ target: box, isIntersecting: true }]);
+    ok(f.src === "index.html?preview=1&sim=x", "بعد طلبها مرة تعود وحدها حين تظهر");
+  })();
+  // الريموت: قائمة محفوظة
+  var tv = rd("js/tvnav.js");
+  ok(/if \(!cache\) cache = scan\(\);/.test(tv) && /new MutationObserver/.test(tv) && /addEventListener\("resize", invalidate\)/.test(tv) && /!cache\[i\]\.isConnected/.test(tv), "الريموت: لا إعادة فحص كل العناصر مع كل ضغطة");
+  // الشريط البديل
+  var app = rd("js/app.js"), step = app.slice(app.indexOf("(function step(now)"), app.indexOf("tkRaf = requestAnimationFrame(step)"));
+  ok(/now - wAt > 2000/.test(step) && (step.match(/getBoundingClientRect/g) || []).length === 1, "الشريط البديل يقيس العرض كل ثانيتين لا كل إطار");
+  ok(/requestIdleCallback/.test(app) && /saver \? 6000 : 0/.test(app), "التوفير: المصحف والتفاسير تُحمَّل في وقت الفراغ");
+  // سجل التشخيص
+  ok(/diag: "تشخيص"/.test(rd("js/errlog.js")), "نوع «تشخيص» في سجل الأخطاء");
+  // أندرويد
+  var J = path.join(root, "..", "android/app/src/main/java/om/mosque/clock/");
+  function rj(f) { return fs.readFileSync(path.join(J, f), "utf8"); }
+  var br = rj("ClockBridge.java"), di = rj("DeviceInfo.java"), ma = rj("MainActivity.java"), ka = rj("KeepAliveReceiver.java"), pr = rj("Prefs.java");
+  ["ramMb", "cores", "lowRam", "displayPx", "refreshHz", "out1080", "can1080"].forEach(function (k) { ok(br.indexOf('o.put("' + k + '"') >= 0, "حالة التطبيق تعطي: " + k); });
+  ok(/getSupportedModes\(\)/.test(di) && /maxPx <= 1920/.test(di) && !/cur\.getPhysicalWidth\(\), cur\.getPhysicalHeight\(\)\)\) <= 1920/.test(di), "وضع 1080p ثابت قبل التحويل وبعده (لا تبديل متكرر)");
+  ok(/preferredDisplayModeId/.test(ma) && /want == appliedMode\) return/.test(ma) && /Prefs\.out1080\(this\)/.test(ma) && /getBoolean\("out1080", false\)/.test(pr), "إخراج 1080p اختياري ومطفأ افتراضياً، ولا يُعاد ضبطه في كل عودة");
+  ok(/setOut1080/.test(br) && /id="andOut1080"/.test(set) && /A\.setOut1080\(this\.checked\)/.test(rd("js/autostart-ui.js")), "خيار 1080p في الإعدادات");
+  ok(/ClockLog\.add\('diag'/.test(ma) && /onWindowFocusChanged[\s\S]{0,200}diag\(/.test(ma) && /launchedAt = System\.currentTimeMillis\(\)/.test(ka), "التطبيق يسجّل فقدان التركيز والتوقف والعودة للأمام");
+})();
+
 console.log("\n" + notes.join("\n"));
 console.log("\nالنتيجة: " + pass + " ناجح، " + fail + " فاشل");
 process.exit(fail ? 1 : 0);

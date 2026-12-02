@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <script src="js/android-app.js"></script>
   <script src="js/tvnav.js"></script>
+  <script src="js/preview-gate.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>إعدادات ساعة المسجد</title>
   <style>@font-face { font-family: "Kufi"; src: url("fonts/kufi-arabic.woff2") format("woff2"); font-weight: 100 900; }</style>
@@ -47,6 +48,9 @@
     .live iframe { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0; pointer-events: none; }
     .live.portrait { aspect-ratio: 9 / 16; max-height: 70vh; margin: 0 auto; }
     .live.portrait iframe { width: 1080px; height: 1920px; }
+    .pv-gate { position: absolute; inset: 0; margin: auto; width: max-content; height: max-content; padding: 14px 26px; font-size: 18px; font-weight: 700;
+      background: #e3bd6b; color: #0a0f1c; border: 0; border-radius: 12px; cursor: pointer; }
+    .pv-gate[hidden] { display: none; }
     .live-bar { display: flex; gap: 8px; align-items: center; margin-top: 8px; font-size: 12px; color: var(--muted); }
     .live-bar button { background: var(--bg); color: var(--text); padding: 5px 10px; font-size: 12px; }
     .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
@@ -176,6 +180,7 @@
         <button type="button" id="andHome">٣. جعلها الشاشة الرئيسية (اختياري)</button>
         <label class="chk"><input type="checkbox" id="andBoot">تشغيل عند الإقلاع</label>
         <label class="chk"><input type="checkbox" id="andFront">العودة للأمام إن فُتح تطبيق آخر</label>
+        <label class="chk" id="andOut1080Row" hidden><input type="checkbox" id="andOut1080">إخراج الشاشة بدقة 1080p (لصناديق 4K البطيئة: سلاسة أعلى بكثير، وقد تنطفئ الشاشة ثانية عند التبديل)</label>
         <button type="button" id="andVendor">٤. التشغيل التلقائي في إعدادات الشركة (شاومي، أوبو، هواوي…)</button>
         <button type="button" id="andPin">تثبيت الشاشة على الساعة (kiosk)</button>
         <button type="button" id="andMode" style="background:#6f7a74">تغيير وضع الجهاز (شاشة / جوال / تابلت)</button>
@@ -218,7 +223,7 @@
       <div class="seg" style="margin:-6px 0 14px"><button type="button" id="tplExport">⬇ تصدير المظهر الحالي كملف قالب</button><button type="button" id="tplImport">⬆ استيراد قالب من ملف</button><input type="file" id="tplFile" accept=".json,application/json" hidden></div>
       <div class="look">
         <div>
-          <div class="live" id="live"><iframe id="liveFrame" src="index.html?preview=1" title="معاينة حية" tabindex="-1"></iframe></div>
+          <div class="live" id="live"><iframe id="liveFrame" src="about:blank" data-gate="index.html?preview=1" title="معاينة حية" tabindex="-1"></iframe></div>
           <div class="live-bar">معاينة حية تتغيّر فوراً قبل الحفظ<span style="flex:1"></span><button id="liveOrient">عرض عمودي</button><button id="liveFriday">تجربة الجمعة</button></div>
         </div>
         <div>
@@ -339,7 +344,7 @@
       <h2>شاشة الإقامة الهادئة (وضع الخشوع) <span class="new">الإصدار ١٢</span></h2>
       <div class="look">
         <div>
-          <div class="live" id="qLive"><iframe id="quietFrame" src="index.html?preview=1&amp;quiet=prayer" title="معاينة شاشة الإقامة" tabindex="-1"></iframe></div>
+          <div class="live" id="qLive"><iframe id="quietFrame" src="about:blank" data-gate="index.html?preview=1&amp;quiet=prayer" title="معاينة شاشة الإقامة" tabindex="-1"></iframe></div>
           <div class="live-bar">معاينة حية لشاشة الإقامة<span style="flex:1"></span><button type="button" id="qPhase">قبل الإقامة</button><button type="button" id="qOrient">عرض عمودي</button></div>
         </div>
         <div>
@@ -1014,13 +1019,13 @@
     document.getElementById("qPhase").onclick = function () {
       qOpts.phase = qOpts.phase === "prayer" ? "before" : "prayer";
       this.textContent = qOpts.phase === "prayer" ? "قبل الإقامة" : "أثناء الصلاة";
-      qFrame.src = "index.html?preview=1&quiet=" + qOpts.phase;
+      ClockPreviewGate.set(qFrame, "index.html?preview=1&quiet=" + qOpts.phase);
     };
     document.getElementById("qOrient").onclick = function () {
       qOpts.portrait = !qOpts.portrait; qLive.classList.toggle("portrait", qOpts.portrait);
       this.textContent = qOpts.portrait ? "عرض أفقي" : "عرض عمودي"; fitQuiet(); postLive();
     };
-    function reloadLive(extra) { frame.src = "index.html?preview=1" + (extra || ""); }
+    function reloadLive(extra) { ClockPreviewGate.set(frame, "index.html?preview=1" + (extra || "")); }
     document.getElementById("liveOrient").onclick = function () {
       liveOpts.portrait = !liveOpts.portrait; live.classList.toggle("portrait", liveOpts.portrait);
       this.textContent = liveOpts.portrait ? "عرض أفقي" : "عرض عمودي"; fitLive(); postLive();

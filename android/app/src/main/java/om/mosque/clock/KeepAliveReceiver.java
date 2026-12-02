@@ -10,6 +10,8 @@ import android.os.SystemClock;
 
 /** يعيد الساعة للأمام (وضع الشاشة) إن غطّاها تطبيق آخر أو أُغلقت أو انهارت دون طلب خروج. */
 public class KeepAliveReceiver extends BroadcastReceiver {
+    /** الإصدار ١٥٫١: وقت آخر إعادة للأمام (للتشخيص) */
+    static volatile long launchedAt = 0;
     @Override
     public void onReceive(Context context, Intent intent) {
         if (MainActivity.visible) return;
@@ -23,6 +25,7 @@ public class KeepAliveReceiver extends BroadcastReceiver {
     static void launch(Context c) {
         Intent i = new Intent(c, MainActivity.class);
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        launchedAt = System.currentTimeMillis();
         try { c.startActivity(i); } catch (Exception ignored) { }
     }
 

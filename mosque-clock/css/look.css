@@ -539,6 +539,17 @@ body.perf-saver .ev-icon svg, body.perf-saver .friday-banner, body.perf-saver .r
 body.perf-saver .lan-glow { filter: none; }
 body.perf-saver .spattern { display: none; }
 body.perf-saver .clock-box .clock { text-shadow: 0 .03em .12em rgba(0,0,0,.55); }
+/* الإصدار ١٥٫١: إكمال التوفير. ما بقي من حركات دائمة تعيد الرسم كل إطار، ومزج الألوان (سبب معروف للوميض في معالجات الصناديق) */
+body.perf-saver .hero.soon .hero-count, body.perf-saver .analog.soon .a-arc, body.perf-saver .ov-adhan .rays, body.perf-saver .ros-seg.cur,
+body.perf-saver .rd-star svg, body.perf-saver #hm.flip, body.perf-saver .overlay.pulse .ov-big { animation: none !important; }
+body.perf-saver .event.now:not([data-tone="mourn"]) { animation: evIn 1s both !important; box-shadow: inset 0 0 0 2px var(--gold2); }
+body.perf-saver.mihrab .hero::after, body.perf-saver.mihrab .p.is-next::after { display: none; }
+body.perf-saver .aura { mix-blend-mode: normal !important; }
+/* قوس تقدّم الصلاة: انتقال ١٫٢ ث يتجدد كل ثانية = رسم متواصل حتى خلف شاشة الإقامة. في التوفير يقفز كل ثانية */
+body.perf-saver .hero-arc .ha-fg { transition: stroke .6s; }
+/* خلفية «هندسة إسلامية» نفسها طبقة (bg-layer) لا ابن لها، فكانت تنزلق في التوفير وتعيد رسم الشاشة كلها كل إطار */
+body.perf-saver .bg-layer { animation: none !important; }
+body.perf-saver #ovProg, body.perf-saver .ov-prog i, body.perf-saver .rd-prog i, body.perf-saver .dl-fill { transition: none; }
 /* عدّاد السلاسة (من قائمة النجمة أو ?fps=1) */
 .perf-meter { position: fixed; z-index: 90; top: 1.2vh; left: 1.2vw; font: 700 1.6vh/1.5 Tahoma, sans-serif; color: #fff; background: rgba(0,0,0,.72);
   border: 1px solid rgba(255,255,255,.25); border-radius: 1vh; padding: .8vh 1.2vh; direction: rtl; pointer-events: none; white-space: pre; }

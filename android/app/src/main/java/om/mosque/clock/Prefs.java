@@ -47,6 +47,10 @@ final class Prefs {
     static String startUrl(Context c) { return p(c).getString("startUrl", ""); }
     static void setStartUrl(Context c, String v) { p(c).edit().putString("startUrl", v == null ? "" : v.trim()).apply(); }
 
+    /** الإصدار ١٥٫١: إخراج الشاشة بدقة 1080p على صناديق 4K (يخفف عمل الرسوم أربعة أضعاف). مطفأ افتراضياً */
+    static boolean out1080(Context c) { return p(c).getBoolean("out1080", false); }
+    static void setOut1080(Context c, boolean v) { p(c).edit().putBoolean("out1080", v).apply(); }
+
     // ——— سجل الأعطال (لإعادة التشغيل الذاتي) ———
     static long lastCrash(Context c) { return p(c).getLong("lastCrash", 0); }
     static int crashCount(Context c) { return p(c).getInt("crashCount", 0); }

@@ -26,12 +26,37 @@
     // مربعات الاختيار المخفية بصرياً داخل ملصق ظاهر تبقى قابلة للتحديد
     return !el.closest("[hidden]") && !el.closest("[inert]");
   }
-  function focusables(scope) {
+  function scan(scope) {
     return [].slice.call((scope || doc).querySelectorAll(SEL)).filter(function (el) {
       if (el.tagName === "IFRAME") return false;
       return shown(el);
     });
   }
+  // الإصدار ١٥٫١: قائمة العناصر محفوظة، ولا يُعاد فحص مئات العناصر (وحساب أنماطها) مع كل ضغطة سهم.
+  // تُبطَل عند أي تغيير في الصفحة (إظهار قسم، تبديل تبويب، إضافة عناصر) أو تغيّر حجم النافذة.
+  var cache = null, cacheMo = null;
+  function invalidate() { cache = null; }
+  function focusables(scope) {
+    if (scope) return scan(scope);
+    if (!cacheMo && window.MutationObserver && doc.body) {
+      cacheMo = new MutationObserver(function (ms) {
+        for (var i = 0; i < ms.length; i++) {
+          var t = ms[i].target;
+          // تغيّر نص التنبيه أو الحركة على عنصر التحديد نفسه لا يغيّر القائمة
+          if (ms[i].type === "attributes" && ms[i].attributeName === "class" && t.classList && (t.classList.contains("tv-edit") || t.classList.contains("tv-hover"))) continue;
+          if (t === hintEl || t === toastEl || t === curEl || (hintEl && hintEl.contains(t)) || (toastEl && toastEl.contains(t))) continue;
+          cache = null; return;
+        }
+      });
+      cacheMo.observe(doc.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["hidden", "class", "style", "disabled", "open", "inert", "tabindex"] });
+    }
+    if (!cacheMo) return scan();
+    if (!cache) cache = scan();
+    // عنصر حُذف من الصفحة: نعيد الفحص
+    for (var i = 0; i < cache.length; i++) if (!cache[i].isConnected) { cache = scan(); break; }
+    return cache;
+  }
+  addEventListener("resize", invalidate);
   function rect(el) {
     var r = el.getBoundingClientRect();
     // عنصر بلا مساحة (مربع اختيار مخفي): نأخذ مستطيل ملصقه

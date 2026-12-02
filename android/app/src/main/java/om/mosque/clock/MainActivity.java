@@ -65,6 +65,7 @@ public class MainActivity extends BridgeActivity {
 
     @SuppressWarnings("deprecation")
     void applyWindowMode() {
+        applyDisplayMode();
         int f = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON | WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
                 | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON | WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD;
         if (isScreen()) {
@@ -76,6 +77,23 @@ public class MainActivity extends BridgeActivity {
             if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(false); setTurnScreenOn(false); }
             showSystemBars();
         }
+    }
+
+    /** الإصدار ١٥٫١: وضع العرض المفضّل. 1080p على صناديق 4K إن اختاره المستخدم، وإلا وضع النظام */
+    private int appliedMode = -1;
+    void applyDisplayMode() {
+        if (Build.VERSION.SDK_INT < 23) return;
+        int want = isScreen() && Prefs.out1080(this) ? DeviceInfo.mode1080Id(this) : 0;
+        if (want == appliedMode) return; // لا نعيد الضبط في كل عودة (تغيير الوضع يطفئ الشاشة لحظة)
+        WindowManager.LayoutParams lp = getWindow().getAttributes();
+        if (lp.preferredDisplayModeId != want) { lp.preferredDisplayModeId = want; getWindow().setAttributes(lp); }
+        if (appliedMode != -1 || want != 0) diag(want != 0 ? "طُلب إخراج الشاشة بدقة 1080p" : "عاد الإخراج إلى دقة النظام");
+        appliedMode = want;
+    }
+
+    /** الإصدار ١٥٫١: سطر «تشخيص» في سجل الصفحة (يفيد في معرفة سبب الوميض) */
+    void diag(String m) {
+        js("window.ClockLog && ClockLog.add('diag', " + org.json.JSONObject.quote(m) + ")");
     }
 
     @SuppressWarnings("deprecation")
@@ -171,6 +189,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
+        if (isScreen()) diag(hasFocus ? "عاد التركيز إلى نافذة الساعة" : "فقدت نافذة الساعة التركيز (نافذة نظام أو تطبيق فوقها)");
         if (hasFocus && isScreen()) hideSystemBars();
     }
 
@@ -179,6 +198,10 @@ public class MainActivity extends BridgeActivity {
         super.onResume();
         RemoteServer.get(this).startIfWanted();
         visible = true;
+        if (KeepAliveReceiver.launchedAt > 0 && System.currentTimeMillis() - KeepAliveReceiver.launchedAt < 15000) {
+            diag("أُعيدت الساعة إلى الأمام تلقائياً بعد أن غطّاها تطبيق آخر");
+            KeepAliveReceiver.launchedAt = 0;
+        }
         Prefs.clearPause(this);
         applyWindowMode();
         if (isScreen() && Prefs.pinned(this)) applyLockTask(true, false);
@@ -190,6 +213,7 @@ public class MainActivity extends BridgeActivity {
     public void onStop() {
         super.onStop();
         visible = false;
+        if (isScreen() && !isFinishing()) diag("توقفت نافذة الساعة (تطبيق آخر في الأمام أو الشاشة أُطفئت)");
         // إن غطّاها تطبيق آخر ولم يطلب المستخدم الخروج: تعود للأمام بعد مهلة (وضع الشاشة فقط)
         if (!isFinishing() && Prefs.keepFront(this)) KeepAliveReceiver.schedule(this, Prefs.frontDelayMs(this), false);
     }

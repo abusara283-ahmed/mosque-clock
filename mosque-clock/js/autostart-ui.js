@@ -32,6 +32,8 @@
       $("androidBtns").hidden = false;
       $("andBoot").checked = !!s.bootStart;
       $("andFront").checked = !!s.keepFront;
+      // الإصدار ١٥٫١: يظهر فقط إن كانت الشاشة تدعم أعلى من 1080p
+      if ($("andOut1080")) { $("andOut1080Row").hidden = !(s.can1080 || s.out1080) || s.mode !== "screen"; $("andOut1080").checked = !!s.out1080; }
       $("andOverlay").textContent = (s.overlay ? "✓ " : "١. ") + "السماح بالظهور فوق التطبيقات";
       $("andBattery").textContent = (s.batteryIgnored ? "✓ " : "٢. ") + "استثناء من توفير البطارية";
       $("andHome").textContent = (s.isHome ? "✓ الشاشة الرئيسية" : "٣. جعلها الشاشة الرئيسية (اختياري)");
@@ -41,6 +43,8 @@
       var info = $("andInfo"); info.hidden = false;
       info.textContent = "الوضع: " + (MODES[s.mode] || s.mode) + (s.modeSetting === "auto" ? " (تلقائي)" : "") + " • الجهاز: " + (s.model || "") +
         " • أندرويد " + (s.release || "") + " • WebView " + (s.webview || "?") + (s.webviewOk === false ? " (قديم: حدّثه من المتجر)" : "") +
+        (s.ramMb ? " • الذاكرة " + Math.round(s.ramMb / 102.4) / 10 + " ج.ب" : "") + (s.cores ? " • " + s.cores + " أنوية" : "") +
+        (s.displayPx ? " • الإخراج " + s.displayPx + " بكسل" + (s.refreshHz ? " " + s.refreshHz + "Hz" : "") : "") +
         " • التطبيق " + (s.version || "") + (s.flavor === "play" ? " (المتجر)" : "") + (s.deviceOwner ? " • مالك الجهاز ✓" : "");
       if (s.mode !== "screen") {
         status("off", "هذا الجهاز على وضع «" + (MODES[s.mode] || s.mode) + "»: التشغيل التلقائي والعودة للأمام يعملان في وضع «شاشة المسجد» فقط. غيّر الوضع بالزر أدناه.");
@@ -70,6 +74,7 @@
     $("andExit").onclick = function () { if (confirm("إغلاق ساعة المسجد؟ لن تعود للأمام حتى إعادة تشغيل الجهاز أو فتحها يدوياً.")) A.exitApp(); };
     $("andBoot").onchange = function () { A.setBootStart(this.checked); refresh(); };
     $("andFront").onchange = function () { A.setKeepFront(this.checked); refresh(); };
+    if ($("andOut1080") && A.setOut1080) $("andOut1080").onchange = function () { A.setOut1080(this.checked); setTimeout(refresh, 1500); };
     document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
     refresh();
     return;
