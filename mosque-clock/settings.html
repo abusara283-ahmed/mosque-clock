@@ -21,6 +21,8 @@
     .tabs { position: sticky; z-index: 2; display: flex; gap: 6px; overflow-x: auto; background: #0e4a3d; padding: 8px 12px; scrollbar-width: none; }
     .tabs::-webkit-scrollbar { display: none; }
     .tabs button { flex: none; background: transparent; color: #e8efe9; border: 1px solid rgba(255,255,255,.25); border-radius: 99px; padding: 9px 18px; font: inherit; font-weight: 700; cursor: pointer; }
+    body.simple .tabs button:not([data-t="basic"]) { display: none; }
+    .basic-iq { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
     .tabs button[aria-selected="true"] { background: #f8e3a6; color: #0a2e24; border-color: #f8e3a6; }
     main > section.tab-off { display: none; }
     #tvCursorBtn[aria-pressed="true"] { background: #f8e3a6; color: #0a2e24; }
@@ -157,6 +159,7 @@
     <button class="ghost" id="tvCursorBtn" type="button" aria-pressed="false" title="الأسهم تحرّك مؤشراً و«موافق» للنقر (أو اضغط «موافق» مطوّلاً)">🖱 وضع الفأرة</button>
   </header>
   <nav class="tabs" id="tabs" role="tablist" aria-label="أقسام الإعدادات">
+    <button type="button" role="tab" data-t="basic">أساسي</button>
     <button type="button" role="tab" data-t="look">الساعة والمظهر</button>
     <button type="button" role="tab" data-t="prayer">أوقات الصلاة</button>
     <button type="button" role="tab" data-t="alerts">التنبيهات والصوت</button>
@@ -164,7 +167,55 @@
     <button type="button" role="tab" data-t="system">النظام والأجهزة</button>
   </nav>
 
+  <script>
+    // الإصدار ١٦: الخيار الواحد قد يظهر في «أساسي» وفي تبويبه المتقدم؛ أي تغيير يُنسخ فوراً إلى نسخته الأخرى
+    // (في مرحلة الالتقاط، أي قبل أن تقرأ الصفحة القيم)
+    (function () {
+      function sync(e) {
+        var el = e.target, k = el && el.dataset && el.dataset.k; if (!k) return;
+        [].forEach.call(document.querySelectorAll('[data-k="' + k + '"]'), function (o) {
+          if (o === el) return;
+          if (el.type === "checkbox") o.checked = el.checked; else o.value = el.value;
+        });
+      }
+      document.addEventListener("input", sync, true);
+      document.addEventListener("change", sync, true);
+    })();
+  </script>
   <main>
+    <!-- الإصدار ١٦: «أساسي»: أهم ما يحتاجه المسجد في صفحة واحدة. كل خيار هنا هو نفسه في التبويبات المتقدمة -->
+    <section data-tab="basic" id="basicSec">
+      <h2>الإعدادات الأساسية <span class="new">الإصدار ١٦</span></h2>
+      <p class="hint" style="margin-top:0">يكفي هذا لتشغيل الساعة في المسجد. اضغط «حفظ» أعلى الصفحة بعد التعديل. باقي الخيارات في «الإعدادات المتقدمة» أسفل هذه الصفحة.</p>
+      <div class="grid">
+        <label>اسم المسجد<input data-k="mosqueName"></label>
+        <label>الولاية / المدينة<select id="presetBasic"><option value="">— كما هي —</option></select></label>
+        <label>تصحيح التاريخ الهجري<select data-k="hijriOffset" data-num="1" id="hijriBasic"></select></label>
+        <label>اتجاه الشاشة<select data-k="orientation"><option value="auto">تلقائي</option><option value="landscape">أفقي</option><option value="portrait">عمودي</option></select></label>
+      </div>
+      <h2 style="margin-top:18px">الإقامة بعد الأذان (دقيقة)</h2>
+      <div class="grid basic-iq">
+        <label>الفجر<input type="number" min="0" max="90" data-k="iqama.fajr"></label>
+        <label>الظهر<input type="number" min="0" max="90" data-k="iqama.dhuhr"></label>
+        <label>العصر<input type="number" min="0" max="90" data-k="iqama.asr"></label>
+        <label>المغرب<input type="number" min="0" max="90" data-k="iqama.maghrib"></label>
+        <label>العشاء<input type="number" min="0" max="90" data-k="iqama.isha"></label>
+        <label>الجمعة (٠ = بعد الخطبة)<input type="number" min="0" max="90" data-k="iqama.jumuah"></label>
+      </div>
+      <p class="hint">للإقامة بموعد ثابت أو بالتقريب: «أوقات الصلاة» في الإعدادات المتقدمة.</p>
+      <h2 style="margin-top:18px">الوضوح من بعيد</h2>
+      <div class="grid">
+        <label class="chk"><input type="checkbox" data-k="arabicDigits">أرقام ١٢٣ (بدل 123)</label>
+        <label class="chk"><input type="checkbox" data-k="use24h">نظام ٢٤ ساعة</label>
+        <label class="chk"><input type="checkbox" data-k="showSeconds">إظهار الثواني</label>
+        <label class="chk"><input type="checkbox" data-k="bigHall">مسجد واسع: أرقام أضخم</label>
+        <label>التباين<select data-k="contrast"><option value="normal">عادي</option><option value="high">عالٍ: أبيض على أسود</option></select></label>
+        <label class="chk"><input type="checkbox" data-k="autoBright">خفوت تلقائي بعد العشاء</label>
+        <label>وضع الأداء<select data-k="perfMode"><option value="auto">تلقائي (مستحسن)</option><option value="high">كل المؤثرات</option><option value="saver">توفير: للأجهزة الضعيفة</option></select></label>
+      </div>
+      <div class="row"><button type="button" id="advBtn">الإعدادات المتقدمة ←</button></div>
+    </section>
+
     <section data-tab="system" id="autoSec">
       <h2>التشغيل التلقائي عند تشغيل الجهاز <span class="v8">الإصدار ٨</span></h2>
       <p class="hint" style="margin-top:0">تفتح الساعة وحدها بملء الشاشة وفوق كل البرامج كلما اشتغل الجهاز (مثلاً بعد انقطاع الكهرباء)، بلا لمس ولا لوحة مفاتيح، وتعود إن أُغلقت.</p>
@@ -218,8 +269,9 @@
 
 
     <section data-tab="look" id="lookSec">
-      <h2>المظهر: الخلفية وشكل الساعة والتوزيع</h2>
-      <div class="presets" id="presets"></div>
+      <h2>المظهر: قوس السماء <span class="new">الإصدار ١٦</span></h2>
+      <p class="hint" style="margin-top:0">الشاشة بتوزيع واحد: قوس يرسم مسار الشمس والصلوات، والساعة في قلبه، والسماء خلفه بلون الوقت الحقيقي. هنا الخط والألوان والأحجام.</p>
+      <div class="presets" id="presets" hidden></div>
       <div class="seg" style="margin:-6px 0 14px"><button type="button" id="tplExport">⬇ تصدير المظهر الحالي كملف قالب</button><button type="button" id="tplImport">⬆ استيراد قالب من ملف</button><input type="file" id="tplFile" accept=".json,application/json" hidden></div>
       <div class="look">
         <div>
@@ -227,12 +279,12 @@
           <div class="live-bar">معاينة حية تتغيّر فوراً قبل الحفظ<span style="flex:1"></span><button id="liveOrient">عرض عمودي</button><button id="liveFriday">تجربة الجمعة</button></div>
         </div>
         <div>
-          <label>التوزيع
+          <label hidden>التوزيع
             <div class="seg" id="layoutSeg"></div>
             <select data-k="layout" id="layoutSel" hidden><option value="side">نافذة المحراب</option><option value="center">الساعة في المنتصف</option><option value="bar">شريط سفلي (الخلفية بطلة)</option><option value="cards">بطاقات</option><option value="classic">مزولة اليوم (كلاسيكي)</option></select>
           </label>
-          <label style="margin-top:10px">تدوير التوزيعات تلقائياً كل (دقيقة، ٠ = إيقاف)<input type="number" min="0" data-k="layoutRotateMinutes"></label>
-          <label style="margin-top:10px">شكل الساعة
+          <label style="margin-top:10px" hidden>تدوير التوزيعات تلقائياً كل (دقيقة، ٠ = إيقاف)<input type="number" min="0" data-k="layoutRotateMinutes"></label>
+          <label style="margin-top:10px" hidden>شكل الساعة
             <div class="seg" id="styleSeg"></div>
             <select data-k="clockStyle" id="styleSel" hidden><option value="digital">رقمية</option><option value="analog">بعقارب</option><option value="ring">حلقة الوقت المتبقي</option></select>
           </label>
@@ -253,7 +305,7 @@
       <div class="seg" id="sizeOrientSeg"><button type="button" data-o="landscape" class="on">الشاشة الأفقية</button><button type="button" data-o="portrait">الشاشة العمودية</button></div>
       <div class="sizes" id="sizes">
         <label>الساعة الرقمية<input type="range" min="0.4" max="2.5" step="0.05" data-size="clock" data-k="sizes.landscape.clock"><output></output></label>
-        <label>ساعة العقارب والحلقة<input type="range" min="0.4" max="1.8" step="0.05" data-size="analog" data-k="sizes.landscape.analog"><output></output></label>
+        <label hidden>ساعة العقارب والحلقة<input type="range" min="0.4" max="1.8" step="0.05" data-size="analog" data-k="sizes.landscape.analog"><output></output></label>
         <label>اسم المسجد<input type="range" min="0.5" max="1.8" step="0.05" data-size="name" data-k="sizes.landscape.name"><output></output></label>
         <label>التاريخ<input type="range" min="0.5" max="1.8" step="0.05" data-size="date" data-k="sizes.landscape.date"><output></output></label>
         <label>الصلاة القادمة<input type="range" min="0.5" max="1.8" step="0.05" data-size="hero" data-k="sizes.landscape.hero"><output></output></label>
@@ -263,6 +315,7 @@
       <label class="chk" style="margin-top:10px"><input type="checkbox" data-k="smartFit">الحد الأقصى الذكي: إن سبّب التكبير تداخلاً مع أقسام الشاشة يُصغَّر العنصر تلقائياً بأقل قدر يمنع التداخل <span class="new">الإصدار ١١</span></label>
       <p class="fit-note" id="fitNote" hidden></p>
       <div class="size-presets" id="sizePresets"></div>
+      <div hidden><!-- الإصدار ١٦: الخلفية صارت سماء «قوس السماء» حسب ارتفاع الشمس -->
       <h2 style="margin-top:18px">الخلفية</h2>
       <p class="hint" style="margin-top:0">على الشاشة: المس طرفها الأيسر للخلفية التالية والأيمن للسابقة (أو سهمي لوحة المفاتيح). «تلقائية» تختار حسب وقت اليوم وتتحوّل وحدها في الجمعة ورمضان والعيد.</p>
       <select data-k="background" id="bgSel" hidden></select>
@@ -273,6 +326,7 @@
         <label>تمويه الخلفية <input type="range" min="0" max="20" step="1" data-k="bgBlur"></label>
       </div>
       <p class="hint">الصور المرفوعة تُحفظ في هذا المتصفح نفسه (بلا إنترنت). ارفعها من جهاز الشاشة، ويُفضّل أن تكون ١٩٢٠×١٠٨٠ أو أكبر.</p>
+      </div>
       <h2 style="margin-top:18px">الجمعة</h2>
       <div class="grid">
         <label>إبراز موعد الخطبة قبلها بـ (دقيقة، ٠ = إيقاف)<input type="number" min="0" data-k="fridayLeadMinutes"></label>
@@ -988,6 +1042,15 @@
       var p = PRESETS[sel.value]; if (!p) return;
       read(); S.cityName = p[0]; S.latitude = p[1]; S.longitude = p[2]; S.timezone = 4; fill();
     };
+    // الإصدار ١٦: خيارات التصحيح الهجري نفسها في «أساسي»
+    var hjB = document.getElementById("hijriBasic"), hjA = document.querySelector('#hijriSec [data-k="hijriOffset"]');
+    if (hjB && hjA) hjB.innerHTML = hjA.innerHTML;
+    // الإصدار ١٦: قائمة الولايات نفسها في «أساسي»
+    var selB = document.getElementById("presetBasic");
+    if (selB) {
+      [].forEach.call(sel.children, function (g, i) { if (i) selB.appendChild(g.cloneNode(true)); });
+      selB.onchange = function () { if (selB.value === "") return; sel.value = selB.value; sel.onchange(); toast("المدينة: " + PRESETS[selB.value][0] + " • اضغط حفظ"); };
+    }
 
 
     // ——— المظهر: القوالب، الخلفيات، المعاينة الحية ———
@@ -1659,7 +1722,22 @@
       tabs.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) show(b.dataset.t); });
       // التنقل بالريموت: الوصول إلى تبويب يفتحه مباشرة
       tabs.addEventListener("focusin", function (e) { var b = e.target.closest("button"); if (b && b.getAttribute("aria-selected") !== "true") show(b.dataset.t); });
-      var t = "look"; try { t = sessionStorage.getItem(KEY) || "look"; } catch (e) {}
+      // الإصدار ١٦: تفتح الإعدادات على «أساسي»، والتبويبات الأخرى تظهر بزر «الإعدادات المتقدمة» ويُحفظ الاختيار
+      var ADV = "mosqueClock.settingsAdvanced", adv = false;
+      try { adv = localStorage.getItem(ADV) === "1"; } catch (e) {}
+      document.body.classList.toggle("simple", !adv);
+      var t = "basic"; try { t = sessionStorage.getItem(KEY) || "basic"; } catch (e) {}
+      if (!adv) t = "basic";
+      var ab = document.getElementById("advBtn");
+      if (ab) {
+        ab.textContent = adv ? "إخفاء الإعدادات المتقدمة" : "الإعدادات المتقدمة ←";
+        ab.addEventListener("click", function () {
+          adv = !adv; try { localStorage.setItem(ADV, adv ? "1" : "0"); } catch (e) {}
+          document.body.classList.toggle("simple", !adv);
+          ab.textContent = adv ? "إخفاء الإعدادات المتقدمة" : "الإعدادات المتقدمة ←";
+          show(adv ? "look" : "basic", true);
+        });
+      }
       addEventListener("resize", stick); stick();
       show(t);
       window.SettingsTabs = { show: show };

@@ -7,10 +7,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#060b16">
   <title>ساعة المسجد</title>
-  <script>
-    // التصميم الكلاسيكي (الإصدار ٣) متاح من الإعدادات
-    try { if ((JSON.parse(localStorage.getItem("mosqueClock.settings.v1") || "{}").layout) === "classic") location.replace("classic.html" + location.search); } catch (e) {}
-  </script>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -24,8 +20,9 @@
   <link rel="stylesheet" href="css/quiet.css">
   <link rel="stylesheet" href="css/themes.css">
   <link rel="stylesheet" href="css/v14.css">
+  <link rel="stylesheet" href="css/arc.css">
 </head>
-<body class="mihrab" data-palette="night" data-layout="side">
+<body class="mihrab" data-palette="night" data-layout="arc">
   <div id="bg" aria-hidden="true"><div class="bg-layer"></div><div class="bg-layer"></div><div class="bg-dim"></div></div>
   <div class="aura" aria-hidden="true"></div>
   <div id="pattern" class="spattern" aria-hidden="true" hidden></div>
@@ -133,9 +130,6 @@
     <a href="settings.html">الإعدادات</a>
     <a href="announcements.html">الإعلانات</a>
     <a href="month.html">جدول الشهر (طباعة ومشاركة)</a>
-    <button data-act="bg">الخلفية التالية</button>
-    <button data-act="clock">شكل الساعة التالي</button>
-    <button data-act="layout">التوزيع التالي</button>
     <button data-act="qr">التحكم من الجوال</button>
     <button data-act="qrapp">تطبيق المصلين للجوال</button>
     <button data-act="fs">ملء الشاشة</button>
@@ -164,6 +158,7 @@
   <script src="js/sound.js"></script>
   <script src="js/sky.js"></script>
   <script src="js/mihrab.js"></script>
+  <script src="js/skyarc.js"></script>
   <script src="js/schedule.js"></script>
   <script src="js/events.js"></script>
   <script src="js/timesync.js"></script>

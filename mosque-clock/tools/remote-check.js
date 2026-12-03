@@ -19,15 +19,27 @@ function ok(c, m) { if (c) pass++; else { fail++; console.log("  ✗ " + m); } }
   var b = await pw.chromium.launch({ executablePath: CHROME, args: ["--no-sandbox"] });
   var p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
   var errors = []; p.on("pageerror", function (e) { errors.push(e.message); });
+  // الإصدار ١٦: الصفحة تفتح مبسّطة («أساسي» وحده)؛ نفحص ذلك أولاً ثم نفتح الإعدادات المتقدمة كلها بزرها
   await p.addInitScript(function () { try { localStorage.removeItem("mosqueClock.cursor"); sessionStorage.removeItem("mosqueClock.settingsTab"); } catch (e) {} });
   await p.goto(base + "settings.html");
   await p.waitForTimeout(1500);
+  var simple = await p.evaluate(function () {
+    var vis = [].filter.call(document.querySelectorAll("#tabs button"), function (b) { return b.offsetParent !== null; }).map(function (b) { return b.dataset.t; });
+    var list = TvNav.focusables().filter(function (el) { return el.closest("main, #tabs"); });
+    return { vis: vis, adv: list.indexOf(document.getElementById("advBtn")) >= 0, basicOn: !document.getElementById("basicSec").classList.contains("tab-off") };
+  });
+  ok(simple.vis.join() === "basic" && simple.basicOn, "تفتح الإعدادات على «أساسي» وحده");
+  ok(simple.adv, "زر «الإعدادات المتقدمة» يصله الريموت");
+  await p.evaluate(function () { TvNav.go(document.getElementById("advBtn")); });
+  await p.keyboard.press("Enter");
+  await p.waitForTimeout(300);
+  ok(await p.evaluate(function () { return !document.body.classList.contains("simple") && [].filter.call(document.querySelectorAll("#tabs button"), function (b) { return b.offsetParent !== null; }).length === 6; }), "موافق على الزر يُظهر التبويبات الست");
   var key = async function (k, n) { for (var i = 0; i < (n || 1); i++) { await p.keyboard.press(k); await p.waitForTimeout(40); } };
   var active = function () { return p.evaluate(function () { var a = document.activeElement; return a ? (a.dataset.k || a.dataset.t || a.id || a.tagName + ":" + (a.textContent || "").trim().slice(0, 20)) : null; }); };
 
   // ١) شبكة التنقل لكل تبويب
   var tabs = await p.evaluate(function () { return [].map.call(document.querySelectorAll("#tabs button"), function (b) { return b.dataset.t; }); });
-  ok(tabs.length === 5, "خمسة تبويبات");
+  ok(tabs.length === 6, "ستة تبويبات (أساسي + ٥)");
   for (var t of tabs) {
     var r = await p.evaluate(function (t) {
       SettingsTabs.show(t);
@@ -94,17 +106,17 @@ function ok(c, m) { if (c) pass++; else { fail++; console.log("  ✗ " + m); } }
   await key("ArrowDown");
   ok(await p.evaluate(function (sv) { var s = document.querySelector('select[data-k="ampmPos"]'); return s.value === sv && document.activeElement !== s; }, sv), "أسفل على القائمة المنسدلة ينقل ولا يغيّر الاختيار");
   await p.evaluate(function () { SettingsTabs.show("look"); TvNav.go(document.querySelector('input[type=number][data-k="hijriOffset"]')); });
-  var nv = await p.evaluate(function () { return document.querySelector('[data-k="hijriOffset"]').value; });
+  var nv = await p.evaluate(function () { return document.querySelector('#hijriSec [data-k="hijriOffset"]').value; });
   await key("ArrowUp");
-  ok(await p.evaluate(function (nv) { var s = document.querySelector('[data-k="hijriOffset"]'); return s.value === nv && document.activeElement !== s; }, nv), "أعلى على حقل الرقم ينقل ولا يغيّر الرقم");
-  await p.evaluate(function () { TvNav.go(document.querySelector('[data-k="showSeconds"]')); });
-  var cb = await p.evaluate(function () { return document.querySelector('[data-k="showSeconds"]').checked; });
+  ok(await p.evaluate(function (nv) { var s = document.querySelector('#hijriSec [data-k="hijriOffset"]'); return s.value === nv && document.activeElement !== s; }, nv), "أعلى على حقل الرقم ينقل ولا يغيّر الرقم");
+  await p.evaluate(function () { TvNav.go(document.querySelector('#lookSec [data-k="showSeconds"]')); });
+  var cb = await p.evaluate(function () { return document.querySelector('#lookSec [data-k="showSeconds"]').checked; });
   await key("Enter");
-  ok(await p.evaluate(function (cb) { return document.querySelector('[data-k="showSeconds"]').checked !== cb; }, cb), "موافق يبدّل مربع الاختيار");
+  ok(await p.evaluate(function (cb) { return document.querySelector('#lookSec [data-k="showSeconds"]').checked !== cb; }, cb), "موافق يبدّل مربع الاختيار");
   await key("Enter");
 
   // ٥) وضع الفأرة
-  await p.evaluate(function () { SettingsTabs.show("look"); window.scrollTo(0, 0); TvNav.go(document.querySelector("#tabs button")); });
+  await p.evaluate(function () { SettingsTabs.show("look"); window.scrollTo(0, 0); TvNav.go(document.querySelector('#tabs [data-t="look"]')); });
   await p.keyboard.down("Enter"); await p.waitForTimeout(1100); await p.keyboard.up("Enter");
   ok(await p.evaluate(function () { return TvNav.isCursor(); }), "ضغط مطوّل على «موافق» يفعّل وضع الفأرة");
   var c0 = await p.evaluate(function () { return TvNav.cursorPos(); });
@@ -112,7 +124,7 @@ function ok(c, m) { if (c) pass++; else { fail++; console.log("  ✗ " + m); } }
   await p.waitForTimeout(500); var c2 = await p.evaluate(function () { return TvNav.cursorPos(); }); await p.keyboard.up("ArrowDown");
   ok(c1.y > c0.y && (c2.y - c1.y) / 500 > (c1.y - c0.y) / 250, "المؤشر يتحرك ويتسارع مع طول الضغط (" + Math.round(c1.y - c0.y) + " ثم " + Math.round(c2.y - c1.y) + " بكسل)");
   // نقرة على مربع «الثواني»
-  var target = await p.evaluate(function () { var el = document.querySelector('[data-k="showSeconds"]'); el.scrollIntoView({ block: "center" }); var r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, v: el.checked }; });
+  var target = await p.evaluate(function () { var el = document.querySelector('#lookSec [data-k="showSeconds"]'); el.scrollIntoView({ block: "center" }); var r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, v: el.checked }; });
   // نحرّك المؤشر إلى الهدف بالأسهم
   for (var i = 0; i < 200; i++) {
     var c = await p.evaluate(function () { return TvNav.cursorPos(); });
@@ -123,7 +135,7 @@ function ok(c, m) { if (c) pass++; else { fail++; console.log("  ✗ " + m); } }
   }
   if (outDir) await p.screenshot({ path: path.join(outDir, "remote-mouse-mode.png") });
   await key("Enter");
-  ok(await p.evaluate(function (v) { return document.querySelector('[data-k="showSeconds"]').checked !== v; }, target.v), "«موافق» في وضع الفأرة ينقر العنصر تحت المؤشر");
+  ok(await p.evaluate(function (v) { return document.querySelector('#lookSec [data-k="showSeconds"]').checked !== v; }, target.v), "«موافق» في وضع الفأرة ينقر العنصر تحت المؤشر");
   await key("Escape");
   ok(await p.evaluate(function () { return !TvNav.isCursor(); }), "الرجوع يخرج من وضع الفأرة");
   await p.click("#tvCursorBtn");

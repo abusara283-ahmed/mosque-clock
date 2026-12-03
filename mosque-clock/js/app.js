@@ -420,7 +420,7 @@
     var ov = $("overlay");
     if (!st) {
       if (ovShown) {
-        ovShown = false; lastOvKey = "";
+        ovShown = false; lastOvKey = ""; document.body.classList.remove("ov-full");
         // الإصدار ١١: خروج متدرّج بدل الاختفاء المفاجئ
         if (S.cinematic !== false && !document.body.classList.contains("lite")) {
           ov.classList.add("leave"); clearTimeout(ovLeaveT);
@@ -431,11 +431,15 @@
     }
     clearTimeout(ovLeaveT);
     ov.hidden = false; ovShown = true;
+    // الإصدار ١٦: شاشتا الأذان والإقامة معتمتان تماماً، فلا داعي لرسم اللوحة تحتهما (أسلس على الشاشات الضعيفة)
+    document.body.classList.toggle("ov-full", st.name === "adhan" || st.name === "iqama");
     ov.className = "overlay ov-" + st.name + (st.name === "prayer" && S.dimDuringPrayer ? " dim" : "") + (st.name === "prayer" && (khMode() === "black" || khMode() === "void") ? " black" : "") + (st.name === "prayer" && khMode() === "calm" ? " calm" : "") + (st.name === "iqama" && st.left <= 60 ? " pulse" : "") + (S.cinematic !== false ? " cine" : "");
     var ring = st.name === "iqama", total = ring ? Math.max(1, st.p.I - (st.p.A + S.adhanScreenMinutes * 60)) : 1;
-    var ros = $("rosette");
+    // الإصدار ١٦: شريط تقدّم الإقامة تحت العدّاد في «قوس السماء»
+    if (ring && $("ovProg")) $("ovProg").style.width = Math.max(0, Math.min(100, 100 * (1 - st.left / total))).toFixed(1) + "%";
+    var ros = document.body.dataset.layout === "arc" ? null : $("rosette");
     if (ros) { ros.style.display = ring ? "" : "none"; if (ring && window.ClockMihrab) ClockMihrab.rosetteProgress(ros, 1 - st.left / total); }
-    else if ($("ovRing")) {
+    else if ($("ovRing") && document.body.dataset.layout !== "arc") {
       $("ovRing").style.display = ring ? "" : "none";
       if (ring) $("ovRingFg").style.strokeDashoffset = (628.3 * (1 - st.left / total)).toFixed(1);
     }
@@ -856,7 +860,7 @@
       ClockDial.build($("dial"), t, isFriday(d));
       ClockDial.update(ns / 60, t, nx.prev.at / 60, nx.next.tomorrow ? "fajr" : nx.next.key);
     }
-    if ($("arch") && window.ClockMihrab) {
+    if ($("arch") && window.ClockMihrab && document.body.dataset.layout !== "arc") { // الإصدار ١٦: لا رسم للمحراب المخفي
       var hj = window.ClockSeasons && ClockSeasons.hijri(d, S);
       ClockMihrab.update($("arch"), d, S, hj && hj.d);
     }

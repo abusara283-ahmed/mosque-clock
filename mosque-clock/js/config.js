@@ -27,6 +27,8 @@
     if (S.prayerBlack) { S.khushoo = "black"; S.prayerBlack = false; }
     // الإصدار ١٢: «الهدوء» يرقى مرة واحدة إلى الشاشة السوداء الهادئة (ساعة وتاريخان ومواقيت). من يعيد اختيار «الهدوء» ويحفظ يبقى عليه.
     if (!S.quietV12) { if (S.khushoo === "calm") S.khushoo = "black"; S.quietV12 = true; }
+    // الإصدار ١٦: كل التوزيعات القديمة (ومنها الكلاسيكي) تنتقل إلى «قوس السماء»، وباقي الإعدادات كما هي
+    if (S.layout !== "arc") S.layout = "arc";
     return S;
   }
 

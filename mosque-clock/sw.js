@@ -4,7 +4,7 @@
  * - البيانات (data/ و api/): من الشبكة أولاً، ومن المخزن عند انقطاعها.
  * غيّر VERSION عند نشر تحديث كبير لإجبار تحديث المخزن.
  */
-var VERSION = "mosque-clock-v15-1";
+var VERSION = "mosque-clock-v16";
 var FILES = [
   "./", "index.html", "settings.html", "announcements.html", "manifest.webmanifest",
   "css/style.css",
@@ -31,6 +31,7 @@ var FILES = [
   "js/feed.js", "js/errlog.js", "js/themes.js", "css/themes.css",
   // الإصدار ١٤: الخلفيات المعمارية والخطوط الفنية والمناسبات وجدول الشهر والفحص الذاتي واللغات
   "js/v14-core.js", "js/v14.js", "css/v14.css", "month.html",
+  "js/skyarc.js", "css/arc.css", // الإصدار ١٦: قوس السماء
   "fonts/ruqaa-arabic.woff2", "fonts/ruqaa-arabic-bold.woff2", "fonts/reemkufi-arabic.woff2"
 ];
 

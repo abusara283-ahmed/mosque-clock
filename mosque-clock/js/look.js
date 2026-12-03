@@ -4,7 +4,8 @@
  */
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var LAYOUTS = ["side", "center", "bar", "cards"];
+  // الإصدار ١٦: «قوس السماء» هو التوزيع الوحيد (حلّ محل نافذة المحراب والوسط والشريط والبطاقات)
+  var LAYOUTS = ["arc"];
   var STYLES = ["digital", "analog", "ring"];
   var FONTS = { kufi: 'var(--font-head)', naskh: 'var(--font-text)', light: 'var(--font-head)', system: '"Segoe UI", Tahoma, Arial, sans-serif' };
   var params = new URLSearchParams(location.search);
@@ -12,12 +13,7 @@
   var S = null, last = null, bgEl;
 
   function save() { if (!PREVIEW) ClockConfig.save(S); }
-  function layoutOf(s) {
-    var l = LAYOUTS.indexOf(s.layout) >= 0 ? s.layout : "side"; // "mihrab" (الإصدار ٤) = الجانبي
-    // الإصدار ١٣: المسجد الواسع على شاشة عمودية: نافذة المحراب تصغّر الساعة، فالساعة في المنتصف أوضح
-    if (s.bigHall && l === "side" && document.body.classList.contains("portrait")) l = "center";
-    return l;
-  }
+  function layoutOf() { return "arc"; }
 
   // ——— التطبيق الكامل للإعدادات ———
   var curLayout = null, rotOffset = 0, rotAt = Date.now();
@@ -27,8 +23,12 @@
     if (curLayout && !PREVIEW && S && S.softFade !== false) { var bd = $("board"); bd.classList.remove("swap-in"); void bd.offsetWidth; bd.classList.add("swap-in"); }
     curLayout = l; sizesFor = null;
     document.body.dataset.layout = l;
-    var box = $("clockBox"), target = l === "side" ? $("archBox") : $("board");
+    // الساعة والصلاة القادمة في قلب القوس
+    var arc = window.ClockSkyArc && ClockSkyArc.ensure();
+    var box = $("clockBox"), hero = $("hero"), target = arc ? arc.center : $("board");
     if (box.parentNode !== target) target.appendChild(box);
+    if (arc && hero.parentNode !== target) target.appendChild(hero);
+    if (arc) ClockSkyArc.reset();
   }
   function apply(s) {
     S = s;
@@ -40,7 +40,7 @@
     var w = String(S.clockWeight || "auto");
     b.setProperty("--clock-weight", /^[1-9]00$/.test(w) ? w : S.clockFont === "light" ? "300" : S.clockFont === "naskh" ? "700" : "800");
     if (S.clockColor) b.setProperty("--clock-color", S.clockColor); else b.removeProperty("--clock-color");
-    $("clockBox").dataset.style = STYLES.indexOf(S.clockStyle) >= 0 ? S.clockStyle : "digital";
+    $("clockBox").dataset.style = "digital"; // الإصدار ١٦: قوس السماء يرسم اليوم، والساعة رقمية في قلبه
     $("clockBox").classList.toggle("no-sec", S.showSeconds === false);
     placeAmpm(S.ampmPos);
     sizesFor = null; applySizes();
@@ -113,6 +113,8 @@
     bounds.clock = bounds.analog = cb || vw;
     // الأرقام في لوحة العقد الأفقية تبقى داخل لوحتها (لا تعبر إطار المحراب الذهبي)
     if (inArch && !portrait && style !== "analog" && style !== "ring") bounds.clock = rectOf(box) || bounds.clock;
+    // الإصدار ١٦: الساعة والصلاة القادمة تبقيان داخل مساحة القوس (لا تنزلان على البطاقات ولا تصعدان إلى الترويسة)
+    if (document.body.dataset.layout === "arc") { var wr = rectOf(q("#board > .window")); if (wr) bounds.clock = bounds.hero = wr; }
     var minH = {}, m = Math.min(innerWidth, innerHeight) * 0.06;
     if (style === "analog" || style === "ring") minH.analog = m * 2; else minH.clock = m; // الساعة لا تختفي
     if (style === "analog") delete rects.clock;
@@ -305,17 +307,6 @@
     $("ovProg").style.width = (c.annLeft * 100).toFixed(1) + "%";
   }
 
-  // ——— تدوير التوزيعات ———
-  function rotate(c) {
-    var every = +S.layoutRotateMinutes || 0;
-    if (!every || c.st) return;
-    if (Date.now() - rotAt >= every * 60000) {
-      rotAt = Date.now(); rotOffset++;
-      var base = LAYOUTS.indexOf(layoutOf(S));
-      setLayout(LAYOUTS[(base + rotOffset) % LAYOUTS.length]);
-    }
-  }
-
   function tick(c) {
     last = c;
     if (!S) return;
@@ -324,7 +315,7 @@
     renderClock(c);
     renderFriday(c);
     renderAnn(c);
-    rotate(c);
+    if (window.ClockSkyArc) ClockSkyArc.update(c);
   }
 
   // ——— زر النجمة: يتوهّج ثم يخفت، ويعود عند أي لمسة أو حركة ———
@@ -343,13 +334,7 @@
   }
   function act(a) {
     if (a === "bg") bgCycle(1);
-    else if (a === "clock") {
-      S.clockStyle = STYLES[(STYLES.indexOf($("clockBox").dataset.style) + 1) % STYLES.length]; save(); apply(S);
-      toast({ digital: "الساعة: رقمية", analog: "الساعة: بعقارب", ring: "الساعة: حلقة الوقت المتبقي" }[S.clockStyle]);
-    } else if (a === "layout") {
-      S.layout = LAYOUTS[(LAYOUTS.indexOf(layoutOf(S)) + 1) % LAYOUTS.length]; save(); apply(S);
-      toast({ side: "التوزيع: نافذة المحراب", center: "التوزيع: الساعة في المنتصف", bar: "التوزيع: شريط سفلي", cards: "التوزيع: بطاقات" }[S.layout]);
-    } else if (a === "qr") showQR();
+    else if (a === "qr") showQR();
     else if (a === "qrapp") showQR("m.html");
     else if (a === "fps") { if (window.ClockPerf) toast(ClockPerf.meter() ? "مقياس السلاسة: ظاهر أعلى الشاشة" : "أُخفي مقياس السلاسة"); }
     else if (a === "fs") { var de = document.documentElement; if (de.requestFullscreen) de.requestFullscreen().catch(function () {}); }
@@ -472,12 +457,6 @@
     $("qrClose").addEventListener("click", function () { $("qrPanel").hidden = true; });
     document.addEventListener("click", function () { if (!$("starMenu").hidden) menu(false); });
     ["mousemove", "touchstart", "pointerdown", "keydown"].forEach(function (ev) { addEventListener(ev, wake, { passive: true }); });
-    addEventListener("keydown", function (e) {
-      if (e.key === "ArrowLeft") bgCycle(1);
-      if (e.key === "ArrowRight") bgCycle(-1);
-      if (e.key === "c" || e.key === "ؤ") act("clock");
-      if (e.key === "l" || e.key === "م") act("layout");
-    });
     wake();
 
     if (PREVIEW) {

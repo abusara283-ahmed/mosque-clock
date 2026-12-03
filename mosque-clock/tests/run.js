@@ -257,7 +257,7 @@ W.CLOCK_PRESETS.forEach(function (p) {
   ok(Object.keys(p.values).every(function (k) { return k in W.CLOCK_DEFAULTS; }), "القالب " + p.name + ": مفاتيح معروفة");
 });
 var D = W.CLOCK_DEFAULTS;
-ok(D.layout === "side" && D.background === "auto" && D.clockStyle === "digital", "الافتراضي: نافذة المحراب، خلفية تلقائية، ساعة رقمية");
+ok(D.layout === "arc" && D.background === "auto" && D.clockStyle === "digital", "الافتراضي (الإصدار ١٦): قوس السماء، خلفية تلقائية، ساعة رقمية");
 
 // ١٢. المناسبات (الإصدار ٦)
 console.log("١٢. المناسبات ورمضان الذكي وشريط اليوم");
@@ -561,7 +561,11 @@ console.log("١٥. الإصدار ٨: الإقامة الذكية والتحقق
   ok(/audio\/chime\.mp3/.test(swTxt) && /js\/verify\.js/.test(swTxt), "الأصوات والتحقق ضمن ملفات العمل بدون إنترنت");
   var setHtml = fs.readFileSync(path.join(root, "settings.html"), "utf8");
   var keys = {}; (setHtml.match(/\sdata-k="([^"]+)"/g) || []).forEach(function (x) { var k = x.slice(9, -1); keys[k] = (keys[k] || 0) + 1; });
-  ok(Object.keys(keys).every(function (k) { return keys[k] === 1; }), "لا يتكرر أي حقل في صفحة الإعدادات " + Object.keys(keys).filter(function (k) { return keys[k] > 1; }).join(","));
+  // الإصدار ١٦: يُسمح بنسخة ثانية للحقل في تبويب «أساسي» وحده، لأن الصفحة تنسخ أي تغيير إلى نسخته الأخرى فوراً
+  var basicHtml = setHtml.slice(setHtml.indexOf('id="basicSec"'), setHtml.indexOf("</section>", setHtml.indexOf('id="basicSec"')));
+  var basicKeys = {}; (basicHtml.match(/\sdata-k="([^"]+)"/g) || []).forEach(function (x) { basicKeys[x.slice(9, -1)] = (basicKeys[x.slice(9, -1)] || 0) + 1; });
+  ok(Object.keys(keys).every(function (k) { return keys[k] === 1 || (keys[k] === 2 && basicKeys[k] === 1); }), "لا يتكرر أي حقل في صفحة الإعدادات إلا نسخة «أساسي» " + Object.keys(keys).filter(function (k) { return keys[k] > 1 && !(keys[k] === 2 && basicKeys[k] === 1); }).join(","));
+  ok(/document\.addEventListener\("change", sync, true\)/.test(setHtml) && /document\.addEventListener\("input", sync, true\)/.test(setHtml), "نسخة «أساسي» تُزامَن مع الأصل قبل أن تُقرأ القيم");
   ok(Object.keys(keys).every(function (k) { var v = k.split(".").reduce(function (a, x) { return a == null ? a : a[x]; }, W.CLOCK_DEFAULTS); return v !== undefined; }), "كل حقول الإعدادات لها قيمة افتراضية");
   var setRefs = (setHtml.match(/src="([^"#:?]+\.js)"/g) || []).map(function (x) { return x.slice(5, -1); });
   ok(setRefs.every(function (f) { return fs.existsSync(path.join(root, f)); }), "كل سكربتات صفحة الإعدادات موجودة");
@@ -764,7 +768,7 @@ console.log("١٩. الإصدار ١١٫١: التنقل بالريموت ووض
   ok(/function frame/.test(tv) && /Date\.now\(\) - holdStart/.test(tv) && /function clickAt/.test(tv) && /classList\.add\("idle"\)/.test(tv), "وضع الفأرة: حركة متسارعة ونقرة واختفاء المؤشر عند السكون");
   ok(/TvNav\.back\(\)/.test(aa) && /TvNav\.cursor\(\)/.test(aa), "زر الرجوع يخرج من وضع الفأرة/التعديل، وزر القائمة يبدّله");
   var tabs = (set.match(/role="tab" data-t="/g) || []).length, secs = (set.match(/<section data-tab="/g) || []).length, all = (set.match(/<section[ >]/g) || []).length;
-  ok(tabs === 5 && secs === all, "الإعدادات في ٥ تبويبات وكل قسم منسوب لتبويب (" + secs + "/" + all + ")");
+  ok(tabs === 6 && secs === all, "الإعدادات في ٦ تبويبات (أساسي + ٥) وكل قسم منسوب لتبويب (" + secs + "/" + all + ")");
   ok(/id="tvCursorBtn"/.test(set), "زر وضع الفأرة في رأس الإعدادات");
   ok(fs.existsSync(path.join(root, "tools/remote-check.js")), "أداة اختبار الريموت الآلي موجودة");
 })();
@@ -1193,7 +1197,7 @@ console.log("٢٥. الإصدار ١٥٫١: الأداء على صناديق ا�
   var set = rd("settings.html"), gate = rd("js/preview-gate.js"), sw = rd("sw.js");
   ok(/id="liveFrame" src="about:blank" data-gate="index\.html\?preview=1"/.test(set) && /id="quietFrame" src="about:blank" data-gate=/.test(set), "معاينتا الإعدادات لا تُحمَّلان عند فتح الصفحة");
   ok(!/frame\.src = "index\.html/.test(set) && !/qFrame\.src = /.test(set) && /ClockPreviewGate\.set\(frame/.test(set) && /ClockPreviewGate\.set\(qFrame/.test(set), "كل تحميل للمعاينة يمر عبر البوابة");
-  ok(set.indexOf("js/preview-gate.js") > set.indexOf("js/tvnav.js") && sw.indexOf('"js/preview-gate.js"') >= 0 && /mosque-clock-v15-1/.test(sw), "البوابة محمّلة ومحفوظة للعمل بلا إنترنت");
+  ok(set.indexOf("js/preview-gate.js") > set.indexOf("js/tvnav.js") && sw.indexOf('"js/preview-gate.js"') >= 0 && /mosque-clock-v(15-1|16)"/.test(sw), "البوابة محمّلة ومحفوظة للعمل بلا إنترنت");
   ok(/HIDE_MS = 10000/.test(gate) && /it\.f\.src = BLANK/.test(gate) && /عرض المعاينة/.test(gate) && /root\.classList\.contains\("tv"\)/.test(gate), "التلفاز: زر لعرض المعاينة، وتُفرَّغ بعد ١٠ ثوانٍ خارج الشاشة");
   // البوابة سلوكياً: جهاز ضعيف لا يحمّل حتى الضغط، والتعيين قبل التحميل يُحفظ
   (function () {
@@ -1242,6 +1246,69 @@ console.log("٢٥. الإصدار ١٥٫١: الأداء على صناديق ا�
   ok(/preferredDisplayModeId/.test(ma) && /want == appliedMode\) return/.test(ma) && /Prefs\.out1080\(this\)/.test(ma) && /getBoolean\("out1080", false\)/.test(pr), "إخراج 1080p اختياري ومطفأ افتراضياً، ولا يُعاد ضبطه في كل عودة");
   ok(/setOut1080/.test(br) && /id="andOut1080"/.test(set) && /A\.setOut1080\(this\.checked\)/.test(rd("js/autostart-ui.js")), "خيار 1080p في الإعدادات");
   ok(/ClockLog\.add\('diag'/.test(ma) && /onWindowFocusChanged[\s\S]{0,200}diag\(/.test(ma) && /launchedAt = System\.currentTimeMillis\(\)/.test(ka), "التطبيق يسجّل فقدان التركيز والتوقف والعودة للأمام");
+})();
+
+// ٢٦. الإصدار ١٦: قوس السماء
+console.log("٢٦. الإصدار ١٦: «قوس السماء» بدل كل التوزيعات");
+(function () {
+  var root = path.join(__dirname, "..");
+  function rd(f) { return fs.readFileSync(path.join(root, f), "utf8"); }
+  var A = W.ClockSkyArc;
+  ok(!!A, "وحدة قوس السماء محمّلة");
+  // الهندسة: كل مدن الاختبار طوال السنة
+  Object.keys(CITIES).forEach(function (name) {
+    var c = city(CITIES[name][0], CITIES[name][1]);
+    for (var d = new Date(2026, 0, 1); d.getFullYear() === 2026; d.setDate(d.getDate() + 5)) {
+      var t = PT.forDate(d, c), tag = name + " " + d.toISOString().slice(0, 10);
+      ok(Math.abs(A.phiOf(t.sunrise, t)) < 1e-9 && Math.abs(A.phiOf(t.maghrib, t) - 180) < 1e-9, tag + " الشروق على الأفق يميناً والمغرب يساراً");
+      ok(A.phiOf(t.fajr, t) === A.PHI0 && A.phiOf(t.isha, t) === A.PHI1, tag + " الفجر والعشاء طرفا القوس");
+      var prev = -999, mono = true;
+      for (var m = t.fajr; m <= t.isha; m += 7) { var ph = A.phiOf(m, t); if (ph < prev - 1e-9) mono = false; prev = ph; }
+      ok(mono, tag + " الشمس تتقدّم على القوس ولا ترجع");
+      var dh = A.phiOf(t.dhuhr, t);
+      ok(dh > 60 && dh < 120, tag + " الظهر قرب أعلى القوس (" + dh.toFixed(0) + "°)");
+      // الليل: الهلال من العشاء إلى الفجر على القوس نفسه، عكس اتجاه الشمس
+      ok(A.isNight(t.isha + 1, t) && A.isNight(t.fajr - 1, t) && !A.isNight(t.dhuhr, t), tag + " الليل من العشاء إلى الفجر");
+      ok(Math.abs(A.moonPhi(t.isha, t) - A.PHI1) < 1e-9 && Math.abs(A.moonPhi(t.fajr, t) - A.PHI0) < 1e-9, tag + " الهلال يبدأ عند العشاء وينتهي عند الفجر");
+      ok(A.moonPhi(23 * 60, t) > A.moonPhi(2 * 60, t), tag + " الهلال يتقدّم بعد منتصف الليل");
+    }
+  });
+  // السماء داكنة بما يكفي ليبقى النص الأبيض واضحاً في كل الأوقات (تباين ٤٫٥ على الأقل مع الأبيض)
+  function lum(c) { return c.map(function (v) { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }).reduce(function (a, v, i) { return a + v * [.2126, .7152, .0722][i]; }, 0); }
+  var worstC = 99;
+  for (var alt = -90; alt <= 90; alt += 1) { A.skyColors(alt).forEach(function (c) { worstC = Math.min(worstC, 1.05 / (lum(c) + .05)); }); }
+  ok(worstC >= 4.5, "تباين النص الأبيض مع السماء في أسوأ وقت: " + worstC.toFixed(1));
+  notes.push("أقل تباين للنص الأبيض مع سماء القوس: " + worstC.toFixed(1) + ":1");
+  // الانتقال: كل توزيع قديم يصير قوس السماء، وباقي الإعدادات كما هي
+  ["side", "center", "bar", "cards", "classic", "mihrab", undefined].forEach(function (l) {
+    var m = W.ClockConfig.migrate({ layout: l, mosqueName: "جامع", iqama: { fajr: 30 } });
+    ok(m.layout === "arc" && m.mosqueName === "جامع" && m.iqama.fajr === 30, "الانتقال من «" + l + "» إلى قوس السماء دون فقد الإعدادات");
+  });
+  ok(W.CLOCK_DEFAULTS.arabicDigits === false, "الأرقام 123 افتراضياً للتركيبات الجديدة");
+  var look = rd("js/look.js"), idx = rd("index.html"), css = rd("css/arc.css"), app = rd("js/app.js"), sk = rd("js/skyarc.js"), sw = rd("sw.js"), set = rd("settings.html");
+  ok(/var LAYOUTS = \["arc"\];/.test(look) && /function layoutOf\(\) \{ return "arc"; \}/.test(look), "توزيع واحد: قوس السماء");
+  ok(!/data-act="layout"|data-act="clock"|data-act="bg"/.test(idx) && !/classic\.html/.test(idx), "لا أزرار لتبديل التوزيع أو الساعة أو الخلفية، ولا تحويل للكلاسيكي");
+  ok(idx.indexOf("css/arc.css") > idx.indexOf("css/v14.css") && idx.indexOf("js/skyarc.js") > 0 && idx.indexOf("js/skyarc.js") < idx.indexOf("js/look.js"), "ملفا القوس محمّلان بالترتيب الصحيح");
+  ok(sw.indexOf('"js/skyarc.js"') > 0 && sw.indexOf('"css/arc.css"') > 0 && /mosque-clock-v16/.test(sw), "ملفا القوس يعملان بلا إنترنت، ومخزن جديد للإصدار");
+  // الأداء: لا تمويه ولا فلاتر ولا حركة دائمة في الشاشة الرئيسية
+  var appSrc26 = fs.readFileSync(path.join(__dirname, "..", "js/app.js"), "utf8");
+  var cssNoComments = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  ok(!/backdrop-filter:\s*(?!\s|none)/.test(cssNoComments), "لا تمويه زجاجي في قوس السماء");
+  ok(!/(^|[^-])filter:\s*(?!\s|none)/m.test(cssNoComments) && !/drop-shadow|blur\(/.test(cssNoComments), "لا فلاتر ظل ولا تمويه في قوس السماء");
+  var infinite = cssNoComments.match(/infinite/g) || [];
+  ok(infinite.length === 1 && /\.overlay\.ov-adhan::before[\s\S]*animation: arcRing 5s steps\(40\) infinite/.test(cssNoComments) && /perf-saver[^{]*ov-adhan::before \{ animation: none/.test(cssNoComments), "الحركة الدائمة الوحيدة حلقتا شاشة الأذان، وتسكنان في التوفير");
+  ok(/body\.classList\.toggle\("ov-full", st\.name === "adhan" \|\| st\.name === "iqama"\)/.test(appSrc26) && /ov-full\[data-layout="arc"\] #board/.test(css) && /ov-full[\s\S]*classList\.remove\("ov-full"\)|classList\.remove\("ov-full"\)/.test(appSrc26), "اللوحة لا تُرسم تحت شاشتي الأذان والإقامة، وتعود عند انتهائهما");
+  ok(/if \(key === lastKey\) return;/.test(sk) && /var m = c\.d\.getHours\(\) \* 60 \+ c\.d\.getMinutes\(\);/.test(sk), "القوس والسماء يُرسمان مرة في الدقيقة لا كل ثانية");
+  ok(!/feGaussianBlur|filter=/.test(sk), "لا فلاتر SVG في رسم القوس");
+  ok(/layout !== "arc"\) \{ \/\/ الإصدار ١٦: لا رسم للمحراب المخفي/.test(app), "المحراب المخفي لا يُرسم");
+  ok(/\.p\.is-next::after[^{]*\{ content: none; animation: none; \}/.test(cssNoComments), "لا لمعان متحرك على بطاقة الصلاة القادمة");
+  // الإعدادات الميسّرة
+  ok(/data-t="basic">أساسي</.test(set) && set.indexOf('data-t="basic"') < set.indexOf('data-t="look"'), "تبويب «أساسي» أولاً");
+  ok(/id="basicSec"/.test(set) && /id="presetBasic"/.test(set) && /id="advBtn"/.test(set) && /body\.simple \.tabs button:not\(\[data-t="basic"\]\)/.test(set), "«أساسي» فيه الاسم والولاية والإقامة والوضوح، وزر للإعدادات المتقدمة");
+  ["mosqueName", "iqama.fajr", "iqama.isha", "arabicDigits", "use24h", "contrast", "bigHall", "perfMode", "hijriOffset"].forEach(function (k) {
+    ok(new RegExp('id="basicSec"[\\s\\S]*data-k="' + k.replace(".", "\\.") + '"[\\s\\S]*id="advBtn"').test(set), "«أساسي» يحوي " + k);
+  });
+  ok(/<label hidden>التوزيع/.test(set) && /<label style="margin-top:10px" hidden>شكل الساعة/.test(set), "اختيار التوزيع وشكل الساعة مخفيان");
 })();
 
 console.log("\n" + notes.join("\n"));
