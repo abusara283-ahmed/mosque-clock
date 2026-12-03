@@ -416,6 +416,24 @@
 
   // ——— الشاشات الكاملة ———
   var ovShown = false, lastOvKey = "", ovLeaveT = 0;
+  // الإصدار ١٦٫١: شريط الساعة ومواقيت الأذان أسفل شاشة الإقامة (يُبنى مرة في الدقيقة فقط)
+  var ovStripData = null, ovStripKey = "";
+  function renderOvStrip(st) {
+    var el = $("ovStrip");
+    if (!el) return;
+    var on = st && st.name === "iqama" && ovStripData && S.iqamaStrip !== false;
+    el.hidden = !on;
+    if (!on) { ovStripKey = ""; return; }
+    var o = ovStripData, fri = isFriday(o.d), cur = st.p ? st.p.base : "";
+    var key = dayKey(o.d) + o.hm + o.ap + cur + (S.use24h ? 1 : 0) + (S.arabicDigits ? 1 : 0);
+    if (key === ovStripKey) return;
+    ovStripKey = key;
+    el.innerHTML = '<div class="os-clock"><b class="num">' + o.hm + "</b>" + (o.ap ? "<small>" + o.ap + "</small>" : "") + "</div>" +
+      SCH.ORDER.map(function (k) {
+        var name = (k === "dhuhr" && fri) ? NAMES.jumuah : NAMES[k];
+        return '<div class="os-p' + (k === cur ? " cur" : "") + (k === "sunrise" ? " minor" : "") + '"><span class="os-n">' + name + '</span><span class="os-t">' + fmtMin(o.t[k], true) + "</span></div>";
+      }).join("");
+  }
   function overlay(st) {
     var ov = $("overlay");
     if (!st) {
@@ -448,6 +466,7 @@
     if (stKey !== lastOvKey) { lastOvKey = stKey; ov.classList.remove("enter"); void ov.offsetWidth; ov.classList.add("enter"); }
     else ov.classList.add("enter");
     $("ovIcon").hidden = !(st.name === "iqama" && st.left <= Math.max(1, khMode() === "off" ? 3 : +S.khushooBefore || 3) * 60);
+    renderOvStrip(st);
     var big = $("ovBig"), title = "", text = "", sub = "", cls = "ov-big", dots = "";
     var name = st.p ? NAMES[st.p.key] : "";
     if (st.name === "adhan") {
@@ -787,6 +806,7 @@
     if ($("sec").textContent !== secTxt) $("sec").textContent = secTxt;
     $("ampm").textContent = ap;
     $("ovClock").textContent = hm + (ap ? " " + ap : "");
+    ovStripData = { d: d, t: t, hm: hm, ap: ap };
     renderDates(d);
     applyPalette(nowMin, t);
 

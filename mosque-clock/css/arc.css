@@ -225,3 +225,34 @@ html body.mihrab.portrait[data-layout="arc"] .ov-iqama .ov-big, html body.mihrab
 html body.mihrab.ov-full[data-layout="arc"] #board, html body.mihrab.ov-full[data-layout="arc"] #skyBg,
 html body.mihrab.ov-full[data-layout="arc"] #arcStars { visibility: hidden; }
 html body.mihrab.ov-full[data-layout="arc"] .star-btn * { animation-play-state: paused !important; }
+
+/* الإصدار ١٦٫١: شريط الساعة ومواقيت الأذان أسفل شاشة الإقامة (ثابت بلا حركة) */
+.ov-strip[hidden] { display: none !important; }
+html body.mihrab[data-layout="arc"] .ov-iqama .ov-strip {
+  position: absolute; left: 13vmin; right: 3vmin; bottom: 3vmin; z-index: 2; display: flex; align-items: stretch; gap: 1.2vmin;
+  direction: rtl; font-family: inherit;
+}
+html body.mihrab[data-layout="arc"] .ov-strip > div {
+  flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3vmin;
+  padding: 1.2vmin .6vmin; border-radius: 1.6vmin; background: rgba(255,255,255,.05); border: 1px solid rgba(236,196,111,.18); color: var(--text);
+}
+html body.mihrab[data-layout="arc"] .ov-strip .os-clock { flex: 1.5 1 0; background: rgba(236,196,111,.12); border-color: rgba(236,196,111,.45); flex-direction: row; gap: 1vmin; }
+html body.mihrab[data-layout="arc"] .ov-strip .os-clock b { font-size: 7vmin; font-weight: 800; line-height: 1; color: var(--text); }
+html body.mihrab[data-layout="arc"] .ov-strip .os-clock small { font-size: 2.6vmin; color: var(--gold2); }
+html body.mihrab[data-layout="arc"] .ov-strip .os-p .os-n { font-size: 2.6vmin; font-weight: 700; color: var(--muted); line-height: 1.2; }
+html body.mihrab[data-layout="arc"] .ov-strip .os-p .num { font-size: 4.4vmin; font-weight: 800; line-height: 1; }
+html body.mihrab[data-layout="arc"] .ov-strip .os-p small { font-size: 2vmin; color: var(--muted); margin-inline-start: .4vmin; }
+html body.mihrab[data-layout="arc"] .ov-strip .os-p.minor { opacity: .7; }
+html body.mihrab[data-layout="arc"] .ov-strip .os-p.cur { background: linear-gradient(180deg, rgba(236,196,111,.28), rgba(236,196,111,.1)); border-color: var(--gold); }
+html body.mihrab[data-layout="arc"] .ov-strip .os-p.cur .os-n { color: var(--gold2); }
+html body.mihrab[data-layout="arc"] .ov-iqama .ov-clock { display: none; }
+html body.mihrab[data-layout="arc"] .ov-iqama .ov-date { bottom: auto; top: 3.4vmin; }
+html body.mihrab.portrait[data-layout="arc"] .ov-iqama .ov-strip { flex-wrap: wrap; }
+html body.mihrab.portrait[data-layout="arc"] .ov-strip .os-clock { flex: 1 1 100%; padding: 1.6vmin; }
+html body.mihrab.portrait[data-layout="arc"] .ov-strip .os-clock b { font-size: 10vmin; }
+html body.mihrab.portrait[data-layout="arc"] .ov-strip .os-p { flex: 1 1 calc(33% - 1.2vmin); }
+html body.mihrab.portrait[data-layout="arc"] .ov-strip .os-p .os-n { font-size: 3.4vmin; }
+html body.mihrab.portrait[data-layout="arc"] .ov-strip .os-p .num { font-size: 6vmin; }
+html body.mihrab[data-layout="arc"] .ov-strip .os-t { display: flex; align-items: baseline; gap: .4vmin; white-space: nowrap; }
+html body.mihrab.portrait[data-layout="arc"] .ov-iqama .ov-strip { left: 3vmin; bottom: 18vmin; }
+html body.mihrab.portrait[data-layout="arc"] .overlay.ov-iqama { padding-bottom: 38vh; }
