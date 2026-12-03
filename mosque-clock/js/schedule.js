@@ -115,8 +115,11 @@
       if (ns >= start || ns < end) return "night";
     }
     if (S.dayRest && !friday) {
+      // الإصدار ١٦٫٣: المدتان قابلتان للتعديل (كانتا نصف ساعة ثابتة)
       var dhuhr = sch[1];
-      if (ns >= Math.max(times.sunrise * 60 + 1800, fajr.Z) && ns < dhuhr.A - 1800) return "day";
+      var aft = S.dayRestAfterSunrise == null ? 30 : Math.max(0, +S.dayRestAfterSunrise || 0);
+      var bef = S.dayRestBeforeDhuhr == null ? 30 : Math.max(0, +S.dayRestBeforeDhuhr || 0);
+      if (ns >= Math.max(times.sunrise * 60 + aft * 60, fajr.Z) && ns < dhuhr.A - bef * 60) return "day";
     }
     return null;
   }

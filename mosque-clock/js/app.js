@@ -416,6 +416,7 @@
 
   // ——— الشاشات الكاملة ———
   var ovShown = false, lastOvKey = "", ovLeaveT = 0;
+  var restActive = false, restWakeUntil = 0, restPreviewUntil = 0; // الإصدار ١٦٫٣: إيقاظ السكون مؤقتاً
   // الإصدار ١٦٫١: شريط الساعة ومواقيت الأذان أسفل شاشة الإقامة (يُبنى مرة في الدقيقة فقط)
   var ovStripData = null, ovStripKey = "";
   function renderOvStrip(st) {
@@ -488,7 +489,11 @@
       text = C.afterPrayer[Math.floor(st.since / per) % C.afterPrayer.length];
     } else if (st.name === "rest") {
       cls += " rest-clock num"; text = $("hm").textContent + ($("ampm").textContent ? " " + $("ampm").textContent : "");
-      sub = st.nextText;
+      // الإصدار ١٦٫٣: «وضع السكون»: الساعة وحدها، وتحتها اليوم والتاريخان (اختياري)، بحجم وسطوع من الإعدادات
+      sub = "";
+      ov.classList.toggle("rest-date", S.restShowDate !== false);
+      ov.style.setProperty("--rest-scale", Math.max(0.5, Math.min(2, +S.restClockScale || 1)));
+      ov.style.setProperty("--rest-dim", Math.max(0.2, Math.min(1, S.restDim == null ? 0.55 : +S.restDim)));
       var k = Math.floor(Date.now() / 60000) % 9; // تتنقل الساعة كل دقيقة لحماية الشاشة
       ov.style.setProperty("--rx", ((k % 3) - 1) * 22 + "vw");
       ov.style.setProperty("--ry", (Math.floor(k / 3) - 1) * 22 + "vh");
@@ -828,11 +833,14 @@
     preAlert(ns, nx);
     if (!st && !simRestOff) {
       var r = SCH.rest(ns, sch, t, S, isFriday(d));
+      restActive = !!r;
+      if (r && Date.now() < restWakeUntil) r = null; // الإصدار ١٦٫٣: أُوقظت الشاشة مؤقتاً بالنقر أو «موافق»
+      if (!r && Date.now() < restPreviewUntil) r = "preview"; // معاينة شاشة السكون من الإعدادات السريعة
       if (r) {
         var nk = nx.next.key === "dhuhr" && isFriday(d) ? "jumuah" : nx.next.key;
-        st = { name: "rest", nextText: (nx.next.key === "sunrise" ? "الشروق " : NAMES[nk] + " ") + fmtMinText(Math.round(nx.next.at / 60)) };
+        st = { name: "rest", kind: r, nextText: (nx.next.key === "sunrise" ? "الشروق " : NAMES[nk] + " ") + fmtMinText(Math.round(nx.next.at / 60)) };
       }
-    }
+    } else restActive = false;
     // الإصدار ٧: ما بعد الصلاة وأذكار الصباح والمساء والفتاوى تُعرض في «حلقة الذكر» والساعة ظاهرة
     var view = null, dk = dayKey(d);
     if (st && (st.name === "adhkar" || st.name === "ayah")) {
@@ -873,9 +881,19 @@
     $("heroName").textContent = NAMES[key];
     $("heroCount").textContent = fmtDur(nx.left);
     var atMin = Math.round(nx.next.at / 60);
+    var heroMode = S.heroMode || "countdown";
     $("heroAt").textContent = (nx.next.key === "sunrise" ? "" : L("adhan") + " ") + fmtMinText(atMin);
     var nrow = nx.next.key === "sunrise" ? null : (nx.next.tomorrow ? schFor(tomorrow(d))[0] : sch.filter(function (x) { return x.base === nx.next.key; })[0]);
     $("heroIq").textContent = nrow && nrow.iqamaMin > nrow.adhan ? L("iqama") + " " + fmtMinText(nrow.iqamaMin) + (S.cardGap !== false ? " (" + digits(nrow.iqamaMin - nrow.adhan) + " " + L("min") + ")" : "") : "";
+    // الإصدار ١٦٫٣: بالنقر على الصلاة القادمة يتبدّل الرقم الكبير بين العدّ التنازلي وموعد الأذان وموعد الإقامة
+    $("hero").dataset.mode = heroMode;
+    var heroT = heroMode === "adhan" ? atMin : heroMode === "iqama" ? (nrow && nrow.iqamaMin > nrow.adhan ? nrow.iqamaMin : atMin) : null;
+    if (heroT != null) { var hHtml = fmtMin(heroT, true); if ($("heroCount").innerHTML !== hHtml) $("heroCount").innerHTML = hHtml; } // مثل بطاقات الصلوات: «م 12:21»
+    if (heroMode !== "countdown" && nx.next.key !== "sunrise") {
+      var heroIqMode = heroMode === "iqama" && nrow && nrow.iqamaMin > nrow.adhan;
+      $("heroLabel").textContent = (nx.next.tomorrow ? L("nextTomorrow") : L("next")) + " • " + (heroIqMode ? L("iqama") : L("adhan"));
+      $("heroAt").textContent = L("inT", { t: fmtDur(nx.left) }); // العدّ التنازلي ينتقل إلى السطر الصغير
+    }
     if ($("dial") && window.ClockDial) {
       ClockDial.build($("dial"), t, isFriday(d));
       ClockDial.update(ns / 60, t, nx.prev.at / 60, nx.next.tomorrow ? "fajr" : nx.next.key);
@@ -981,6 +999,16 @@
   // واجهة لبقية الوحدات: تغيير الإعدادات حيّاً (المعاينة، المزامنة من الجوال، النقر لتبديل الخلفية)
   window.ClockApp = {
     get S() { return S; },
+    // الإصدار ١٦٫٣: إيقاظ شاشة السكون مؤقتاً (يُرجع true إن كانت ساكنة فعلاً)
+    wakeRest: function () {
+      if (Date.now() < restPreviewUntil) { restPreviewUntil = 0; return true; }
+      if (!restActive) return false;
+      restWakeUntil = Date.now() + Math.max(0.5, +S.restWakeMinutes || 2) * 60000;
+      return true;
+    },
+    get resting() { return (restActive && Date.now() >= restWakeUntil) || Date.now() < restPreviewUntil; },
+    previewRest: function (sec) { restPreviewUntil = Date.now() + (sec || 10) * 1000; restWakeUntil = 0; },
+    refresh: function () { builtFor = null; dateFor = null; },
     setSettings: function (n) {
       S = n; dayCache = {}; weekCache = {}; builtFor = null; dateFor = null; seasonFor = null; slideIdx = 0; lastSlide = 0; dlBuilt = "";
       applyLang(); applyStatic(); applyOrientation();

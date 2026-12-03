@@ -42,6 +42,10 @@
     if (S.clockColor) b.setProperty("--clock-color", S.clockColor); else b.removeProperty("--clock-color");
     $("clockBox").dataset.style = "digital"; // الإصدار ١٦: قوس السماء يرسم اليوم، والساعة رقمية في قلبه
     $("clockBox").classList.toggle("no-sec", S.showSeconds === false);
+    // الإصدار ١٦٫٣: الثواني بحجم الدقائق، وإظهار الهجري أو الميلادي أو كليهما
+    $("clockBox").classList.toggle("sec-same", S.showSeconds !== false && S.secondsSize === "same");
+    document.body.classList.toggle("date-hijri", S.dateShow === "hijri");
+    document.body.classList.toggle("date-greg", S.dateShow === "greg");
     placeAmpm(S.ampmPos);
     sizesFor = null; applySizes();
     bgEl.style.setProperty("--bg-dim", String(Math.max(0, Math.min(.9, +S.bgDim || 0))));
@@ -142,7 +146,7 @@
   var fullFitAt = 0;
   function applySizes(force) {
     if (!S) return;
-    var r = requestedSizes(), key = r.orient + JSON.stringify(r.req) + curLayout + $("clockBox").dataset.style + S.showSeconds + S.ampmPos + innerWidth + "x" + innerHeight + S.clockFont + S.clockWeight + (S.bigHall ? "H" : "") + (S.viewDistance || 0) + "/" + (S.screenInches || 0) + (S.fontUnify ? "U" : "");
+    var r = requestedSizes(), key = r.orient + JSON.stringify(r.req) + curLayout + $("clockBox").dataset.style + S.showSeconds + S.secondsSize + S.ampmPos + innerWidth + "x" + innerHeight + S.clockFont + S.clockWeight + (S.bigHall ? "H" : "") + (S.viewDistance || 0) + "/" + (S.screenInches || 0) + (S.fontUnify ? "U" : "");
     if (key === sizesFor && !force) return;
     var warm = key === sizesFor && force === "check" && fitReport && Date.now() - fullFitAt < 5 * 60000;
     sizesFor = key;

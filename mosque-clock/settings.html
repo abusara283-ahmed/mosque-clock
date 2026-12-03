@@ -213,6 +213,33 @@
         <label class="chk"><input type="checkbox" data-k="autoBright">خفوت تلقائي بعد العشاء</label>
         <label>وضع الأداء<select data-k="perfMode"><option value="auto">تلقائي (مستحسن)</option><option value="high">كل المؤثرات</option><option value="saver">توفير: للأجهزة الضعيفة</option></select></label>
       </div>
+      <h2 style="margin-top:18px">الساعة والتاريخ والصلاة القادمة <span class="new">١٦٫٣</span></h2>
+      <div class="grid">
+        <label>حجم الثواني<select data-k="secondsSize"><option value="small">أصغر من الدقائق</option><option value="same">بحجم الدقائق</option></select></label>
+        <label>التاريخ<select data-k="dateShow"><option value="both">الهجري والميلادي</option><option value="hijri">الهجري فقط</option><option value="greg">الميلادي فقط</option></select></label>
+        <label>الرقم الكبير في الصلاة القادمة<select data-k="heroMode"><option value="countdown">العدّ التنازلي</option><option value="adhan">موعد الأذان</option><option value="iqama">موعد الإقامة</option></select></label>
+      </div>
+      <p class="hint">وتتبدّل من الشاشة نفسها: انقر على الساعة أو التاريخ أو الصلاة القادمة، أو حدّدها بأسهم الريموت واضغط «موافق». والنقر المطوّل على الساعة (أو الضغط المطوّل على «موافق») يفتح الإعدادات السريعة.</p>
+      <h2 style="margin-top:18px" id="restSec">وضع السكون <span class="new">١٦٫٣</span></h2>
+      <p class="hint" style="margin-top:0">شاشة داكنة فيها الساعة والتاريخ فقط، في الأوقات التي لا صلاة فيها. لا يعمل أبداً أثناء الأذان والإقامة. أي نقرة أو «موافق» توقظ الشاشة مؤقتاً.</p>
+      <div class="grid">
+        <label class="chk"><input type="checkbox" data-k="nightRest">سكون الليل: بعد العشاء حتى قبل الفجر</label>
+        <label>يبدأ بعد إقامة العشاء بـ (دقيقة)<input type="number" min="0" max="240" data-k="nightRestAfterIsha"></label>
+        <label>وينتهي قبل أذان الفجر بـ (دقيقة)<input type="number" min="0" max="240" data-k="nightRestBeforeFajr"></label>
+      </div>
+      <div class="grid">
+        <label class="chk"><input type="checkbox" data-k="dayRest">سكون الضحى: بعد الشروق حتى قبل الظهر (ما عدا الجمعة)</label>
+        <label>يبدأ بعد الشروق بـ (دقيقة)<input type="number" min="0" max="240" data-k="dayRestAfterSunrise"></label>
+        <label>وينتهي قبل أذان الظهر بـ (دقيقة)<input type="number" min="0" max="240" data-k="dayRestBeforeDhuhr"></label>
+      </div>
+      <div class="grid">
+        <label>حجم الساعة<input type="range" min="0.5" max="2" step="0.1" data-k="restClockScale" id="restScale"><output id="restScaleOut"></output></label>
+        <label>السطوع<input type="range" min="0.2" max="1" step="0.05" data-k="restDim" id="restDim"><output id="restDimOut"></output></label>
+        <label class="chk"><input type="checkbox" data-k="restShowDate" id="restDate">إظهار اليوم والتاريخ تحت الساعة</label>
+        <label>مدة الإيقاظ بالنقر (دقيقة)<input type="number" min="1" max="30" data-k="restWakeMinutes"></label>
+      </div>
+      <div class="rest-prev" id="restPrev" aria-label="معاينة شاشة السكون"><div class="rp-clock" id="rpClock">9:41</div><div class="rp-date" id="rpDate">الخميس ٢٣ جمادى الآخرة ١٤٤٨ هـ • ٣ ديسمبر ٢٠٢٦ م</div></div>
+      <p class="hint">المعاينة تتغير فوراً مع الحجم والسطوع. وللمعاينة على الشاشة نفسها: الإعدادات السريعة ← «معاينة شاشة السكون».</p>
       <div class="row"><button type="button" id="advBtn">الإعدادات المتقدمة ←</button></div>
     </section>
 
@@ -785,7 +812,7 @@
         <label class="chk"><input type="checkbox" data-k="nightRest">راحة الشاشة ليلاً (شاشة سوداء بساعة خافتة)</label>
         <label>تبدأ بعد إقامة العشاء بـ (دقيقة)<input type="number" data-k="nightRestAfterIsha"></label>
         <label>وتنتهي قبل الفجر بـ (دقيقة)<input type="number" data-k="nightRestBeforeFajr"></label>
-        <label class="chk"><input type="checkbox" data-k="dayRest">راحة الشاشة ضحى (من بعد الشروق بنصف ساعة إلى قبل الظهر بنصف ساعة)</label>
+        <label class="chk"><input type="checkbox" data-k="dayRest">راحة الشاشة ضحى (المدتان في «أساسي» ← وضع السكون)</label>
         <label class="chk"><input type="checkbox" data-k="pixelShift">إزاحة خفيفة للمحتوى لحماية الشاشة من الاحتراق</label>
         <label>زخرفة هندسية متحركة ببطء خلف المحتوى <span class="new">الإصدار ١١</span><select data-k="patterns"><option value="season">في رمضان والجمعة والعيد فقط</option><option value="always">دائماً</option><option value="off">إيقاف</option></select></label>
         <label class="chk"><input type="checkbox" data-k="cinematic">انتقالات سينمائية لشاشتي الأذان والإقامة (شعاع نور، انفتاح من المركز، خروج متدرّج) <span class="new">الإصدار ١١</span></label>
@@ -1743,5 +1770,28 @@
       window.SettingsTabs = { show: show };
     })();
   </script>
+<style>
+  .rest-prev { margin: 10px 0 4px; width: 100%; max-width: 460px; height: 259px; background: #000; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
+  .rest-prev .rp-clock { color: #c8c8c8; font-weight: 600; line-height: 1.05; font-family: var(--font-head, inherit); white-space: nowrap; direction: ltr; }
+  .rest-prev .rp-date { color: #b4b4b4; margin-top: .6em; text-align: center; padding: 0 8px; }
+</style>
+<script>
+  // الإصدار ١٦٫٣: معاينة فورية لشاشة السكون (الحجم والسطوع وإظهار التاريخ)
+  (function () {
+    var box = document.getElementById("restPrev"); if (!box) return;
+    var sc = document.getElementById("restScale"), dm = document.getElementById("restDim"), dt = document.getElementById("restDate");
+    function upd() {
+      var w = box.clientWidth || 480, s = +sc.value || 1, d = +dm.value || .55, vmin = Math.min(w, w * 9 / 16) / 100;
+      var c = document.getElementById("rpClock"), t = document.getElementById("rpDate");
+      c.style.fontSize = (12 * s * vmin) + "px"; t.style.fontSize = (3.4 * s * vmin) + "px";
+      c.style.opacity = t.style.opacity = d; t.style.display = dt.checked ? "" : "none";
+      document.getElementById("restScaleOut").textContent = Math.round(s * 100) + "٪";
+      document.getElementById("restDimOut").textContent = Math.round(d * 100) + "٪";
+    }
+    [sc, dm, dt].forEach(function (el) { el.addEventListener("input", upd); el.addEventListener("change", upd); });
+    setTimeout(upd, 300); addEventListener("resize", upd);
+    document.addEventListener("click", function (e) { if (e.target && e.target.dataset && e.target.dataset.t) setTimeout(upd, 50); });
+  })();
+</script>
 </body>
 </html>

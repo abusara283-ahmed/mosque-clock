@@ -269,3 +269,50 @@ html body.mihrab.portrait[data-layout="arc"] .ov-iqama .ov-strip { left: 3vmin; 
 html body.mihrab.portrait[data-layout="arc"] .overlay.ov-iqama { padding-bottom: 38vh; }
 /* الإصدار ١٦٫٢: زر النجمة في شاشة الآية والأذكار صغير في سطر العنوان، فلا يغطي زاوية البطاقة */
 html body.mihrab.reading[data-layout="arc"] .star-btn { top: 1.6vh; bottom: auto; width: 5.4vmin; height: 5.4vmin; }
+
+/* ——— الإصدار ١٦٫٣: الثواني بحجم الدقائق ——— */
+html body.mihrab[data-layout="arc"] #arcCenter .clock-box.sec-same .clock { font-size: calc(176px * var(--arc-s) * var(--clock-scale, 1) * .74); }
+html body.mihrab[data-layout="arc"] #arcCenter .clock-box.sec-same .clock .sec { font-size: 1em; font-weight: inherit; color: inherit; min-width: 0; align-self: auto; margin: 0; }
+html body.mihrab[data-layout="arc"] #arcCenter .clock-box.sec-same .clock .sec:before { content: ":"; }
+
+/* ——— الإصدار ١٦٫٣: الهجري أو الميلادي أو كلاهما ——— */
+body.date-hijri .greg, body.date-hijri .dp-g, body.date-hijri .dp-sep,
+body.date-greg .hijri, body.date-greg .dp-h, body.date-greg .dp-sep { display: none !important; }
+
+/* ——— الإصدار ١٦٫٣: أجزاء الشاشة القابلة للنقر، وإطار التحديد بالريموت (يُرى من بعيد) ——— */
+.tap-t { cursor: pointer; outline: none; border-radius: 1.6vmin; pointer-events: auto !important; }
+.tap-t:focus { outline: .5vmin solid #ecc46f; outline-offset: .8vmin; }
+.tap-say { position: fixed; left: 50%; bottom: 6vh; z-index: 60; transform: translateX(-50%); padding: 1.2vmin 3vmin; border-radius: 3vmin;
+  background: #101830; color: #f6dfa4; border: 1px solid rgba(236,196,111,.5); font-size: 2.8vmin; font-weight: 700; white-space: nowrap; pointer-events: none; }
+.tap-say[hidden] { display: none; }
+
+/* ——— الإصدار ١٦٫٣: الإعدادات السريعة (نقر مطوّل على الساعة) ——— */
+.quick-panel { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 80; display: flex; align-items: center; justify-content: center; background: rgba(2,5,14,.78); }
+.quick-panel[hidden] { display: none; }
+.qp-box { width: 110vmin; max-width: 94vw; max-height: 94vh; overflow: auto; padding: 2vmin 2.4vmin; border-radius: 2.4vmin; background: #0d1530; border: 1px solid rgba(236,196,111,.45); color: #f8f5ec; }
+.qp-head { font-size: 3.6vmin; font-weight: 800; color: #ecc46f; margin-bottom: 1.2vmin; text-align: center; }
+.qp-list { display: flex; flex-wrap: wrap; justify-content: space-between; }
+.qp-list > * { width: 49%; margin-top: .9vmin; }
+.qp-row { display: flex; align-items: center; padding: 1vmin 1.6vmin; min-height: 7.4vmin; border-radius: 1.4vmin; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08);
+  color: inherit; font: inherit; font-size: 3vmin; text-align: right; }
+.qp-row .qp-n { flex: 1 1 auto; }
+.qp-row .qp-v { color: #f6dfa4; font-weight: 700; margin-right: 1.4vmin; white-space: nowrap; }
+.qp-step .qp-b { width: 5vmin; height: 5vmin; border-radius: 50%; border: 1px solid rgba(236,196,111,.5); background: #16213f; color: #f6dfa4; font: inherit; font-size: 3vmin; line-height: 1; }
+.qp-step .qp-v { min-width: 8vmin; text-align: center; margin: 0 .8vmin; }
+.qp-b:focus { outline: .45vmin solid #ecc46f; outline-offset: .3vmin; background: #1e2c52; }
+body.portrait .qp-list > * { width: 100%; }
+.qp-hint { margin-top: 1.4vmin; font-size: 2vmin; color: #c9d2e6; text-align: center; }
+
+/* ——— الإصدار ١٦٫٣: «وضع السكون»: ساعة وتاريخ على خلفية داكنة، بحجم وسطوع من الإعدادات ——— */
+html body.mihrab[data-layout="arc"] .overlay.ov-rest { background: #000; }
+html body.mihrab[data-layout="arc"] .overlay.ov-rest .ov-big { order: 1; font-size: calc(12vmin * var(--rest-scale, 1)); line-height: 1.05; color: #c8c8c8; opacity: var(--rest-dim, .55); font-weight: 600; white-space: nowrap; }
+html body.mihrab[data-layout="arc"] .overlay.ov-rest .ov-sub { display: none; }
+html body.mihrab[data-layout="arc"] .overlay.ov-rest.rest-date .ov-date { display: block; order: 2; position: static; margin: 2.2vmin auto 0; max-width: 92vw;
+  font-size: calc(2.4vmin + 1.1vmin * var(--rest-scale, 1)); color: #b4b4b4; opacity: var(--rest-dim, .55);
+  transform: translate(var(--rx, 0), var(--ry, 0)); transition: transform 3s; }
+html body.mihrab[data-layout="arc"] .overlay.ov-rest:not(.rest-date) .ov-date { display: none; }
+html body.mihrab[data-layout="arc"] .overlay.ov-rest .ov-event { order: 3; }
+html body.mihrab.qp-open[data-layout="arc"] .star-btn { visibility: hidden; }
+/* الإصدار ١٦٫٣: الصلاة القادمة بموعد الأذان أو الإقامة: «م 12:21» مثل بطاقات الصلوات */
+html body.mihrab[data-layout="arc"] #arcCenter .hero[data-mode="adhan"] .hero-count, html body.mihrab[data-layout="arc"] #arcCenter .hero[data-mode="iqama"] .hero-count { direction: rtl; unicode-bidi: isolate; }
+html body.mihrab[data-layout="arc"] #arcCenter .hero .hero-count small { font-size: .5em; margin-inline-end: .25em; color: var(--muted); font-weight: 600; }

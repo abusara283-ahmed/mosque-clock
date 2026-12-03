@@ -1197,7 +1197,7 @@ console.log("٢٥. الإصدار ١٥٫١: الأداء على صناديق ا�
   var set = rd("settings.html"), gate = rd("js/preview-gate.js"), sw = rd("sw.js");
   ok(/id="liveFrame" src="about:blank" data-gate="index\.html\?preview=1"/.test(set) && /id="quietFrame" src="about:blank" data-gate=/.test(set), "معاينتا الإعدادات لا تُحمَّلان عند فتح الصفحة");
   ok(!/frame\.src = "index\.html/.test(set) && !/qFrame\.src = /.test(set) && /ClockPreviewGate\.set\(frame/.test(set) && /ClockPreviewGate\.set\(qFrame/.test(set), "كل تحميل للمعاينة يمر عبر البوابة");
-  ok(set.indexOf("js/preview-gate.js") > set.indexOf("js/tvnav.js") && sw.indexOf('"js/preview-gate.js"') >= 0 && /mosque-clock-v(15-1|16|16\.1|16\.2)"/.test(sw), "البوابة محمّلة ومحفوظة للعمل بلا إنترنت");
+  ok(set.indexOf("js/preview-gate.js") > set.indexOf("js/tvnav.js") && sw.indexOf('"js/preview-gate.js"') >= 0 && /mosque-clock-v(15-1|16|16\.1|16\.2|16\.3)"/.test(sw), "البوابة محمّلة ومحفوظة للعمل بلا إنترنت");
   ok(/HIDE_MS = 10000/.test(gate) && /it\.f\.src = BLANK/.test(gate) && /عرض المعاينة/.test(gate) && /root\.classList\.contains\("tv"\)/.test(gate), "التلفاز: زر لعرض المعاينة، وتُفرَّغ بعد ١٠ ثوانٍ خارج الشاشة");
   // البوابة سلوكياً: جهاز ضعيف لا يحمّل حتى الضغط، والتعيين قبل التحميل يُحفظ
   (function () {
@@ -1322,6 +1322,49 @@ console.log("٢٦. الإصدار ١٦: «قوس السماء» بدل كل ال
     ok(new RegExp('id="basicSec"[\\s\\S]*data-k="' + k.replace(".", "\\.") + '"[\\s\\S]*id="advBtn"').test(set), "«أساسي» يحوي " + k);
   });
   ok(/<label hidden>التوزيع/.test(set) && /<label style="margin-top:10px" hidden>شكل الساعة/.test(set), "اختيار التوزيع وشكل الساعة مخفيان");
+})();
+
+// ٢٧. الإصدار ١٦٫٣: وضع السكون والنقر على أجزاء الشاشة
+console.log("٢٧. الإصدار ١٦٫٣: وضع السكون والنقر");
+(function () {
+  var D = W.ClockConfig.merge(S, {});
+  ok(D.dayRestAfterSunrise === 30 && D.dayRestBeforeDhuhr === 30 && D.restClockScale === 1 && D.restShowDate === true && D.restDim === 0.55 && D.restWakeMinutes === 2, "افتراضيات وضع السكون");
+  ok(D.secondsSize === "small" && D.dateShow === "both" && D.heroMode === "countdown", "افتراضيات الثواني والتاريخ والصلاة القادمة كما كانت");
+  var R1 = W.ClockConfig.merge(S, { nightRest: false, dayRest: true, dayRestAfterSunrise: 60, dayRestBeforeDhuhr: 45 });
+  var s1 = SCH.build(times, false, R1);
+  ok(SCH.rest((times.sunrise + 59) * 60, s1, times, R1, false) === null && SCH.rest((times.sunrise + 61) * 60, s1, times, R1, false) === "day", "سكون الضحى يبدأ بعد الشروق بالمدة المختارة");
+  ok(SCH.rest(s1[1].A - 46 * 60, s1, times, R1, false) === "day" && SCH.rest(s1[1].A - 44 * 60, s1, times, R1, false) === null, "وينتهي قبل أذان الظهر بالمدة المختارة");
+  ok(SCH.rest((times.sunrise + 90) * 60, s1, times, R1, true) === null, "لا سكون ضحى يوم الجمعة");
+  var R0 = W.ClockConfig.merge(S, { nightRest: false, dayRest: true });
+  delete R0.dayRestAfterSunrise; delete R0.dayRestBeforeDhuhr;
+  var s0 = SCH.build(times, false, R0);
+  ok(SCH.rest((times.sunrise + 31) * 60, s0, times, R0, false) === "day" && SCH.rest((times.sunrise + 29) * 60, s0, times, R0, false) === null, "الإعدادات القديمة بلا المدتين: نصف ساعة كما كانت");
+  var R2 = W.ClockConfig.merge(S, { nightRest: true, nightRestAfterIsha: 0, nightRestBeforeFajr: 0, dayRest: true, dayRestAfterSunrise: 0, dayRestBeforeDhuhr: 0 });
+  var s2 = SCH.build(times, false, R2), bad = 0;
+  s2.forEach(function (x) { for (var t = x.A; t < x.I + 60; t += 30) if (SCH.rest(t, s2, times, R2, false)) bad++; });
+  ok(bad === 0, "لا سكون أبداً بين الأذان والإقامة حتى بمدد صفرية");
+  var app = fs.readFileSync(path.join(__dirname, "..", "js/app.js"), "utf8");
+  var taps = fs.readFileSync(path.join(__dirname, "..", "js/taps.js"), "utf8");
+  var andr = fs.readFileSync(path.join(__dirname, "..", "js/android-app.js"), "utf8");
+  var idx = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  var sw = fs.readFileSync(path.join(__dirname, "..", "sw.js"), "utf8");
+  var css = fs.readFileSync(path.join(__dirname, "..", "css/arc.css"), "utf8");
+  var set = fs.readFileSync(path.join(__dirname, "..", "settings.html"), "utf8");
+  ok(/if \(r && Date\.now\(\) < restWakeUntil\) r = null;/.test(app) && /wakeRest: function/.test(app) && /restShowDate !== false/.test(app), "الإيقاظ المؤقت وإظهار التاريخ في شاشة السكون");
+  ok(/--rest-scale/.test(app) && /--rest-dim/.test(app) && /calc\(12vmin \* var\(--rest-scale, 1\)\)/.test(css) && /opacity: var\(--rest-dim, \.55\)/.test(css), "حجم ساعة السكون وسطوعها من الإعدادات");
+  ok(/var SEC = \["off", "small", "same"\], DATES = \["both", "hijri", "greg"\], HERO = \["countdown", "adhan", "iqama"\]/.test(taps), "دورات النقر: الثواني والتاريخ والصلاة القادمة");
+  ok(/LONG_MS = 700/.test(taps) && /openPanel\(\); \}, LONG_MS\)/.test(taps), "النقر المطوّل يفتح الإعدادات السريعة");
+  ok(/ArrowRight: \[1, 0\], ArrowLeft: \[-1, 0\], ArrowUp: \[0, -1\], ArrowDown: \[0, 1\]/.test(taps) && /keyCode === 23/.test(taps) && /keyCode === 4/.test(taps), "الريموت: الأسهم و«موافق» (ومفاتيح أندرويد تي في) والرجوع");
+  ok(/ClockTaps\.onEnter\(e\)\) \{ e\.stopImmediatePropagation\(\); return; \}/.test(andr), "«موافق» يوقظ السكون قبل أن يفتح قائمة النجمة");
+  ok(/if \(params\.get\("preview"\) === "1"\) return;/.test(taps), "معاينة صفحة الإعدادات لا تتأثر بالنقر");
+  ok(idx.indexOf('src="js/taps.js"') > idx.indexOf('src="js/app.js"') && sw.indexOf('"js/taps.js"') > 0 && /mosque-clock-v16\.3/.test(sw), "الملف الجديد محمّل ويعمل بلا إنترنت");
+  ok(!/=>|\blet\b|\bconst\b|`|\?\.|\?\?/.test(taps.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, "")), "taps.js بلا صيغ جافاسكربت حديثة (يعمل على متصفح التلفاز القديم)");
+  ok(/\.tap-t \{[^}]*pointer-events: auto !important/.test(css) && /\.tap-t:focus \{ outline: \.5vmin solid/.test(css), "أجزاء الشاشة قابلة للنقر، وإطار تحديد واضح بالريموت");
+  ok(/body\.date-hijri \.greg/.test(css) && /body\.date-greg \.hijri/.test(css) && /sec-same \.clock \.sec:before \{ content: ":"; \}/.test(css), "إخفاء الهجري أو الميلادي، والثواني بحجم الدقائق");
+  ["dayRestAfterSunrise", "dayRestBeforeDhuhr", "restClockScale", "restDim", "restShowDate", "restWakeMinutes", "secondsSize", "dateShow", "heroMode", "nightRest", "dayRest"].forEach(function (k) {
+    ok(new RegExp('id="basicSec"[\\s\\S]*data-k="' + k + '"[\\s\\S]*id="advBtn"').test(set), "«أساسي» يحوي " + k);
+  });
+  ok(/id="restPrev"/.test(set) && /addEventListener\("input", upd\)/.test(set), "معاينة فورية لساعة السكون في الإعدادات");
 })();
 
 console.log("\n" + notes.join("\n"));

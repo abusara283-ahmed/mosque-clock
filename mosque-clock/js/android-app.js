@@ -65,6 +65,8 @@
     if (menuEl && !menuEl.hidden && (k === "ArrowDown" || k === "ArrowUp")) {
       e.preventDefault(); e.stopImmediatePropagation(); moveIn(focusables(menuEl), k === "ArrowDown" ? 1 : -1); return;
     }
+    // الإصدار ١٦٫٣: «موافق» يوقظ شاشة السكون، أو يعمل عمل النقرة على الساعة والتاريخ والصلاة القادمة المحددة
+    if ((k === "Enter" || k === " ") && window.ClockTaps && ClockTaps.onEnter(e)) { e.stopImmediatePropagation(); return; }
     // على شاشة الساعة بلا عنصر محدد: «موافق» يفتح القائمة
     if ((k === "Enter" || k === " ") && $("starBtn") && (document.activeElement === document.body || !document.activeElement)) {
       e.preventDefault(); R.menu(); return;
