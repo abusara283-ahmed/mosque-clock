@@ -1197,7 +1197,7 @@ console.log("٢٥. الإصدار ١٥٫١: الأداء على صناديق ا�
   var set = rd("settings.html"), gate = rd("js/preview-gate.js"), sw = rd("sw.js");
   ok(/id="liveFrame" src="about:blank" data-gate="index\.html\?preview=1"/.test(set) && /id="quietFrame" src="about:blank" data-gate=/.test(set), "معاينتا الإعدادات لا تُحمَّلان عند فتح الصفحة");
   ok(!/frame\.src = "index\.html/.test(set) && !/qFrame\.src = /.test(set) && /ClockPreviewGate\.set\(frame/.test(set) && /ClockPreviewGate\.set\(qFrame/.test(set), "كل تحميل للمعاينة يمر عبر البوابة");
-  ok(set.indexOf("js/preview-gate.js") > set.indexOf("js/tvnav.js") && sw.indexOf('"js/preview-gate.js"') >= 0 && /mosque-clock-v(15-1|16|16\.1)"/.test(sw), "البوابة محمّلة ومحفوظة للعمل بلا إنترنت");
+  ok(set.indexOf("js/preview-gate.js") > set.indexOf("js/tvnav.js") && sw.indexOf('"js/preview-gate.js"') >= 0 && /mosque-clock-v(15-1|16|16\.1|16\.2)"/.test(sw), "البوابة محمّلة ومحفوظة للعمل بلا إنترنت");
   ok(/HIDE_MS = 10000/.test(gate) && /it\.f\.src = BLANK/.test(gate) && /عرض المعاينة/.test(gate) && /root\.classList\.contains\("tv"\)/.test(gate), "التلفاز: زر لعرض المعاينة، وتُفرَّغ بعد ١٠ ثوانٍ خارج الشاشة");
   // البوابة سلوكياً: جهاز ضعيف لا يحمّل حتى الضغط، والتعيين قبل التحميل يُحفظ
   (function () {
@@ -1297,13 +1297,20 @@ console.log("٢٦. الإصدار ١٦: «قوس السماء» بدل كل ال
   ok(!/(^|[^-])filter:\s*(?!\s|none)/m.test(cssNoComments) && !/drop-shadow|blur\(/.test(cssNoComments), "لا فلاتر ظل ولا تمويه في قوس السماء");
   var infinite = cssNoComments.match(/infinite/g) || [];
   ok(infinite.length === 1 && /\.overlay\.ov-adhan::before[\s\S]*animation: arcRing 5s steps\(40\) infinite/.test(cssNoComments) && /perf-saver[^{]*ov-adhan::before \{ animation: none/.test(cssNoComments), "الحركة الدائمة الوحيدة حلقتا شاشة الأذان، وتسكنان في التوفير");
-  ok(/body\.classList\.toggle\("ov-full", st\.name === "adhan" \|\| st\.name === "iqama"\)/.test(appSrc26) && /ov-full\[data-layout="arc"\] #board/.test(css) && /ov-full[\s\S]*classList\.remove\("ov-full"\)|classList\.remove\("ov-full"\)/.test(appSrc26), "اللوحة لا تُرسم تحت شاشتي الأذان والإقامة، وتعود عند انتهائهما");
+  ok(/ovShown = true;\s*\n[^\n]*\n\s*document\.body\.classList\.add\("ov-full"\)/.test(appSrc26) && /ov-full\[data-layout="arc"\] #board/.test(css) && /ov-full[\s\S]*classList\.remove\("ov-full"\)|classList\.remove\("ov-full"\)/.test(appSrc26), "اللوحة لا تُرسم تحت شاشتي الأذان والإقامة، وتعود عند انتهائهما");
   // الإصدار ١٦٫١: شريط الساعة ومواقيت الأذان في شاشة الإقامة
   var html26 = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
   ok(/id="ovStrip" hidden/.test(html26) && /function renderOvStrip\(st\)/.test(appSrc26) && /renderOvStrip\(st\);/.test(appSrc26), "شريط الساعة والمواقيت موجود في شاشة الإقامة");
   ok(/st\.name === "iqama" && ovStripData/.test(appSrc26) && /if \(key === ovStripKey\) return;/.test(appSrc26), "الشريط يظهر في الإقامة فقط ويُبنى مرة في الدقيقة");
   ok(/SCH\.ORDER\.map[\s\S]{0,200}os-p/.test(appSrc26) && /k === cur \? " cur"/.test(appSrc26), "الشريط يعرض الصلوات الست ويميّز الصلاة الحالية");
   ok(/\.ov-strip \.os-p\.cur/.test(css) && /portrait[^{]*\.ov-iqama \.ov-strip \{[^}]*bottom: 18vmin/.test(css), "الشريط مميّز ولا يغطيه زر النجمة في العمودي");
+  // الإصدار ١٦٫٢: ما ظهر على تلفاز المستخدم: اللوحة كانت تظهر من خلف شاشة الآية والتفسير
+  var rdSrc26 = fs.readFileSync(path.join(__dirname, "..", "js/reader.js"), "utf8");
+  ok(/reading\[data-layout="arc"\] #board/.test(css) && /reading\[data-layout="arc"\] #skyBg/.test(css), "اللوحة والسماء لا تُرسمان تحت شاشة الآية والأذكار");
+  ok(cssNoComments.indexOf("color-mix") < 0, "لا color-mix في قوس السماء (متصفح التلفاز القديم لا يعرفه فتصير الخلفية شفافة)");
+  ok(/\.overlay:not\(\.dim\):not\(\.ov-rest\):not\(\.black\) \{ background: #070c1c;/.test(css) && /\[data-layout="arc"\] \.reader \{ background: #0a1120;/.test(css), "الشاشات الكاملة وشاشة القراءة بخلفية معتمة ثابتة");
+  ok(!/(^|[;{\s])inset:/.test(cssNoComments), "لا خاصية inset المختصرة (تعمل على متصفحات أقدم)");
+  ok(/function refitIfOverflow\(\)/.test(rdSrc26) && /else refitIfOverflow\(\);/.test(rdSrc26), "نص الآية يُعاد قياسه إن فاض بعد تحميل الخط فلا يُقصّ");
   ok(/if \(key === lastKey\) return;/.test(sk) && /var m = c\.d\.getHours\(\) \* 60 \+ c\.d\.getMinutes\(\);/.test(sk), "القوس والسماء يُرسمان مرة في الدقيقة لا كل ثانية");
   ok(!/feGaussianBlur|filter=/.test(sk), "لا فلاتر SVG في رسم القوس");
   ok(/layout !== "arc"\) \{ \/\/ الإصدار ١٦: لا رسم للمحراب المخفي/.test(app), "المحراب المخفي لا يُرسم");

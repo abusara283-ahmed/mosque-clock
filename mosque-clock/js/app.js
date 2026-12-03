@@ -449,8 +449,8 @@
     }
     clearTimeout(ovLeaveT);
     ov.hidden = false; ovShown = true;
-    // الإصدار ١٦: شاشتا الأذان والإقامة معتمتان تماماً، فلا داعي لرسم اللوحة تحتهما (أسلس على الشاشات الضعيفة)
-    document.body.classList.toggle("ov-full", st.name === "adhan" || st.name === "iqama");
+    // الإصدار ١٦٫٢: كل الشاشات الكاملة معتمة، فلا تُرسم اللوحة تحتها (أسلس، ولا تظهر من خلفها على متصفح قديم)
+    document.body.classList.add("ov-full");
     ov.className = "overlay ov-" + st.name + (st.name === "prayer" && S.dimDuringPrayer ? " dim" : "") + (st.name === "prayer" && (khMode() === "black" || khMode() === "void") ? " black" : "") + (st.name === "prayer" && khMode() === "calm" ? " calm" : "") + (st.name === "iqama" && st.left <= 60 ? " pulse" : "") + (S.cinematic !== false ? " cine" : "");
     var ring = st.name === "iqama", total = ring ? Math.max(1, st.p.I - (st.p.A + S.adhanScreenMinutes * 60)) : 1;
     // الإصدار ١٦: شريط تقدّم الإقامة تحت العدّاد في «قوس السماء»

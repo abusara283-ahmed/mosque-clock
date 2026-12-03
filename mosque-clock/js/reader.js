@@ -149,6 +149,17 @@
       size = Math.max(minPx, size * .9); el.style.fontSize = size + "px";
     }
   }
+  // إن فاض النص بعد القياس (تأخر الخط أو تغيّر المقاس) يُصغَّر من حجمه الحالي. فحص رخيص مرة في الثانية
+  function refitIfOverflow() {
+    ["rdMain", "rdPText"].forEach(function (id) {
+      var el = $(id);
+      if (!el || el.offsetParent === null) return;
+      if (el.scrollHeight > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 2) {
+        var cur = parseFloat(el.style.fontSize) || parseFloat(getComputedStyle(el).fontSize) || 24;
+        fit(el, cur, Math.min(cur, Math.max(10, innerHeight * .012)));
+      }
+    });
+  }
   function vh(x) { return innerHeight * x / 100; }
   function renderFrame(s, i) {
     var f = s.frames[i], c = f.card;
@@ -229,6 +240,7 @@
     $("rdSub").textContent = view.sub || "";
     if (i < 0) { $("rdMain").textContent = "…"; return; }
     if (i !== shownFrame) { shownFrame = i; renderFrame(cur, i); }
+    else refitIfOverflow(); // الإصدار ١٦٫٢: الخط قد يكتمل تحميله بعد القياس الأول فيفيض النص ويُقصّ
     var f = cur.frames[i], pos = view.since % Math.max(1, cur.total);
     var into = view.since >= cur.total ? pos - f.start : view.since - f.start;
     $("rdProg").style.width = Math.max(0, Math.min(100, 100 - into / f.dur * 100)).toFixed(1) + "%";

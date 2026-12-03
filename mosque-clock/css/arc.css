@@ -11,10 +11,10 @@ html body.mihrab[data-layout="arc"] {
 
 /* السماء والنجوم خلف كل شيء */
 #skyBg, #arcStars { display: none; }
-html body[data-layout="arc"] #skyBg { display: block; position: fixed; inset: 0; z-index: 0; background: linear-gradient(180deg, #070d22, #141d3f); }
-html body[data-layout="arc"] #skyBg::after { content: ""; position: absolute; inset: 0;
+html body[data-layout="arc"] #skyBg { display: block; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 0; background: linear-gradient(180deg, #070d22, #141d3f); }
+html body[data-layout="arc"] #skyBg::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0;
   background: radial-gradient(120% 80% at 50% 110%, transparent 30%, rgba(3, 6, 18, .5) 100%), linear-gradient(180deg, rgba(3, 6, 18, .12), rgba(3, 6, 18, .4)); }
-html body[data-layout="arc"] #arcStars { display: block; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0; }
+html body[data-layout="arc"] #arcStars { display: block; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 0; pointer-events: none; opacity: 0; }
 html body[data-layout="arc"] #bg, html body[data-layout="arc"] .aura,
 html body[data-layout="arc"] .tap-zone, html body[data-layout="arc"] .toast-bg,
 html body[data-layout="arc"] #archBox, html body[data-layout="arc"] .dayline { display: none !important; }
@@ -39,14 +39,16 @@ html body.mihrab[data-layout="arc"] .top .chips { grid-column: 2; grid-row: 1; j
 html body.mihrab[data-layout="arc"] .top .dates { grid-column: 3; grid-row: 1; text-align: left; }
 html body.mihrab[data-layout="arc"] .top .event, html body.mihrab[data-layout="arc"] .top .ticker { grid-column: 1 / -1; }
 html body.mihrab[data-layout="arc"] .mosque-name { font-size: 4.4vmin; font-weight: 700; color: var(--gold2); }
-html body.mihrab[data-layout="arc"] .city { font-size: 2.4vmin; color: var(--muted); }
+html body.mihrab[data-layout="arc"] .city { font-size: 2.4vmin; color: var(--muted); line-height: 1.3; }
+html body.mihrab[data-layout="arc"] .city > span { display: inline-block; }
 html body.mihrab[data-layout="arc"] .weekday { font-size: 3.2vmin; font-weight: 600; color: var(--text); }
 html body.mihrab[data-layout="arc"] .hijri { font-size: 3.2vmin; font-weight: 600; color: var(--gold); }
+html body.mihrab[data-layout="arc"] .weekday, html body.mihrab[data-layout="arc"] .hijri { display: inline-block; line-height: 1.35; }
 html body.mihrab[data-layout="arc"] .greg { font-size: 3vmin; font-weight: 600; color: var(--text); }
 
 /* القوس وما في قلبه */
 #arcWrap { position: relative; flex: none; --arc-s: .8; }
-#skyArc { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+#skyArc { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; overflow: visible; }
 #skyArc text { font-family: var(--font-head); }
 .arc-track { fill: none; stroke: rgba(255, 255, 255, .2); stroke-width: 3; stroke-dasharray: 2 12; stroke-linecap: round; }
 .arc-horizon { stroke: rgba(255, 255, 255, .16); stroke-width: 1.5; }
@@ -92,7 +94,7 @@ html body.mihrab[data-layout="arc"] #arcCenter .hero-head .en { display: none; }
 html body.mihrab[data-layout="arc"] #arcCenter .hero-main { display: flex; align-items: baseline; justify-content: center; gap: .5em; }
 html body.mihrab[data-layout="arc"] #arcCenter .hero-name { font-size: calc(48px * var(--arc-s)); font-weight: 700; color: var(--gold2); margin: 0; line-height: 1.2; }
 html body.mihrab[data-layout="arc"] #arcCenter .hero-count { font-size: calc(54px * var(--arc-s)); font-weight: 700; color: var(--text); line-height: 1.2; }
-html body.mihrab[data-layout="arc"] #arcCenter .hero-at { font-size: calc(28px * var(--arc-s)); color: var(--muted); margin-top: calc(2px * var(--arc-s)); }
+html body.mihrab[data-layout="arc"] #arcCenter .hero-at { font-size: calc(28px * var(--arc-s)); color: var(--muted); margin-top: calc(8px * var(--arc-s)); line-height: 1.4; }
 html body.mihrab[data-layout="arc"] #arcCenter .hero.soon .hero-count { color: var(--gold2); animation: none; }
 
 /* بطاقات الصلوات: ست بطاقات متساوية، والإقامة موعداً */
@@ -211,7 +213,7 @@ html body.mihrab[data-layout="arc"] .ov-adhan .ov-date, html body.mihrab[data-la
 html body.mihrab[data-layout="arc"] .ov-adhan .ov-clock, html body.mihrab[data-layout="arc"] .ov-iqama .ov-clock { top: 3.4vmin; left: 3.4vmin; font-size: 4vmin; color: var(--muted); }
 /* حلقتان تتسعان ببطء حول الأذان (تحويل وشفافية فقط)، وتسكنان في وضع التوفير */
 html body.mihrab[data-layout="arc"] .overlay.ov-adhan::before, html body.mihrab[data-layout="arc"] .overlay.ov-adhan::after {
-  content: ""; position: absolute; left: 50%; top: 50%; right: auto; bottom: auto; inset-inline: auto; width: 70vmin; height: 70vmin; margin: -35vmin 0 0 -35vmin; border-radius: 50%; background: none;
+  content: ""; position: absolute; left: 50%; top: 50%; right: auto; bottom: auto; width: 70vmin; height: 70vmin; margin: -35vmin 0 0 -35vmin; border-radius: 50%; background: none;
   border: 2px solid var(--gold); opacity: 0; z-index: 1; pointer-events: none; animation: arcRing 5s steps(40) infinite; will-change: transform, opacity;
 }
 html body.mihrab[data-layout="arc"] .overlay.ov-adhan::after { animation-delay: 2.5s; }
@@ -221,9 +223,18 @@ html body.perf-saver.mihrab[data-layout="arc"] .overlay.ov-adhan::after { displa
 html body.mihrab.portrait[data-layout="arc"] .ov-adhan .ov-big.text { font-size: 15vmin; }
 html body.mihrab.portrait[data-layout="arc"] .ov-iqama .ov-big, html body.mihrab.portrait[data-layout="arc"] .overlay.pulse .ov-big { font-size: 30vmin; }
 
-/* الإصدار ١٦: اللوحة لا تُرسم تحت شاشتي الأذان والإقامة المعتمتين */
+/* الإصدار ١٦٫٢: اللوحة لا تُرسم أبداً تحت أي شاشة كاملة (أذان، إقامة، صلاة، إعلان، راحة) ولا تحت شاشة الآية والأذكار.
+   هذا يمنع ظهورها من خلفها على متصفحات التلفاز القديمة، ويخفف الرسم */
 html body.mihrab.ov-full[data-layout="arc"] #board, html body.mihrab.ov-full[data-layout="arc"] #skyBg,
-html body.mihrab.ov-full[data-layout="arc"] #arcStars { visibility: hidden; }
+html body.mihrab.ov-full[data-layout="arc"] #arcStars,
+html body.mihrab.reading[data-layout="arc"] #board, html body.mihrab.reading[data-layout="arc"] #skyBg,
+html body.mihrab.reading[data-layout="arc"] #arcStars { visibility: hidden; }
+/* خلفيات معتمة بألوان ثابتة: متصفح التلفاز القديم لا يعرف color-mix فكانت الخلفية تصير شفافة */
+html body.mihrab[data-layout="arc"] .overlay:not(.dim):not(.ov-rest):not(.black) { background: #070c1c; background: radial-gradient(70vmax 60vmax at 50% 45%, #101a36, #03060d 75%); }
+html body.mihrab[data-layout="arc"] .reader { background: #0a1120; background: radial-gradient(70vmax 55vmax at 50% 38%, #12223a, #050912 78%); }
+html body.mihrab[data-layout="arc"] .reader[data-kind="morning"] { background: radial-gradient(70vmax 55vmax at 50% 38%, #3b302d, #050912 78%); }
+html body.mihrab[data-layout="arc"] .reader[data-kind="evening"] { background: radial-gradient(70vmax 55vmax at 50% 38%, #27203a, #050912 78%); }
+html body.mihrab[data-layout="arc"] .reader[data-kind="fatwa"] { background: radial-gradient(70vmax 55vmax at 50% 38%, #0f2930, #050912 78%); }
 html body.mihrab.ov-full[data-layout="arc"] .star-btn * { animation-play-state: paused !important; }
 
 /* الإصدار ١٦٫١: شريط الساعة ومواقيت الأذان أسفل شاشة الإقامة (ثابت بلا حركة) */
@@ -256,3 +267,5 @@ html body.mihrab.portrait[data-layout="arc"] .ov-strip .os-p .num { font-size: 6
 html body.mihrab[data-layout="arc"] .ov-strip .os-t { display: flex; align-items: baseline; gap: .4vmin; white-space: nowrap; }
 html body.mihrab.portrait[data-layout="arc"] .ov-iqama .ov-strip { left: 3vmin; bottom: 18vmin; }
 html body.mihrab.portrait[data-layout="arc"] .overlay.ov-iqama { padding-bottom: 38vh; }
+/* الإصدار ١٦٫٢: زر النجمة في شاشة الآية والأذكار صغير في سطر العنوان، فلا يغطي زاوية البطاقة */
+html body.mihrab.reading[data-layout="arc"] .star-btn { top: 1.6vh; bottom: auto; width: 5.4vmin; height: 5.4vmin; }
