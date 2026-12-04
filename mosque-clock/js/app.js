@@ -237,13 +237,20 @@
 
   // ——— الشرائح ———
   var slideIdx = 0, lastSlide = 0, slideHold = 0;
+  // الإصدار ١٦٫٤: مصدر الذكر في الشريط قصير (الشريط ضيق): ما قبل النقطتين أو علامة الاقتباس، وإلا يُترك
+  function shortRef(r) {
+    r = String(r || "").trim();
+    if (r.length <= 34) return r;
+    var c = r.split(/\s*[:«]/)[0].replace(/[،,\s]+$/, "");
+    return c && c.length <= 34 ? c : "";
+  }
   function buildSlides(nowMin, t) {
     var list = [];
     var A = window.CLOCK_ADHKAR, QRx = window.ClockQuran;
     function adk(kind, listS, def) {
       var src = listS && listS.length ? listS : null;
       if (src || (A && QRx)) {
-        QRx.parseAdhkar(src || A[def]).forEach(function (x) { var tx = QRx.dhikrText(x); if (tx && !tx.quran && tx.text.length < 260) list.push({ kind: kind, text: tx.text + (x.n > 1 ? " (" + digits(x.n) + ")" : ""), ref: x.src }); });
+        QRx.parseAdhkar(src || A[def]).forEach(function (x) { var tx = QRx.dhikrText(x); if (tx && !tx.quran && tx.text.length < 260) list.push({ kind: kind, text: tx.text + (x.n > 1 ? " (" + digits(x.n) + ")" : ""), ref: shortRef(x.src) }); });
       } else C[def].forEach(function (x) { list.push({ kind: kind, text: x }); });
     }
     if (S.morningMode !== "off" && nowMin >= t.fajr && nowMin < t.dhuhr) adk("أذكار الصباح", S.adhkarMorningList, "morning");

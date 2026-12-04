@@ -9,7 +9,8 @@ const modes=[["1-رئيسية-نهار","10:15:00",1],["2-رئيسية-غروب"
 const sizes=[["تلفاز",960,540],["1080",1920,1080],["عمودي",540,960]];
 (async()=>{const b=await pw.chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--no-sandbox']});
 let bad=0;
-for(const old of [1,0])for(const [sn,W,H] of sizes)for(const [mn,t,r] of modes){
+const only=process.env.ONLY?new RegExp(process.env.ONLY):null; // ONLY="^(1|2)-" لإعادة فحص أوضاع بعينها
+for(const old of [1,0])for(const [sn,W,H] of sizes)for(const [mn,t,r] of modes){if(only&&!only.test(mn))continue;
  const p=await b.newPage({viewport:{width:W,height:H}});
  if(old)await p.route(/\.css(\?|$)/,async rt=>{const res=await rt.fetch();let x=await res.text();x=x.replace(/color-mix\(/g,'colormixunsupported(');await rt.fulfill({response:res,body:x,headers:{...res.headers(),'content-type':'text/css'}});});
  const errs=[];p.on('pageerror',e=>errs.push(e.message));
@@ -24,7 +25,7 @@ for(const old of [1,0])for(const [sn,W,H] of sizes)for(const [mn,t,r] of modes){
   // تداخل نصوص داخل الطبقة الظاهرة
   const root=cover[cover.length-1]||$('board');const els=[...root.querySelectorAll('*')].filter(e=>{if(!e.offsetParent&&getComputedStyle(e).position!=='fixed')return false;const cs=getComputedStyle(e);if(cs.visibility==='hidden'||+cs.opacity===0)return false;return [...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim());});
   const rr=e=>{const out=[];for(const n of e.childNodes)if(n.nodeType===3&&n.textContent.trim()){const g=document.createRange();g.selectNodeContents(n);for(const q of g.getClientRects())out.push(q);}if(!out.length)return null;const u={left:1e9,top:1e9,right:-1e9,bottom:-1e9};out.forEach(q=>{u.left=Math.min(u.left,q.left);u.top=Math.min(u.top,q.top);u.right=Math.max(u.right,q.right);u.bottom=Math.max(u.bottom,q.bottom);});u.width=u.right-u.left;u.height=u.bottom-u.top;return u;};
-  const R=els.map(e=>[e,e.getBoundingClientRect()]).filter(([e,r])=>r.width>2&&r.height>2);
+  const R=els.filter(e=>!e.closest('.marquee')).map(e=>[e,e.getBoundingClientRect()]).filter(([e,r])=>r.width>2&&r.height>2); // المرور الأفقي مقصوص داخل صندوقه عمداً
   let ov2=0;const ex=[];for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const [a,ra]=R[i],[c,rc]=R[j];if(a.contains(c)||c.contains(a))continue;const w=Math.min(ra.right,rc.right)-Math.max(ra.left,rc.left),h=Math.min(ra.bottom,rc.bottom)-Math.max(ra.top,rc.top);if(w>4&&h>4&&w*h>0.15*Math.min(ra.width*ra.height,rc.width*rc.height)){ov2++;if(ex.length<3)ex.push(a.textContent.trim().slice(0,15)+' × '+c.textContent.trim().slice(0,15));}}
   const tol=root.classList.contains('quiet')?Math.min(innerWidth,innerHeight)*0.02+2:2;const off=R.filter(([e,r])=>r.right>innerWidth+tol||r.left<-tol||r.bottom>innerHeight+tol||r.top<-tol).map(([e])=>e.textContent.trim().slice(0,15)).slice(0,3);
   if(ov2)issues.push('تداخل نصوص: '+ex.join(' | '));if(off.length)issues.push('خارج الشاشة: '+off.join(' | '));

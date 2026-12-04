@@ -109,6 +109,13 @@ if (C && ctx.CLOCK_DEFAULTS) {
   ok(fri.length >= 4, "الجمعة تظهر باسمها في التنبيهات (" + fri.length + ")");
 } else notes.push("لم تُحمَّل ملفات المواقيت لفحص التنبيهات");
 
+// الإصدار ١٦٫٤: أيقونة «قوس السماء» بكل الكثافات، والمتكيفة بخلفية السماء
+["mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi"].forEach(function (d) {
+  ok(["ic_launcher", "ic_launcher_round", "ic_launcher_foreground", "ic_launcher_background"].every(function (n) { return exists("android/app/src/main/res/mipmap-" + d + "/" + n + ".png"); }), "أيقونات " + d + " كاملة");
+});
+ok(/@mipmap\/ic_launcher_background/.test(fs.readFileSync(path.join(R, "android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml"), "utf8")), "الأيقونة المتكيفة بخلفية السماء المتدرجة");
+ok(exists("mosque-clock/tools/make-icons.js"), "مولّد الأيقونات محفوظ لإعادة الرسم");
+
 // ——— ترجمة Java فعلياً ———
 var jar = process.env.ANDROID_JAR || ["/root/asdk/platforms/android-36/android.jar", path.join(process.env.ANDROID_HOME || "/none", "platforms/android-36/android.jar")].filter(fs.existsSync)[0];
 if (jar && fs.existsSync(jar)) {
