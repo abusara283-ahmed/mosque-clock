@@ -9,7 +9,6 @@ import android.net.Uri;
 import android.os.Build;
 import android.provider.Settings;
 
-import androidx.core.content.FileProvider;
 
 import org.json.JSONObject;
 
@@ -115,7 +114,10 @@ final class Updater {
                 a.startActivity(p);
                 return;
             }
-            Uri uri = FileProvider.getUriForFile(a, a.getPackageName() + ".fileprovider", f);
+            // FileProvider عبر الانعكاس حتى يُترجم الكود مقابل android.jar وحده (كما في ClockBridge)
+            Uri uri = (Uri) Class.forName("androidx.core.content.FileProvider")
+                    .getMethod("getUriForFile", android.content.Context.class, String.class, File.class)
+                    .invoke(null, a, a.getPackageName() + ".fileprovider", f);
             Intent i = new Intent(Intent.ACTION_VIEW);
             i.setDataAndType(uri, "application/vnd.android.package-archive");
             i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);

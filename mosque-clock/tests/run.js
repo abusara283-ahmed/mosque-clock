@@ -1559,7 +1559,7 @@ console.log("٣٠. الإصدار ١٦٫٥: المقسوم والأذكار بع
   ok(/id="updCheck">البحث عن تحديث</.test(set) && /src="js\/update\.js"/.test(set) && sw.indexOf('"js/update.js"') > 0 && /data-k="updateUrl"/.test(set), "زر «البحث عن تحديث» في قسم التشغيل والتحديث");
   var J = path.join(D, "..", "android/app/src/main/");
   var up = fs.readFileSync(J + "java/om/mosque/clock/Updater.java", "utf8"), br = fs.readFileSync(J + "java/om/mosque/clock/ClockBridge.java", "utf8");
-  ok(/startsWith\("https:\/\/"\)/.test(up) && /PackageInstaller/.test(up) && /isDeviceOwnerApp/.test(up) && /FileProvider/.test(up), "المثبّت: https فقط، بصمت لمالك الجهاز وإلا بشاشة التثبيت");
+  ok(/startsWith\("https:\/\/"\)/.test(up) && /PackageInstaller/.test(up) && /isDeviceOwnerApp/.test(up) && /androidx\.core\.content\.FileProvider/.test(up), "المثبّت: https فقط، بصمت لمالك الجهاز وإلا بشاشة التثبيت");
   ok(/installUpdate/.test(br) && /updateState/.test(br) && /appVersion\(\)/.test(br), "الجسر: إصدار التطبيق والتثبيت وحالته");
   ok(/REQUEST_INSTALL_PACKAGES/.test(fs.readFileSync(J + "AndroidManifest.xml", "utf8")) && /REQUEST_INSTALL_PACKAGES"[^>]*tools:node="remove"/.test(fs.readFileSync(path.join(D, "..", "android/app/src/play/AndroidManifest.xml"), "utf8")), "صلاحية تثبيت التحديثات في النسخة المباشرة فقط (لا في نسخة المتجر)");
   ok(/MY_PACKAGE_REPLACED/.test(fs.readFileSync(J + "AndroidManifest.xml", "utf8")), "الساعة تعود وحدها بعد التحديث");
