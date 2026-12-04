@@ -1564,7 +1564,67 @@ console.log("٣٠. الإصدار ١٦٫٥: المقسوم والأذكار بع
   ok(/REQUEST_INSTALL_PACKAGES/.test(fs.readFileSync(J + "AndroidManifest.xml", "utf8")) && /REQUEST_INSTALL_PACKAGES"[^>]*tools:node="remove"/.test(fs.readFileSync(path.join(D, "..", "android/app/src/play/AndroidManifest.xml"), "utf8")), "صلاحية تثبيت التحديثات في النسخة المباشرة فقط (لا في نسخة المتجر)");
   ok(/MY_PACKAGE_REPLACED/.test(fs.readFileSync(J + "AndroidManifest.xml", "utf8")), "الساعة تعود وحدها بعد التحديث");
   var wf = fs.readFileSync(path.join(D, "..", ".github/workflows/android.yml"), "utf8");
-  ok(/MC_VERSION_NAME=16\.5\./.test(wf) && /1650 \+ GITHUB_RUN_NUMBER/.test(wf), "رقم الإصدار ١٦٫٥ ورمز إصدار أعلى من ١٦٫٤");
+  ok(/MC_VERSION_NAME=16\.[5-9]\./.test(wf) && /1[6-9][5-9]0 \+ GITHUB_RUN_NUMBER/.test(wf), "رقم الإصدار ١٦٫٥ فأحدث ورمز إصدار أعلى من ١٦٫٤");
+})();
+
+// ٣١. الإصدار ١٦٫٦
+console.log("٣١. الإصدار ١٦٫٦: الشريط في التذييل وحده، وسطر الآية، والإطارات الزخرفية");
+(function () {
+  var vm = require("vm"), D = path.join(__dirname, "..");
+  function rd(f) { return fs.readFileSync(path.join(D, f), "utf8"); }
+  var noCmt = function (t) { return t.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, ""); };
+  var idx = rd("index.html"), app = rd("js/app.js"), css = rd("css/footer.css"), set = rd("settings.html"), sw = rd("sw.js");
+  // التذييل
+  var foot = idx.slice(idx.indexOf('<footer class="band">'), idx.indexOf("</footer>"));
+  ok(/id="ticker"/.test(foot) && (idx.match(/id="ticker"/g) || []).length === 1, "الشريط المتحرك في التذييل وحده");
+  ok(idx.indexOf('id="ticker"') > idx.indexOf('<footer class="band">'), "لا شريط في رأس الشاشة");
+  ok(/body:not\(\.foot-slides\) #board > \.band > \.slide \{ display: none !important; \}/.test(css) && /S\.footSlides === true/.test(app), "لا شرائح في التذييل (الآية في سطرها)");
+  var T = require(path.join(D, "js/ticker.js"));
+  var H = [{ text: "ح١", ref: "متفق عليه" }, { text: "ح٢" }, { text: "ح٣" }, { text: "ح٤" }];
+  var A = [{ id: 1, kind: "info", text: "أ" }, { id: 2, kind: "info", text: "ب" }, { id: 3, kind: "info", text: "ج" }, { id: 4, kind: "lesson", text: "د" }];
+  var mx = T.withHadith(A, H, "mix", 2, 0).map(function (x) { return x.kind; });
+  ok(mx.join() === "info,info,hadith,info,lesson,hadith", "حديث بعد كل إعلانين (" + mx.join() + ")");
+  ok(T.withHadith([], H, "mix", 2, 0).length === 3 && T.withHadith([], H, "mix", 2, 0).every(function (x) { return x.kind === "hadith"; }), "بلا إعلانات: ثلاثة أحاديث فلا يبقى التذييل فارغاً");
+  ok(T.withHadith(A, H, "ann", 2, 0).length === 4, "خيار «الإعلانات فقط»");
+  ok(T.withHadith(A, H, "hadith", 2, 0).every(function (x) { return x.kind === "hadith"; }), "خيار «الأحاديث فقط»");
+  ok(T.withHadith([{ id: 9, kind: "urgent", text: "عاجل" }], H, "mix", 2, 0).length === 1, "العاجل وحده في الشريط");
+  ok(T.withHadith([], H, "mix", 2, 1)[0].text !== T.withHadith([], H, "mix", 2, 0)[0].text, "الأحاديث تتبدّل مع الوقت");
+  ok(/«ح١» \(متفق عليه\)/.test(T.withHadith([], H, "mix", 2, 0)[0].text), "الحديث بين علامتي تنصيص ومعه مصدره");
+  var cctx = { console: console }; cctx.window = cctx; vm.createContext(cctx); vm.runInContext(rd("js/content.js"), cctx);
+  ok(cctx.CLOCK_CONTENT.ahadith.length >= 19 && cctx.CLOCK_CONTENT.ahadith.every(function (h) { return h.text && h.ref; }), "أحاديث الشريط: " + cctx.CLOCK_CONTENT.ahadith.length + " حديثاً، لكل منها مصدر");
+  ok(/ClockTicker\.withHadith\(list, C\.ahadith, S\.tickerContent, S\.tickerHadithEvery/.test(app), "الشاشة تخلط الأحاديث بالإعلانات حسب الإعداد");
+  // سطر الآية
+  var qctx = { console: console }; qctx.window = qctx; vm.createContext(qctx);
+  vm.runInContext(rd("data/quran/quran.js"), qctx); vm.runInContext(rd("js/quran.js"), qctx); vm.runInContext(rd("js/verse.js"), qctx);
+  var VR = qctx.ClockVerse, VL = VR.list();
+  ok(VL.length === VR.REFS.length && VL.length >= 40, "سطر الآية: " + VL.length + " آية مختارة من المصحف");
+  ok(VL.every(function (v) { return v.text && v.ref && !/[۞۩]/.test(v.text); }), "كل آية بنصها واسم سورتها ورقمها، بلا علامات الأحزاب والسجدة");
+  var p186 = VR.prefixes(VL.filter(function (v) { return /١٨٦$/.test(v.ref); })[0].text);
+  ok(p186.length === 3 && /[\u06D6-\u06DB]$/.test(p186[1]) && p186[1].length > p186[2].length, "القطع عند علامات الوقف: الآية كاملة ثم الأطول فالأقصر");
+  var ch = VR.choose("ابدأ ۖ ثم أكمل ۚ ثم انتهى", function (t, sc) { return t.length * sc <= 12; });
+  ok(ch && ch.cut && /[\u06D6-\u06DB]$/.test(ch.text) && ch.text.length < "ابدأ ۖ ثم أكمل ۚ ثم انتهى".length, "إن لم تتسع الآية تُعرض حتى علامة وقف (" + (ch && ch.text) + ")");
+  ok(VR.choose("نص طويل جداً بلا وقف", function () { return false; }) === null, "لا جزء مناسباً: تُتخطى الآية");
+  var ch2 = VR.choose("قصيرة", function (t, sc) { return sc <= 0.85; });
+  ok(ch2 && ch2.scale === 0.85 && !ch2.cut, "يصغر الخط أولاً قبل القطع");
+  ok(VR.choose("كلمة", function (t, sc) { return sc < 0.7; }) === null, "الخط لا يصغر عن ٧٠٪");
+  ok(VR.indexAt(0, 60, 10) !== VR.indexAt(60000, 60, 10) && VR.indexAt(1000, 60, 10) === VR.indexAt(59000, 60, 10), "تتبدّل الآية كل دقيقة (افتراضياً)");
+  ok(VR.indexAt(0, 120, 10) === VR.indexAt(110000, 120, 10), "المدة قابلة للتعديل");
+  var Dd = W.ClockConfig.load();
+  ok(Dd.verseLine === true && Dd.verseSeconds === 60 && Dd.tickerContent === "mix" && Dd.tickerHadithEvery === 2 && Dd.cardFrame === "islamic", "افتراضيات ١٦٫٦");
+  ok(/id="verseLine"/.test(idx) && /data-k="verseLine"/.test(set) && /data-k="verseSeconds"/.test(set) && /data-k="tickerContent"/.test(set) && /data-k="cardFrame"/.test(set), "الإعدادات: الآية ومدتها ومحتوى الشريط والإطار");
+  ok(/kh-before \.verse-line/.test(css) && /ClockVerse\.tick\(S, d\.getTime\(\), !!st\)/.test(app), "الآية تختفي وقت الأذان والإقامة والصلاة");
+  ok(/white-space: nowrap; overflow: hidden/.test(css.replace(/\s+/g, " ")), "الآية سطر واحد لا يلتف");
+  // الإطارات
+  var Fr = require(path.join(D, "js/frames.js"));
+  var m = Fr.shapes(300, 200), c = Fr.shapes(1080, 138);
+  ok(m.kind === "mihrab" && c.kind === "cartouche", "البطاقة العالية محراب، والصف العريض خرطوشة");
+  ok([m.outer, m.inner, m.orn, c.outer, c.inner, c.orn].every(function (d) { return /^M[\d. -]+/.test(d) && !/NaN|undefined/.test(d); }), "مسارات الإطارات سليمة");
+  ok((Fr.star8(0, 0, 10).match(/[ML]/g) || []).length === 16, "النجمة الثمانية بستة عشر رأساً");
+  ok(/ClockFrames\.draw\(S\)/.test(app) && /pfGold/.test(rd("js/frames.js")), "الإطار يُرسم بمقاس كل بطاقة بعد بنائها");
+  // المتصفح القديم والعمل بلا إنترنت
+  ["js/verse.js", "js/frames.js", "css/footer.css"].forEach(function (f) { ok(sw.indexOf('"' + f + '"') > 0, f + " يعمل بلا إنترنت"); });
+  ok(!/=>|\blet\b|\bconst\b|`|\?\.|\?\?/.test(noCmt(rd("js/verse.js") + rd("js/frames.js") + rd("js/ticker.js"))), "بلا صيغ جافاسكربت حديثة");
+  ok(!/color-mix|:has\(/.test(css.replace(/\/\*[\s\S]*?\*\//g, "")), "بلا color-mix ولا :has");
 })();
 
 console.log("\n" + notes.join("\n"));

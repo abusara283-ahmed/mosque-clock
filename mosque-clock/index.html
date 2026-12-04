@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="css/v14.css">
   <link rel="stylesheet" href="css/arc.css">
   <link rel="stylesheet" href="css/split.css">
+  <link rel="stylesheet" href="css/footer.css">
 </head>
 <body class="mihrab" data-palette="night" data-layout="arc">
   <div id="bg" aria-hidden="true"><div class="bg-layer"></div><div class="bg-layer"></div><div class="bg-dim"></div></div>
@@ -65,7 +66,6 @@
         <div class="ev-body"><div class="ev-title" id="evTitle"></div><div class="ev-sub" id="evSub"></div></div>
         <div class="ev-when"><div class="ev-time" id="evTime"></div><div class="ev-left" id="evLeft"></div></div>
       </div>
-      <div class="ticker" id="ticker" hidden><span class="tag" data-i18n="ann">إعلان</span><span class="msg" id="tickerMsg"></span></div>
     </header>
 
     <div class="clock-box" id="clockBox" data-style="digital">
@@ -85,6 +85,9 @@
       <div class="hero-at"><span id="heroAt"></span><span class="dot">✦</span><span id="heroIq"></span></div>
     </div>
 
+    <!-- الإصدار ١٦٫٦: سطر آية واحد تحت الساعة وفوق المواقيت (js/verse.js يضعه في مكانه حسب التوزيعة) -->
+    <div class="verse-line" id="verseLine" hidden><span class="vl-text"></span><span class="vl-ref"></span></div>
+
     <section class="prayers" id="prayers"></section>
 
     <footer class="band">
@@ -98,6 +101,8 @@
         <div class="slide-text" id="slideText"></div>
         <div class="slide-ref" id="slideRef"></div>
       </aside>
+      <!-- الإصدار ١٦٫٦: شريط الإعلانات والأحاديث في التذييل وحده -->
+      <div class="ticker" id="ticker" hidden><span class="tag" data-i18n="ann">إعلان</span><span class="msg" id="tickerMsg"></span></div>
     </footer>
   </main>
 
@@ -167,6 +172,8 @@
   <script src="js/events.js"></script>
   <script src="js/timesync.js"></script>
   <script src="js/ticker.js"></script>
+  <script src="js/verse.js"></script>
+  <script src="js/frames.js"></script>
   <script src="js/announcements.js"></script>
   <script src="js/feed.js"></script>
   <script src="js/vendor/qrcode.js"></script>

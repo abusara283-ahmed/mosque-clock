@@ -183,6 +183,7 @@
         '<div class="adhan">' + fmtMin(adhan, true) + "</div>" + iq + "</div>";
     }).join("");
     if (refocus) { var fj = $("prayers").querySelector("[data-tap=fajr]"); if (fj) fj.focus(); }
+    if (window.ClockFrames) ClockFrames.draw(S); // الإصدار ١٦٫٦: إطارات زخرفية بمقاس البطاقات
   }
 
   function inRamadan(d) {
@@ -346,11 +347,15 @@
         list.unshift({ id: "lesson-" + ev.id, kind: "lesson", label: "درس", priority: 2,
           text: "يبدأ " + ev.title + (ev.person ? " للشيخ " + ev.person : "") + " " + (ev.when ? ev.when + " " : "") + "الساعة " + fmtMinText(Math.round(ev.at / 60)) });
     });
+    // الإصدار ١٦٫٦: الأحاديث بين الإعلانات (وحدها إن لم توجد إعلانات)، وتتبدّل كل ١٠ دقائق
+    if (window.ClockTicker && ClockTicker.withHadith && S.tickerEnabled !== false)
+      list = ClockTicker.withHadith(list, C.ahadith, S.tickerContent, S.tickerHadithEvery, Math.floor(d.getTime() / 6e5));
     if (!list.length) { tk.hidden = true; tickerTxt = ""; tickerSig = ""; return; }
     tk.hidden = false;
     var tone = ClockTicker.tone(list);
     tk.dataset.tone = tone;
-    tk.querySelector(".tag").textContent = tone === "urgent" ? "عاجل" : tone === "mourn" ? "تعزية" : "إعلانات";
+    var onlyHadith = list.every(function (x) { return x.kind === "hadith"; });
+    tk.querySelector(".tag").textContent = tone === "urgent" ? "عاجل" : tone === "mourn" ? "تعزية" : onlyHadith ? "حديث شريف" : "إعلانات";
     var sig = JSON.stringify(list) + "|" + S.tickerSpeed + "|" + S.tickerDir + "|" + S.tickerAlways + "|" + innerWidth + "x" + innerHeight;
     if (sig === tickerSig) return;
     tickerSig = sig;
@@ -362,7 +367,7 @@
       var run = document.createElement("span"); run.className = "run";
       for (var r = 0; r < (reps || 1); r++) list.forEach(function (it, i) {
         var el = document.createElement("span"); el.className = "tk-item k-" + it.kind;
-        var dup = it.kind === "urgent" && tone === "urgent" || it.text.indexOf(it.label) === 0;
+        var dup = it.kind === "urgent" && tone === "urgent" || it.text.indexOf(it.label) === 0 || onlyHadith;
         if (!dup && (list.length > 1 || it.kind !== "info")) { var b = document.createElement("i"); b.textContent = it.label; el.appendChild(b); }
         el.appendChild(document.createTextNode(it.text));
         run.appendChild(el);
@@ -944,7 +949,10 @@
 
     // الشرائح (لا تُبدَّل لحظة تبدّل الدقيقة كي لا تتزاحم الحركتان)
     var quiet = d.getSeconds() >= 58 || d.getSeconds() <= 1;
-    if (S.showSlides && !st && !quiet && !calmAfter && (!lastSlide || Date.now() - lastSlide >= Math.max(S.slideSeconds * 1000, slideHold))) {
+    // الإصدار ١٦٫٦: التذييل للشريط المتحرك وحده، والآية في سطرها تحت الساعة؛ الشرائح القديمة لا تُعرض
+    if (window.ClockVerse) ClockVerse.tick(S, d.getTime(), !!st);
+    if (window.ClockFrames && d.getSeconds() % 2 === 0) ClockFrames.draw(S);
+    if (S.showSlides && S.footSlides === true && !st && !quiet && !calmAfter && (!lastSlide || Date.now() - lastSlide >= Math.max(S.slideSeconds * 1000, slideHold))) {
       var list = buildSlides(nowMin, t);
       slideHold = 0;
       if (list.length) slideHold = showSlide(list[slideIdx++ % list.length]) || 0;

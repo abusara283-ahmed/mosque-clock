@@ -1,0 +1,64 @@
+/* الإصدار ١٦٫٦
+ * ١. التذييل: شريط متحرك واحد للإعلانات والأحاديث، في كل التوزيعات (لا شرائح ولا شريط علوي)
+ * ٢. سطر الآية: سطر واحد ثابت تحت الساعة وفوق المواقيت
+ * ٣. إطارات البطاقات المستوحاة من العمارة الإسلامية (js/frames.js يرسمها بمقاس كل بطاقة)
+ * بلا color-mix ولا :has (متصفح التلفاز القديم).
+ */
+
+/* ——— ١. التذييل ——— */
+body:not(.foot-slides) #board > .band > .slide { display: none !important; }
+#board > .band > .ticker {
+  zoom: 1; width: 100%; margin: 0; border-radius: 1.2vh; font-size: 3.1vh; padding: .7vh 1.6vh; gap: 1.6vh;
+  background: linear-gradient(90deg, rgba(10,14,28,.72), rgba(24,26,38,.82), rgba(10,14,28,.72));
+  color: #f6efdc; border: 1px solid rgba(236,196,111,.35); font-weight: 600;
+}
+#board > .band > .ticker .tag { color: #0a0f1c; background: linear-gradient(100deg, #f3d791, #e0b45e); border-color: transparent; font-weight: 800; font-size: 2.2vh; }
+#board > .band > .ticker .msg.scroll { -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); }
+.tk-item.k-hadith i { background: rgba(236,196,111,.16); border-color: rgba(236,196,111,.7); color: #f3d791; }
+.tk-item.k-hadith { font-family: var(--font-text); font-weight: 400; font-size: 1.08em; }
+html body.mihrab[data-layout="arc"] #board > .band { padding-top: .8vmin; }
+html body.mihrab.portrait #board > .band > .ticker { font-size: 2.3vh; padding: .6vh 1.2vh; }
+html body.mihrab.portrait #board > .band > .ticker .tag { font-size: 1.7vh; }
+/* الشريط الفاتح على الخلفية العاجية في المقسوم */
+html body.mihrab.lay-split.bg-light #board > .band > .ticker { background: rgba(255,250,240,.88); color: #3b2a14; border-color: rgba(150,105,40,.45); }
+html body.mihrab.lay-split.bg-light .tk-item.k-hadith i { color: #7a5418; background: rgba(150,105,40,.12); }
+
+/* ——— ٢. سطر الآية ——— */
+.verse-line { --vl-size: 3.3vh; display: flex; align-items: baseline; justify-content: center; gap: 1.4vh; width: 100%; min-width: 0; max-width: 100%;
+  color: #f6efdc; transition: opacity .45s ease; }
+.verse-line[hidden] { display: none !important; }
+.verse-line.vl-out { opacity: 0; }
+.verse-line .vl-text { font-family: "QuranFont", var(--font-text); font-size: var(--vl-size); line-height: 1.75; white-space: nowrap; overflow: hidden;
+  min-width: 0; flex: 0 1 auto; text-align: center; color: #fff6dc; }
+.verse-line .vl-ref { flex: none; font-size: calc(var(--vl-size) * .5); color: var(--gold, #e3bd6b); white-space: nowrap; opacity: .9; }
+html body.mihrab[data-layout="arc"]:not(.lay-split) #arcCenter .verse-line { --vl-size: calc(2.6vh * var(--vl-scale, 1)); margin-top: calc(2px * var(--arc-s, 1)); }
+html body.mihrab.portrait[data-layout="arc"]:not(.lay-split) #arcCenter .verse-line { --vl-size: 2.2vh; }
+html body.mihrab.lay-split .split-side .verse-line { --vl-size: 3.2vh; margin: .4vh 0 1vh; }
+html body.mihrab.lay-split.portrait .split-side .verse-line { --vl-size: 2.4vh; margin: .2vh 0 .8vh; }
+html body.mihrab.lay-split.bg-light .verse-line .vl-text { color: #3b2a14; }
+html body.mihrab.lay-split.bg-light .verse-line .vl-ref { color: #8a5f1c; }
+/* لا آية أثناء الأذان والإقامة والصلاة */
+body.kh-before .verse-line, body.kh-prayer .verse-line, body.kh-quiet .verse-line { visibility: hidden; }
+
+/* ——— ٣. إطارات البطاقات ——— */
+body.pframe #prayers .p { background: transparent !important; box-shadow: none !important; border-color: transparent !important; position: relative; isolation: isolate;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+body.pframe #prayers .p > .p-frame { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; overflow: visible; }
+.p-frame .pf-fill { fill: rgba(6,12,32,.58); stroke: none; }
+.p-frame .pf-line { fill: none; stroke: rgba(236,196,111,.55); stroke-width: 1.6; }
+.p-frame .pf-in { fill: none; stroke: rgba(236,196,111,.28); stroke-width: 1; }
+.p-frame .pf-orn { fill: rgba(236,196,111,.6); stroke: none; }
+body.pframe #prayers .p.is-next .pf-fill { fill: url(#pfGold); }
+body.pframe #prayers .p.is-next .pf-line { stroke: #f0cd7d; stroke-width: 2.4; }
+body.pframe #prayers .p.is-next .pf-in { stroke: rgba(240,205,125,.55); }
+body.pframe #prayers .p.is-next .pf-orn { fill: #f3d791; }
+body.pframe #prayers .p.is-cur .pf-fill { fill: rgba(95,207,154,.16); }
+body.pframe #prayers .p.is-cur .pf-line { stroke: var(--cur-color, #5fcf9a); stroke-width: 2.4; }
+body.pframe #prayers .p.is-cur .pf-in { stroke: var(--cur-color, #5fcf9a); stroke-opacity: .45; }
+body.pframe #prayers .p.is-cur .pf-orn { fill: var(--cur-color, #5fcf9a); }
+body.pframe #prayers .p.done .p-frame { opacity: .7; }
+html body.mihrab.lay-split.bg-light.pframe .p-frame .pf-fill { fill: rgba(255,250,240,.82); }
+html body.mihrab.lay-split.bg-light.pframe .p-frame .pf-line { stroke: rgba(150,105,40,.6); }
+html body.mihrab.lay-split.bg-light.pframe .p-frame .pf-in { stroke: rgba(150,105,40,.3); }
+html body.mihrab.lay-split.bg-light.pframe .p-frame .pf-orn { fill: rgba(150,105,40,.6); }
+html body.mihrab.lay-split.bg-light.pframe #prayers .p.is-next .pf-fill { fill: rgba(240,205,125,.55); }

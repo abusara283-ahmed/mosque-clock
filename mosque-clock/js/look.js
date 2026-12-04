@@ -58,6 +58,7 @@
       var arc = window.ClockSkyArc && ClockSkyArc.ensure();
       if (arc) { arc.center.appendChild(box); arc.center.appendChild(hero); ClockSkyArc.reset(); }
     }
+    if (window.ClockVerse) ClockVerse.place(on); // الإصدار ١٦٫٦: سطر الآية يتبع الساعة
   }
   function apply(s) {
     S = s;

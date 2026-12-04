@@ -10,7 +10,7 @@
 (function (root) {
   var KINDS = {
     info: { name: "إعلان" }, alert: { name: "تنبيه" }, dua: { name: "دعاء" },
-    lesson: { name: "درس" }, condolence: { name: "تعزية" }, obituary: { name: "وفاة" }, urgent: { name: "عاجل" }
+    lesson: { name: "درس" }, condolence: { name: "تعزية" }, obituary: { name: "وفاة" }, urgent: { name: "عاجل" }, hadith: { name: "حديث" }
   };
   function pad(n) { return String(n).padStart(2, "0"); }
   function dayStr(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
@@ -66,6 +66,27 @@
     return out;
   }
 
+  // الإصدار ١٦٫٦: الأحاديث في الشريط بين الإعلانات. mode: mix (حديث بعد كل «every» إعلانات) | ann | hadith
+  // بلا إعلانات يعرض الشريط ثلاثة أحاديث فلا يبقى التذييل فارغاً. seed يدوّر الأحاديث (يتغير كل ١٠ دقائق).
+  function withHadith(list, ahadith, mode, every, seed) {
+    list = (list || []).slice(); ahadith = ahadith || [];
+    mode = mode || "mix";
+    if (mode === "ann" || !ahadith.length) return list;
+    var urgent = list.some(function (x) { return x.kind === "urgent"; });
+    if (urgent) return list; // العاجل وحده في الشريط حتى ينتهي
+    var start = ((+seed || 0) % ahadith.length + ahadith.length) % ahadith.length, k = 0;
+    function next() {
+      var h = ahadith[(start + k++) % ahadith.length];
+      return { id: "hadith-" + ((start + k - 1) % ahadith.length), kind: "hadith", label: KINDS.hadith.name, text: "«" + h.text + "»" + (h.ref ? " (" + h.ref + ")" : ""), priority: 1 };
+    }
+    if (mode === "hadith" || !list.length) { var o = []; for (var i = 0; i < Math.min(3, ahadith.length); i++) o.push(next()); return o; }
+    every = Math.max(1, Math.min(10, Math.round(+every || 2)));
+    var out = [];
+    list.forEach(function (it, i) { out.push(it); if ((i + 1) % every === 0) out.push(next()); });
+    if (list.length < every) out.push(next());
+    return out;
+  }
+
   // مدة دورة الحركة بالثواني: عرض النص ÷ السرعة (نسبة من عرض الشاشة في الثانية)
   var SPEEDS = { slow: 4, normal: 6, fast: 9 };
   function duration(textWidth, screenWidth, speed) {
@@ -81,7 +102,7 @@
     return "";
   }
 
-  var api = { KINDS: KINDS, isActive: isActive, inTicker: inTicker, onScreen: onScreen, items: items, duration: duration, tone: tone, kindOf: kindOf, SPEEDS: SPEEDS };
+  var api = { withHadith: withHadith, KINDS: KINDS, isActive: isActive, inTicker: inTicker, onScreen: onScreen, items: items, duration: duration, tone: tone, kindOf: kindOf, SPEEDS: SPEEDS };
   root.ClockTicker = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);
