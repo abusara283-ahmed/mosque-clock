@@ -1069,7 +1069,7 @@
           try { localStorage.setItem(LAST, String(Date.now())); } catch (e) {}
           found = r.ok && r.newer ? r.info : null;
           say(r.msg, r.ok ? (r.newer ? "off" : "on") : "off");
-          ins.hidden = !found || !ClockUpdate.available() || (cur && cur.canInstall === false);
+          ins.hidden = !found || !ClockUpdate.available() || (cur && cur.flavor === "play"); // الإصدار ١٦٫٦: لا نخفي الزر لنقص إذن التثبيت، فالزر نفسه يفتح شاشة الإذن
           notes.hidden = !found || !found.notes; notes.textContent = found ? found.notes : "";
           badge(!!found);
           return r;

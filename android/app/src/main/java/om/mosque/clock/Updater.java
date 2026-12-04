@@ -108,7 +108,7 @@ final class Updater {
         try {
             if (deviceOwner(a)) { silent(a, f); return; }
             if (Build.VERSION.SDK_INT >= 26 && !a.getPackageManager().canRequestPackageInstalls()) {
-                set("permission", "اسمح لساعة المسجد بتثبيت التحديثات، ثم اضغط «البحث عن تحديث» مرة أخرى", 100);
+                set("permission", "اسمح لساعة المسجد بتثبيت التحديثات، ثم ارجع واضغط «تنزيل التحديث وتثبيته» مرة أخرى", 100);
                 Intent p = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + a.getPackageName()));
                 p.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 a.startActivity(p);

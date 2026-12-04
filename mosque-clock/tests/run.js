@@ -1578,6 +1578,10 @@ console.log("٣١. الإصدار ١٦٫٦: الشريط في التذييل و�
   var foot = idx.slice(idx.indexOf('<footer class="band">'), idx.indexOf("</footer>"));
   ok(/id="ticker"/.test(foot) && (idx.match(/id="ticker"/g) || []).length === 1, "الشريط المتحرك في التذييل وحده");
   ok(idx.indexOf('id="ticker"') > idx.indexOf('<footer class="band">'), "لا شريط في رأس الشاشة");
+  // زر «تنزيل التحديث وتثبيته» يظهر حتى قبل منح إذن التثبيت (الزر نفسه يفتح شاشة الإذن)، ويُخفى في نسخة المتجر فقط
+  var upd = rd("js/update.js");
+  ok(!/canInstall\s*===\s*false/.test(noCmt(set)) && /cur\.flavor\s*===\s*"play"/.test(set), "زر التحديث لا يختفي لنقص إذن التثبيت");
+  ok(!/canInstall\s*===\s*false/.test(noCmt(upd)) && /flavor\s*===\s*"play"/.test(upd), "التثبيت يُرفض لنسخة المتجر فقط");
   ok(/body:not\(\.foot-slides\) #board > \.band > \.slide \{ display: none !important; \}/.test(css) && /S\.footSlides === true/.test(app), "لا شرائح في التذييل (الآية في سطرها)");
   var T = require(path.join(D, "js/ticker.js"));
   var H = [{ text: "ح١", ref: "متفق عليه" }, { text: "ح٢" }, { text: "ح٣" }, { text: "ح٤" }];

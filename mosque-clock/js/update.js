@@ -58,7 +58,7 @@
     var b = bridge();
     if (!b || !b.installUpdate) { if (onState) onState({ step: "error", msg: "التثبيت متاح في تطبيق أندرويد فقط" }); return false; }
     var c = appVer();
-    if (c && c.canInstall === false) { if (onState) onState({ step: "error", msg: "نسخة المتجر تُحدَّث من Google Play" }); return false; }
+    if (c && c.flavor === "play") { if (onState) onState({ step: "error", msg: "نسخة المتجر تُحدَّث من Google Play" }); return false; }
     b.installUpdate(apk);
     var n = 0, t = setInterval(function () {
       var s = state() || {};
