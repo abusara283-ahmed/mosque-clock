@@ -1451,6 +1451,36 @@ console.log("٢٨. الأذكار والفتاوى من ملف، والقوال�
   ok(/Toast\.makeText\(a, msg/.test(fs1), "رسالة بمكان الملف بعد الحفظ");
 })();
 
+// ٢٩. الإصدار ١٦٫٥: شعار «مواقيت» في الأيقونة وداخل التطبيق
+console.log("٢٩. شعار «مواقيت»: الأيقونة ومواضعه في الصفحات (الإصدار ١٦٫٥)");
+(function () {
+  var D = path.join(__dirname, ".."), B = require(path.join(D, "tools/brand.js"));
+  function rd(f) { return fs.readFileSync(path.join(D, f), "utf8"); }
+  var light = B.mark("light"), dark = B.mark("dark"), css = B.mark("css");
+  ok(/#2f3a6b/.test(light) && /#c8955c/.test(light), "النسخة الأصلية: كحلي وذهبي");
+  ok(!/#2f3a6b/.test(dark) && /#f3ecdc/.test(dark), "نسخة الخلفية الداكنة لا تستعمل الكحلي (تباين ضعيف على الداكن)");
+  ok(/currentColor/.test(css) && !/fill="var\(|stroke="var\(/.test(css), "نسخة الصفحات تأخذ لون النص، والذهبي في style لا في سمة SVG");
+  var inl = B.inline("x");
+  ok(/^<svg class="x" viewBox="[\d .-]+" aria-hidden="true">/.test(inl) && !/\n/.test(inl), "العلامة المضمّنة سطر واحد ومخفية عن قارئ الشاشة");
+  ["start.html", "error.html", "settings.html", "m.html", "remote.html"].forEach(function (f) {
+    var h = rd(f), blocks = h.match(/<!--brand-mark:[\w-]+-->[\s\S]*?<!--\/brand-mark-->/g) || [];
+    ok(blocks.length > 0 && blocks.every(function (b) { return /<svg class=/.test(b); }), f + ": الشعار مرسوم في موضعه (tools/make-icons.js)");
+  });
+  ok(/<h1>مواقيت<\/h1>/.test(rd("start.html")), "صفحة البداية: الشعار والاسم");
+  ok(/data-tab="system" class="about"/.test(rd("settings.html")), "الإعدادات: بطاقة «حول» في تبويب النظام وحده");
+  ok(!/brand-mark/.test(rd("index.html")), "شاشة الساعة نفسها بلا شعار التطبيق (لا تزاحم المواقيت)");
+  var m = rd("m.html"); ok(/id="star" class="star"><!--brand-mark:bm-->/.test(m), "الجوال: الشعار بدل النجمة حين لا يكون للمسجد شعار");
+  var icon = rd("icons/icon.svg"); ok(/viewBox="0 0 512 512"/.test(icon) && !/<text/.test(icon), "أيقونة الويب: العلامة وحدها بلا كتابة");
+  function size(f) { var b = fs.readFileSync(f); return [b.readUInt32BE(16), b.readUInt32BE(20)]; }
+  var RES = path.join(D, "..", "android/app/src/main/res/");
+  [["mdpi", 1], ["hdpi", 1.5], ["xhdpi", 2], ["xxhdpi", 3], ["xxxhdpi", 4]].forEach(function (d) {
+    var a = size(RES + "mipmap-" + d[0] + "/ic_launcher.png"), fg = size(RES + "mipmap-" + d[0] + "/ic_launcher_foreground.png");
+    ok(a[0] === 48 * d[1] && fg[0] === 108 * d[1], "أيقونة أندرويد " + d[0] + " بمقاسها");
+  });
+  ok(size(RES + "drawable/banner.png").join("x") === "320x180", "بطاقة Android TV بمقاس 320×180");
+  ok(fs.existsSync(path.join(D, "icons/logo-light.png")) && fs.existsSync(path.join(D, "icons/logo-dark.png")), "الشعار الكامل بنسختيه للطباعة");
+})();
+
 console.log("\n" + notes.join("\n"));
 console.log("\nالنتيجة: " + pass + " ناجح، " + fail + " فاشل");
 process.exit(fail ? 1 : 0);
