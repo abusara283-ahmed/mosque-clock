@@ -83,6 +83,7 @@ const toast = p => p.textContent('#toast');
       remoteInfo: function () { return JSON.stringify({ enabled: true, urls: ['http://192.168.1.20:8787'], pin: '4821' }); }
     };
   }, 960, 540);
+  ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'صفحة الإعدادات لا تتجاوز عرض شاشة التلفاز 960 (لا إزاحة أفقية)');
   let gotDownload = false; p.on('download', () => { gotDownload = true; });
   await p.click('#fatwaTplBtn'); await p.waitForTimeout(400);
   let sv = await p.evaluate(() => window.__saved);
