@@ -78,7 +78,7 @@ ok(/SECRET = \{ "alertUrl" \}/.test(rsrv) && /json\(out, 200, publicSettingsJson
 ok(/remoteSettings\(\) \{ return rs\(\)\.settingsJson\(\); \}/.test(bridge), "الشاشة نفسها تقرأ الإعدادات كاملة عبر الجسر");
 ok(/\+\+f\[0\] >= 5/.test(rsrv) && /globalCount >= 30/.test(rsrv) && /json\(out, 429/.test(rsrv) && /MessageDigest\.isEqual/.test(rsrv), "حدّ لمحاولات الرمز السري (٥ أخطاء = إيقاف يتضاعف) ومقارنة ثابتة الزمن");
 ok(/"1"\.equals\(h\.get\("_loop"\)\)/.test(rsrv), "الإعداد الأول بلا رمز من الجهاز نفسه فقط، لا من الشبكة");
-ok(/MC_VERSION_CODE=\$\(\(1630 \+ GITHUB_RUN_NUMBER\)\)/.test(wf) && /MC_VERSION_NAME=16\.3\./.test(wf), "رقم الإصدار ١٦٫٣ (يزيد دائماً عن ١٦٫٢)");
+ok(/MC_VERSION_CODE=\$\(\(1640 \+ GITHUB_RUN_NUMBER\)\)/.test(wf) && /MC_VERSION_NAME=16\.4\./.test(wf), "رقم الإصدار ١٦٫٤ (يزيد دائماً عن ١٦٫٣)");
 ok(/screenBrightness/.test(main) && /BRIGHTNESS_OVERRIDE_NONE/.test(main), "السطوع التلقائي يضبط سطوع النافذة ويعيده للنظام");
 ok(/OnBackPressedCallback/.test(main), "زر الرجوع عبر OnBackPressedDispatcher (أندرويد ١٦ والرجوع التنبّئي)");
 ok(/KEYCODE_MENU/.test(main) && /ClockRemote/.test(main), "زر القائمة في الريموت");

@@ -125,6 +125,18 @@
       <p class="empty" style="margin-top:6px">يظهر بخلفية رمادية هادئة بلا زخرفة ولا حركة، وفي الشريط بلون التعزية، ثم ينتهي وحده.</p>
     </div>
 
+    <div class="card" id="files">
+      <h2>الأذكار والفتاوى من ملف <span class="pill">جديد ١٦٫٤</span></h2>
+      <p class="empty" style="text-align:right;padding:0">نزّل القالب على جوالك، عدّله بأي محرر نصوص، ثم ارفعه هنا واضغط «إرسال إلى الشاشة». قالب الأذكار فيه أذكار الشاشة الحالية بأقسامها الثلاثة.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button id="tAdk">تنزيل قالب الأذكار</button>
+        <button id="tFat" class="light">تنزيل نموذج الفتاوى</button>
+        <button id="tUp" class="light">رفع ملف أذكار أو فتاوى</button>
+      </div>
+      <input type="file" id="tFile" accept=".txt,text/plain" hidden>
+      <div id="tPrev" hidden style="border:2px solid var(--acc);border-radius:10px;padding:10px"></div>
+    </div>
+
     <div class="card">
       <h2>تحديث شامل من ملف <span class="pill">جديد ١٣</span></h2>
       <p class="empty" style="text-align:right">اختر ملفاً من جوالك: جدول مواقيت الوزارة (CSV)، أو نسخة احتياطية، أو ملف تحديث. يُدمج مع ما فوق ثم اضغط «إرسال إلى الشاشة».</p>
@@ -140,6 +152,9 @@
   <script src="data/prayer-table.js"></script>
   <script src="js/prayertimes.js"></script>
   <script src="js/feed.js"></script>
+  <script src="js/adhkar-data.js"></script>
+  <script src="js/fatwa.js"></script>
+  <script src="js/templates.js"></script>
   <script>
   (function () {
     var $ = function (id) { return document.getElementById(id); };
@@ -212,7 +227,7 @@
     $("fFile").onchange = function (e) {
       var file = e.target.files[0]; if (!file) return;
       if (!S) return toast("اتصل بالشاشة أولاً");
-      file.text().then(function (txt) {
+      ClockTemplates.readText(file, function (rerr, txt) { if (rerr) return toast("تعذّرت قراءة الملف");
         try {
           var p = ClockFeed.parse(txt, window.PrayerTimes), done = [];
           if (p.settings) { var keepTable = S._table; S = ClockFeed.applyTo(S, p, ClockConfig.merge, window.CLOCK_DEFAULTS); if (keepTable && !p.table) S._table = keepTable; done.push("الإعدادات"); renderIq(); $("khutbaTopic").value = S.khutbaTopic || ""; $("khatib").value = S.khatib || ""; }
@@ -222,6 +237,43 @@
           toast("قُرئ الملف، اضغط «إرسال إلى الشاشة»");
         } catch (err) { $("fRes").textContent = "تعذّرت قراءة الملف: " + (err && err.message || ""); }
       });
+    };
+
+    // الإصدار ١٦٫٤: قوالب الأذكار والفتاوى (تنزيل ورفع مع معاينة)
+    var T = window.ClockTemplates, pend = null;
+    function saved(r, what) { toast(r.ok ? "نُزّل " + what + " (انظر التنزيلات)" : "تعذّر التنزيل"); }
+    $("tAdk").onclick = function () { saved(T.save(T.ADHKAR_FILE, T.adhkarText(S ? T.listsFromSettings(S) : {}), "text/plain;charset=utf-8"), "قالب الأذكار"); };
+    $("tFat").onclick = function () { saved(T.save(T.FATWA_FILE, S && S.fatwas && S.fatwas.length ? T.fatwasText(S.fatwas) : T.FATWA_TEMPLATE, "text/plain;charset=utf-8"), "نموذج الفتاوى"); };
+    $("tUp").onclick = function () { $("tFile").click(); };
+    function showPrev(html) { $("tPrev").innerHTML = html; $("tPrev").hidden = !html; }
+    $("tFile").onchange = function (e) {
+      var f = e.target.files[0]; if (!f) return; e.target.value = "";
+      if (!S) return toast("اتصل بالشاشة أولاً");
+      T.readText(f, function (err, txt) {
+        if (err) return toast("تعذّرت قراءة الملف");
+        var kind = T.detect(txt), h = "<b>" + esc(f.name) + "</b><br>";
+        if (kind === "fatwa") {
+          var l = ClockFatwa.parse(txt).list.filter(T.isFatwa);
+          pend = { kind: kind, list: l };
+          h += l.length ? "فتاوى صالحة: " + l.length : "لم أجد فتاوى. تأكد من «س:» و«ج:»";
+        } else if (kind === "adhkar") {
+          var p = T.parseAdhkarFile(txt);
+          pend = { kind: kind, p: p };
+          h += p.lines ? esc(T.summary(p)) : "لم أجد أذكاراً صالحة.";
+          if (p.errors.length) h += '<br><span style="color:var(--danger)">أسطر لن تُرفع: ' + p.errors.slice(0, 8).map(function (x) { return "السطر " + String(x.line).replace(/\d/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[d]; }) + " (" + esc(x.msg) + ")"; }).join("، ") + "</span>";
+        } else { pend = null; h += "الملف ليس بقالب الأذكار ولا نموذج الفتاوى."; }
+        var ok = pend && (pend.kind === "fatwa" ? pend.list.length : pend.p.lines);
+        h += '<div style="display:flex;gap:8px;margin-top:8px">' + (ok ? '<button data-a="replace">استبدال</button><button data-a="append" class="light">إضافة</button>' : "") + '<button data-a="cancel" class="light">إلغاء</button></div>';
+        showPrev(h);
+      });
+    };
+    $("tPrev").onclick = function (e) {
+      var a = e.target.getAttribute && e.target.getAttribute("data-a"); if (!a) return;
+      if (a !== "cancel" && pend) {
+        if (pend.kind === "fatwa") { var n = T.applyFatwas(S, pend.list, a); S.fatwaFile = "من الجوال"; toast("جاهز: " + n + " فتوى، اضغط «إرسال إلى الشاشة»"); }
+        else { T.applyAdhkar(S, pend.p, a); toast("جاهز: " + T.summary(pend.p) + "، اضغط «إرسال إلى الشاشة»"); }
+      }
+      pend = null; showPrev("");
     };
 
     var lSizeTouched = false;

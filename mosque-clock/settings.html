@@ -109,6 +109,20 @@
     @media (max-width: 760px) { .adk, .docks { grid-template-columns: 1fr; } }
     .fatlist { display: grid; gap: 6px; max-height: 260px; overflow: auto; }
     .fatlist div { padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-size: 13px; }
+    /* الإصدار ١٦٫٤: معاينة الملف المرفوع ونافذة رمز QR للقوالب */
+    .imp-prev { margin-top: 10px; padding: 12px 14px; border: 2px solid var(--acc); border-radius: 10px; background: var(--bg); }
+    .imp-prev h3 { margin: 0 0 6px; font-size: 16px; }
+    .imp-prev .sum { font-weight: 700; }
+    .imp-prev ul { margin: 6px 0; padding-right: 18px; max-height: 180px; overflow: auto; font-size: 13px; }
+    .imp-prev li.err { color: #b3261e; }
+    .imp-prev li small { display: block; opacity: .75; direction: rtl; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .imp-prev .row { margin-top: 8px; }
+    #tplQr { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; z-index: 50; }
+    #tplQr[hidden] { display: none; }
+    #tplQr .box { background: #fff; color: #222; border-radius: 14px; padding: 18px 22px; max-width: 420px; width: 92%; text-align: center; }
+    #tplQr .code { width: 240px; height: 240px; margin: 8px auto; }
+    #tplQr .code svg { width: 100%; height: 100%; }
+    #tplQr .url { direction: ltr; font-size: 13px; word-break: break-all; opacity: .8; }
     .fatlist b { color: var(--acc); }
     .logo-row { display: flex; gap: 8px; align-items: center; }
     .logo-row img { width: 48px; height: 48px; object-fit: contain; background: #0b1426; border-radius: 8px; }
@@ -549,6 +563,15 @@
         <label>المساء<textarea id="adkEvening" data-def="evening"></textarea></label>
       </div>
       <div class="row"><button type="button" id="adkReset">استعادة الأذكار الافتراضية</button></div>
+      <h2 style="margin-top:18px">الأذكار من ملف <span class="new">١٦٫٤</span></h2>
+      <p class="hint" style="margin-top:0">نزّل القالب (فيه الأذكار الحالية بأقسامها الثلاثة)، عدّله في المفكرة أو الجوال، ثم ارفعه. تظهر معاينة بالعدد وأي سطر فيه خطأ قبل التطبيق.</p>
+      <div class="row">
+        <button type="button" id="adkTplBtn" style="background:var(--acc);color:#fff">تنزيل قالب الأذكار</button>
+        <button type="button" id="adkFileBtn">رفع ملف الأذكار</button>
+        <input type="file" id="adkFile" accept=".txt,text/plain" hidden>
+        <button type="button" class="tpl-qr" data-qr="adhkar">تنزيل القالب على الجوال (QR)</button>
+      </div>
+      <div class="imp-prev" id="adkPrev" hidden></div>
     </section>
 
     <section data-tab="content" id="fatwaSec">
@@ -559,11 +582,14 @@
         <label>فتوى كل (دقيقة)<input type="number" min="1" data-k="fatwaEveryMinutes"></label>
       </div>
       <div class="row">
-        <a class="btn" href="data/fatwas-template.txt" download="fatwas-template.txt" style="background:var(--acc);color:#fff">تنزيل النموذج الجاهز للتعبئة</a>
+        <button type="button" id="fatwaTplBtn" style="background:var(--acc);color:#fff">تنزيل النموذج الجاهز للتعبئة</button>
+        <button type="button" id="fatwaCurBtn" hidden>تنزيل الفتاوى الحالية</button>
         <button type="button" id="fatwaFileBtn">اختيار ملف الفتاوى</button>
+        <button type="button" class="tpl-qr" data-qr="fatwa">تنزيل النموذج على الجوال (QR)</button>
         <input type="file" id="fatwaFile" accept=".txt,text/plain" hidden>
         <button type="button" id="fatwaClear" style="background:#a33a2a">حذف الفتاوى</button>
       </div>
+      <div class="imp-prev" id="fatPrev" hidden></div>
       <p class="hint" id="fatwaInfo"></p>
       <div class="fatlist" id="fatList"></div>
     </section>
@@ -888,6 +914,7 @@
       <p class="hint">لتجربة الشاشات دون انتظار: افتح <b>index.html?sim=2026-11-06T11:50:00&amp;speed=20</b> (يبدأ من الوقت المحدد وبسرعة ٢٠ ضعفاً).</p>
     </section>
   </main>
+  <div id="tplQr" hidden role="dialog" aria-modal="true"><div class="box"><h3 id="tplQrTitle" style="margin:0"></h3><div class="code" id="tplQrCode"></div><div class="url" id="tplQrUrl"></div><p class="hint" id="tplQrHint"></p><button type="button" id="tplQrClose">إغلاق</button></div></div>
   <div id="toast"></div>
   <script>
     // معاينة الشريط المتحرك بالسرعة والاتجاه المختارين
@@ -921,6 +948,8 @@
   <script src="js/quran.js"></script>
   <script src="js/adhkar-data.js"></script>
   <script src="js/fatwa.js"></script>
+  <script src="js/templates.js"></script>
+  <script src="js/vendor/qrcode.js"></script>
   <script src="js/backup.js"></script>
   <script src="js/errlog.js"></script>
   <script src="js/feed.js"></script>
@@ -1047,15 +1076,15 @@
       }
       document.getElementById("iqWeek").innerHTML = html;
     }
-    function toast(msg) {
+    function toast(msg, ms) {
       var el = document.getElementById("toast"); el.textContent = msg; el.classList.add("show");
-      setTimeout(function () { el.classList.remove("show"); }, 2200);
+      clearTimeout(toast.t); toast.t = setTimeout(function () { el.classList.remove("show"); }, ms || 2200);
     }
+    // الإصدار ١٦٫٤: داخل تطبيق أندرويد يُحفظ الملف في مجلد التنزيلات عبر الجسر (رابط التنزيل لا يعمل في التطبيق)
     function download(name, text, type) {
-      var a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([text], { type: type }));
-      a.download = name; a.click();
-      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+      var r = ClockTemplates.save(name, text, type);
+      if (r.native || !r.ok) toast(ClockTemplates.savedMsg(r, "الملف"), 6000);
+      return r;
     }
 
     var sel = document.getElementById("preset");
@@ -1228,7 +1257,7 @@
     document.getElementById("tplImport").onclick = function () { document.getElementById("tplFile").click(); };
     document.getElementById("tplFile").onchange = function () {
       var f = this.files[0]; this.value = ""; if (!f) return;
-      f.text().then(function (txt) {
+      ClockTemplates.readText(f, function (rerr, txt) { if (rerr) return toast("تعذّرت قراءة الملف");
         var o; try { o = JSON.parse(txt); } catch (e) { o = null; }
         if (!o || o.type !== "mosque-clock-look" || !o.values || typeof o.values !== "object") { toast("الملف ليس قالب مظهر لساعة المسجد"); return; }
         var v = {}; PRESET_KEYS.forEach(function (k) { if (o.values[k] !== undefined) v[k] = o.values[k]; });
@@ -1419,7 +1448,7 @@
     document.getElementById("importCfg").onclick = function () { document.getElementById("importFile").click(); };
     document.getElementById("importFile").onchange = function (e) {
       var f = e.target.files[0]; if (!f) return;
-      f.text().then(function (txt) {
+      ClockTemplates.readText(f, function (rerr, txt) { if (rerr) return toast("تعذّرت قراءة الملف");
         try {
           var b = ClockBackup.parse(txt);
           S = ClockConfig.merge(window.CLOCK_DEFAULTS, b.settings); fill();
@@ -1536,7 +1565,7 @@
     }
     document.getElementById("csvFileBtn").onclick = function () { document.getElementById("csvFile").click(); };
     document.getElementById("csvFile").onchange = function (e) {
-      var f = e.target.files[0]; if (f) f.text().then(function (t) { document.getElementById("csv").value = t; });
+      var f = e.target.files[0]; if (f) ClockTemplates.readText(f, function (rerr, t) { document.getElementById("csv").value = t; });
     };
     document.getElementById("csvImport").onclick = function () {
       var r = parsed(); if (!r) return;
@@ -1679,11 +1708,96 @@
         S[key] = lines.join("\n") === def.join("\n") ? [] : lines;
       });
     }
+    // الإصدار ١٦٫٤: الأذكار من ملف — قالب بالأذكار الحالية، ورفع مع معاينة قبل التطبيق
+    var TPL = window.ClockTemplates;
+    function adkCurrent() {
+      var o = {};
+      Object.keys(ADK).forEach(function (id) { o[ADK[id][1]] = $e(id).value.split("\n").map(function (x) { return x.trim(); }).filter(Boolean); });
+      return o;
+    }
+    $e("adkTplBtn").onclick = function () {
+      var r = download(TPL.ADHKAR_FILE, TPL.adhkarText(adkCurrent()), "text/plain;charset=utf-8");
+      if (r.ok && !r.native) toast("نُزّل قالب الأذكار");
+    };
+    function escH(x) { return String(x).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+    function errList(errors) {
+      if (!errors.length) return "";
+      return "<p>أسطر لن تُرفع (" + QR.arNum(errors.length) + "):</p><ul>" + errors.slice(0, 30).map(function (e) {
+        return '<li class="err">السطر ' + QR.arNum(e.line) + ": " + escH(e.msg) + "<small>" + escH(e.text.slice(0, 90)) + "</small></li>";
+      }).join("") + "</ul>";
+    }
+    function closePrev(id) { var p = $e(id); p.hidden = true; p.innerHTML = ""; }
+    var adkPending = null;
+    function adkPreview(txt, name, fb) {
+      var p = TPL.parseAdhkarFile(txt, fb), box = $e("adkPrev");
+      adkPending = { txt: txt, name: name, p: p };
+      var noHead = !p.found.length && p.errors.length && p.errors.every(function (e) { return /قبل عنوان/.test(e.msg); });
+      var h = "<h3>معاينة الملف «" + escH(name) + "»</h3>";
+      if (p.lines) h += '<p class="sum">' + escH(TPL.summary(p)) + "</p>";
+      else if (!noHead) h += '<p class="sum">لم أجد أذكاراً صالحة في الملف.</p>';
+      if (noHead) h += '<p>الملف بلا عناوين أقسام. لأي قسم هذه الأذكار؟ <select id="adkFb"><option value="">اختر</option><option value="after">بعد الصلاة</option><option value="morning">الصباح</option><option value="evening">المساء</option></select></p>';
+      else h += errList(p.errors);
+      if (p.lines) {
+        h += "<ul>" + TPL.SECTIONS.filter(function (s) { return p[s.key] && p[s.key].length; }).map(function (s) {
+          return "<li><b>" + s.title + ":</b> " + escH(p[s.key][0].split("|")[0].slice(0, 70)) + (p[s.key].length > 1 ? " … " : "") + "</li>";
+        }).join("") + "</ul>";
+        h += '<div class="row"><button type="button" data-a="replace" style="background:var(--acc);color:#fff">استبدال الأقسام الموجودة في الملف</button><button type="button" data-a="append">إضافة إلى الأذكار الحالية</button><button type="button" data-a="cancel">إلغاء</button></div>';
+      } else h += '<div class="row"><button type="button" data-a="cancel">إغلاق</button></div>';
+      box.innerHTML = h; box.hidden = false;
+      var sel = $e("adkFb"); if (sel) sel.onchange = function () { if (sel.value) adkPreview(txt, name, sel.value); };
+      box.scrollIntoView && box.scrollIntoView({ block: "nearest" });
+    }
+    $e("adkPrev").onclick = function (e) {
+      var a = e.target.getAttribute && e.target.getAttribute("data-a"); if (!a) return;
+      if (a === "cancel" || !adkPending) { closePrev("adkPrev"); adkPending = null; return; }
+      adkRead();
+      var ch = TPL.applyAdhkar(S, adkPending.p, a);
+      adkFill(); postLive(); closePrev("adkPrev"); adkPending = null;
+      toast((a === "append" ? "أُضيفت" : "استُبدلت") + " أذكار " + ch.map(function (k) { return TPL.SECTIONS.filter(function (s) { return s.key === k; })[0].title; }).join(" و") + "، اضغط حفظ", 4000);
+    };
+    $e("adkFileBtn").onclick = function () { $e("adkFile").click(); };
+    $e("adkFile").onchange = function (e) {
+      var f = e.target.files[0]; if (!f) return;
+      if (!/\.txt$/i.test(f.name) && f.type && !/^text\//.test(f.type)) { toast("اختر ملف txt (ملفات PDF غير مدعومة)", 4000); e.target.value = ""; return; }
+      TPL.readText(f, function (err, txt) { if (err) return toast("تعذّرت قراءة الملف"); adkPreview(txt, f.name); });
+      e.target.value = "";
+    };
+    // رمز QR لتنزيل القالب على الجوال: يفتح صفحة «التحكم من الجوال» عند قسم الملفات
+    function tplUrl() {
+      var A = window.AndroidClock, info = null;
+      if (A && typeof A.remoteInfo === "function") {
+        try { info = JSON.parse(A.remoteInfo()); } catch (e) {}
+        if (!info || !info.enabled || !info.urls || !info.urls.length) return { off: true };
+        return { url: info.urls[0].replace(/\/$/, "") + "/remote.html#files", pin: info.pin };
+      }
+      if (/^https?:$/.test(location.protocol) && !/^(localhost|127\.)/.test(location.hostname)) return { url: location.href.replace(/[^\/]*([?#].*)?$/, "") + "remote.html#files" };
+      return null;
+    }
+    [].forEach.call(document.querySelectorAll(".tpl-qr"), function (b) {
+      b.onclick = function () {
+        var kind = b.getAttribute("data-qr"), u = tplUrl();
+        $e("tplQrTitle").textContent = kind === "fatwa" ? "نموذج الفتاوى على الجوال" : "قالب الأذكار على الجوال";
+        $e("tplQrCode").innerHTML = ""; $e("tplQrUrl").textContent = "";
+        if (u && u.url) {
+          $e("tplQrUrl").textContent = u.url;
+          if (window.qrcode) { var q = qrcode(0, "M"); q.addData(u.url); q.make(); $e("tplQrCode").innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); }
+          $e("tplQrHint").innerHTML = "امسح الرمز بجوال على شبكة الواي فاي نفسها، ثم اضغط «" + (kind === "fatwa" ? "تنزيل نموذج الفتاوى" : "تنزيل قالب الأذكار") + "». بعد تعبئته ارفعه من الصفحة نفسها واضغط «إرسال إلى الشاشة»" + (u.pin ? " بالرمز السري <b dir=\"ltr\">" + String(u.pin).replace(/[^0-9]/g, "") + "</b>" : "") + ".";
+        } else if (u && u.off) {
+          $e("tplQrHint").innerHTML = "فعّل «التحكم من الجوال» أولاً (تبويب «النظام والأجهزة» في هذه الإعدادات)، ثم أعد فتح هذا الرمز.";
+        } else {
+          $e("tplQrHint").innerHTML = "الرمز يعمل حين تُفتح الساعة من تطبيق أندرويد أو من خادم المسجد (server.js). من هنا استعمل زر التنزيل مباشرة.";
+        }
+        $e("tplQr").hidden = false; $e("tplQrClose").focus();
+      };
+    });
+    $e("tplQrClose").onclick = function () { $e("tplQr").hidden = true; };
+    $e("tplQr").onclick = function (e) { if (e.target === $e("tplQr")) $e("tplQr").hidden = true; };
     $e("adkReset").onclick = function () { S.adhkarAfterList = []; S.adhkarMorningList = []; S.adhkarEveningList = []; adkFill(); toast("استُعيدت الأذكار الافتراضية، اضغط حفظ"); };
     // الفتاوى
     function fatUI() {
       var l = S.fatwas || [];
       $e("fatwaInfo").textContent = l.length ? "محمَّل: " + QR.arNum(l.length) + " فتوى" + (S.fatwaFile ? " من الملف «" + S.fatwaFile + "»" : "") : "لا توجد فتاوى بعد. نزّل النموذج، املأه، ثم ارفعه.";
+      $e("fatwaCurBtn").hidden = !l.length;
       $e("fatList").innerHTML = "";
       l.slice(0, 50).forEach(function (f, i) {
         var d = document.createElement("div"); d.innerHTML = "<b></b> <span></span>";
@@ -1692,16 +1806,43 @@
         $e("fatList").appendChild(d);
       });
     }
+    $e("fatwaTplBtn").onclick = function () {
+      var r = download(TPL.FATWA_FILE, TPL.FATWA_TEMPLATE, "text/plain;charset=utf-8");
+      if (r.ok && !r.native) toast("نُزّل نموذج الفتاوى");
+    };
+    $e("fatwaCurBtn").onclick = function () {
+      var r = download("fatwas.txt", TPL.fatwasText(S.fatwas || []), "text/plain;charset=utf-8");
+      if (r.ok && !r.native) toast("نُزّلت الفتاوى الحالية");
+    };
+    var fatPending = null;
     $e("fatwaFileBtn").onclick = function () { $e("fatwaFile").click(); };
     $e("fatwaFile").onchange = function (e) {
       var f = e.target.files[0]; if (!f) return;
-      f.text().then(function (txt) {
-        var p = ClockFatwa.parse(txt);
-        if (!p.list.length) { toast("لم أجد فتاوى في الملف. تأكد من «س:» و«ج:»"); return; }
-        S.fatwas = p.list; S.fatwaFile = f.name; fatUI(); postLive();
-        toast("قُرئت " + p.list.length + " فتوى" + (p.errors.length ? "، وتُرك " + p.errors.length + " بلا سؤال أو جواب" : "") + ". اضغط حفظ");
+      TPL.readText(f, function (err, txt) {
+        if (err) return toast("تعذّرت قراءة الملف");
+        var p = ClockFatwa.parse(txt), list = p.list.filter(TPL.isFatwa), skipped = p.list.length - list.length;
+        fatPending = { list: list, name: f.name };
+        var h = "<h3>معاينة الملف «" + escH(f.name) + "»</h3>";
+        h += '<p class="sum">' + (list.length ? "فتاوى صالحة: " + QR.arNum(list.length) : "لم أجد فتاوى في الملف. تأكد من «س:» و«ج:»") + "</p>";
+        if (skipped) h += "<p>تُرك " + QR.arNum(skipped) + " من أمثلة النموذج لم تُعدَّل.</p>";
+        if (p.errors.length) h += '<ul><li class="err">فتاوى بلا سؤال أو جواب تبدأ في الأسطر: ' + p.errors.map(QR.arNum).join("، ") + "</li></ul>";
+        if (list.length) {
+          h += "<ul>" + list.slice(0, 5).map(function (x) { return "<li>" + escH((x.title ? x.title + ": " : "") + x.q.slice(0, 80)) + "</li>"; }).join("") + (list.length > 5 ? "<li>…</li>" : "") + "</ul>";
+          h += '<div class="row"><button type="button" data-a="replace" style="background:var(--acc);color:#fff">استبدال كل الفتاوى</button>' + ((S.fatwas || []).length ? '<button type="button" data-a="append">إضافة إلى الفتاوى الحالية</button>' : "") + '<button type="button" data-a="cancel">إلغاء</button></div>';
+        } else h += '<div class="row"><button type="button" data-a="cancel">إغلاق</button></div>';
+        $e("fatPrev").innerHTML = h; $e("fatPrev").hidden = false;
       });
       e.target.value = "";
+    };
+    $e("fatPrev").onclick = function (e) {
+      var a = e.target.getAttribute && e.target.getAttribute("data-a"); if (!a) return;
+      if (a !== "cancel" && fatPending) {
+        var n = TPL.applyFatwas(S, fatPending.list, a);
+        S.fatwaFile = a === "append" && S.fatwaFile ? S.fatwaFile + " + " + fatPending.name : fatPending.name;
+        fatUI(); postLive();
+        toast((a === "append" ? "أُضيفت " : "حُمّلت ") + QR.arNum(n) + " فتوى، اضغط حفظ", 4000);
+      }
+      fatPending = null; closePrev("fatPrev");
     };
     $e("fatwaClear").onclick = function () { if (!confirm("حذف كل الفتاوى؟")) return; S.fatwas = []; S.fatwaFile = ""; fatUI(); toast("حُذفت، اضغط حفظ"); };
     // الشعار: يُصغَّر إلى ٢٥٦ نقطة ويُحفظ مع الإعدادات (فيصل للشاشة من الجوال أيضاً)

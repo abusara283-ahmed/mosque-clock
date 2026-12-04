@@ -133,6 +133,8 @@ public class ClockBridge {
         } catch (Exception e) { /* لا شيء */ }
     }
     /** الإصدار ١١: آخر قياس لانحراف ساعة الجهاز عن التوقيت الدقيق (JSON أو فارغ إن لم يُقس بعد) */
+    /** الإصدار ١٦٫٤: حفظ ملف نصي في التنزيلات (القوالب، النسخة الاحتياطية، السجل). يعيد JSON {ok, path, error} */
+    @JavascriptInterface public String saveFile(String name, String mime, String text) { return FileSaver.save(a, name, mime, text); }
     @JavascriptInterface public String timeSync() { return TimeSync.json(); }
     @JavascriptInterface public void timeSyncNow() { TimeSync.refresh(); }
 

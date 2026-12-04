@@ -371,8 +371,8 @@ console.log("١٣. المصحف والتفاسير والأذكار والفتا
   // الأذكار
   var A = QR.parseAdhkar(W.CLOCK_ADHKAR.after);
   var mu = A.filter(function (d) { return d.q && d.q.s === 112; })[0];
-  ok(mu && mu.n === 1 && mu.nFM === 3, "المعوذات: مرة، وثلاثاً بعد الفجر والمغرب");
-  ok(QR.forPrayer(A, "fajr").some(function (d) { return /يُحيي ويُميت/.test(d.text) && d.count === 10; }) && !QR.forPrayer(A, "dhuhr").some(function (d) { return /يُحيي ويُميت/.test(d.text); }), "التهليل العشر بعد الفجر والمغرب فقط");
+  ok(mu && mu.n === 1 && mu.nFM === 1, "المعوذات: مرة دبر كل صلاة (تحفة الأبرار)");
+  ok(QR.forPrayer(A, "isha").some(function (d) { return /الملكِ القدُّوس/.test(d.text) && d.count === 3; }) && !QR.forPrayer(A, "fajr").some(function (d) { return /الملكِ القدُّوس/.test(d.text); }), "ذكر ما بعد الوتر بعد العشاء فقط");
   ok(QR.forPrayer(A, "jumuah").length === QR.forPrayer(A, "dhuhr").length, "الجمعة كالظهر");
   var kursi = QR.dhikrText(A.filter(function (d) { return d.q && d.q.a === 255; })[0]);
   ok(kursi && kursi.quran && kursi.text.indexOf(QR.verse(2, 255)) === 0 && /۝/.test(kursi.text), "آية الكرسي من المصحف بالرسم العثماني");
@@ -453,9 +453,9 @@ console.log("١٤. نسخة الجوال");
   ok((cal.match(/BEGIN:VEVENT/g) || []).length === 150 && (cal.match(/TRIGGER:-PT10M/g) || []).length === 150 && /^BEGIN:VCALENDAR\r\n/.test(cal) && /END:VCALENDAR\r\n$/.test(cal), "ملف التقويم ٣٠ يوماً بمنبّهات");
   // الأذكار
   var mo = MC.adhkar("morning", S), af = MC.adhkar("after", S, "fajr"), ad = MC.adhkar("after", S, "dhuhr");
-  ok(mo.length === W.CLOCK_ADHKAR.morning.length && mo[1].q && mo[1].count === 3, "أذكار الصباح بعددها");
+  ok(mo.length === W.CLOCK_ADHKAR.morning.length && mo[3].q && mo[3].q.s === 112 && mo[3].count === 3 && mo[2].count === 7, "أذكار الصباح بعددها");
   var ikh = function (l) { return l.filter(function (x) { return x.q && x.q.s === 112; })[0]; };
-  ok(ikh(af).count === 3 && ikh(ad).count === 1, "المعوذات ثلاثاً بعد الفجر ومرة بعد الظهر");
+  ok(ikh(af).count === 1 && ikh(ad).count === 1, "المعوذات مرة بعد الفجر والظهر");
   ok(MC.adhkarKind(dt.times.fajr + 30, dt.times) === "morning" && MC.adhkarKind(dt.times.asr + 30, dt.times) === "evening" && MC.adhkarKind(dt.times.isha + 30, dt.times) === "after", "اختيار القائمة حسب الوقت");
   ok(MC.lastPrayer(dt.times.maghrib + 5, dt) === "maghrib" && MC.lastPrayer(60, dt) === "isha", "آخر صلاة دخل وقتها");
   // البحث في الفهرس
@@ -1197,7 +1197,7 @@ console.log("٢٥. الإصدار ١٥٫١: الأداء على صناديق ا�
   var set = rd("settings.html"), gate = rd("js/preview-gate.js"), sw = rd("sw.js");
   ok(/id="liveFrame" src="about:blank" data-gate="index\.html\?preview=1"/.test(set) && /id="quietFrame" src="about:blank" data-gate=/.test(set), "معاينتا الإعدادات لا تُحمَّلان عند فتح الصفحة");
   ok(!/frame\.src = "index\.html/.test(set) && !/qFrame\.src = /.test(set) && /ClockPreviewGate\.set\(frame/.test(set) && /ClockPreviewGate\.set\(qFrame/.test(set), "كل تحميل للمعاينة يمر عبر البوابة");
-  ok(set.indexOf("js/preview-gate.js") > set.indexOf("js/tvnav.js") && sw.indexOf('"js/preview-gate.js"') >= 0 && /mosque-clock-v(15-1|16|16\.1|16\.2|16\.3)"/.test(sw), "البوابة محمّلة ومحفوظة للعمل بلا إنترنت");
+  ok(set.indexOf("js/preview-gate.js") > set.indexOf("js/tvnav.js") && sw.indexOf('"js/preview-gate.js"') >= 0 && /mosque-clock-v(15-1|16|16\.1|16\.2|16\.3|16\.4)"/.test(sw), "البوابة محمّلة ومحفوظة للعمل بلا إنترنت");
   ok(/HIDE_MS = 10000/.test(gate) && /it\.f\.src = BLANK/.test(gate) && /عرض المعاينة/.test(gate) && /root\.classList\.contains\("tv"\)/.test(gate), "التلفاز: زر لعرض المعاينة، وتُفرَّغ بعد ١٠ ثوانٍ خارج الشاشة");
   // البوابة سلوكياً: جهاز ضعيف لا يحمّل حتى الضغط، والتعيين قبل التحميل يُحفظ
   (function () {
@@ -1357,7 +1357,7 @@ console.log("٢٧. الإصدار ١٦٫٣: وضع السكون والنقر");
   ok(/ArrowRight: \[1, 0\], ArrowLeft: \[-1, 0\], ArrowUp: \[0, -1\], ArrowDown: \[0, 1\]/.test(taps) && /keyCode === 23/.test(taps) && /keyCode === 4/.test(taps), "الريموت: الأسهم و«موافق» (ومفاتيح أندرويد تي في) والرجوع");
   ok(/ClockTaps\.onEnter\(e\)\) \{ e\.stopImmediatePropagation\(\); return; \}/.test(andr), "«موافق» يوقظ السكون قبل أن يفتح قائمة النجمة");
   ok(/if \(params\.get\("preview"\) === "1"\) return;/.test(taps), "معاينة صفحة الإعدادات لا تتأثر بالنقر");
-  ok(idx.indexOf('src="js/taps.js"') > idx.indexOf('src="js/app.js"') && sw.indexOf('"js/taps.js"') > 0 && /mosque-clock-v16\.3/.test(sw), "الملف الجديد محمّل ويعمل بلا إنترنت");
+  ok(idx.indexOf('src="js/taps.js"') > idx.indexOf('src="js/app.js"') && sw.indexOf('"js/taps.js"') > 0 && /mosque-clock-v16\.[3-9]/.test(sw), "الملف الجديد محمّل ويعمل بلا إنترنت");
   ok(!/=>|\blet\b|\bconst\b|`|\?\.|\?\?/.test(taps.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, "")), "taps.js بلا صيغ جافاسكربت حديثة (يعمل على متصفح التلفاز القديم)");
   ok(/\.tap-t \{[^}]*pointer-events: auto !important/.test(css) && /\.tap-t:focus \{ outline: \.5vmin solid/.test(css), "أجزاء الشاشة قابلة للنقر، وإطار تحديد واضح بالريموت");
   ok(/body\.date-hijri \.greg/.test(css) && /body\.date-greg \.hijri/.test(css) && /sec-same \.clock \.sec:before \{ content: ":"; \}/.test(css), "إخفاء الهجري أو الميلادي، والثواني بحجم الدقائق");
@@ -1365,6 +1365,90 @@ console.log("٢٧. الإصدار ١٦٫٣: وضع السكون والنقر");
     ok(new RegExp('id="basicSec"[\\s\\S]*data-k="' + k + '"[\\s\\S]*id="advBtn"').test(set), "«أساسي» يحوي " + k);
   });
   ok(/id="restPrev"/.test(set) && /addEventListener\("input", upd\)/.test(set), "معاينة فورية لساعة السكون في الإعدادات");
+})();
+
+// ٢٨. الإصدار ١٦٫٤: الأذكار من ملف، والقوالب، وحفظ الملفات في تطبيق أندرويد
+console.log("٢٨. الأذكار والفتاوى من ملف، والقوالب، والتنزيل في التطبيق (الإصدار ١٦٫٤)");
+(function () {
+  var vm = require("vm"), D = path.join(__dirname, "..");
+  vm.runInContext(fs.readFileSync(path.join(D, "js/templates.js"), "utf8"), W, { filename: "js/templates.js" });
+  var T = W.ClockTemplates, QR = W.ClockQuran, A = W.CLOCK_ADHKAR, rd = function (f) { return fs.readFileSync(path.join(D, f), "utf8"); };
+  // الأذكار المعتمدة من «تحفة الأبرار»
+  ok(A.after.length === 15 && A.morning.length === 17 && A.evening.length === 15, "عدد الأسطر: بعد الصلاة ١٥ (١٣ ذكراً والمعوذات ثلاث سور)، الصباح ١٧، المساء ١٥");
+  ok(/تحفة الأبرار/.test(rd("js/adhkar-data.js")) && /القنوبي/.test(rd("js/adhkar-data.js")), "مصدر الأذكار مذكور: تحفة الأبرار للشيخ القنوبي");
+  ["after", "morning", "evening"].forEach(function (k) {
+    var bad = A[k].filter(function (l) { return T.checkLine(l); });
+    ok(!bad.length, "كل أسطر «" + k + "» صحيحة الصيغة" + (bad.length ? ": " + bad[0] : ""));
+    ok(!A[k].some(function (l) { return /هللا|الصالة|األ|إال/.test(l); }), "لا أثر لأخطاء استخراج PDF في «" + k + "»");
+    ok(QR.parseAdhkar(A[k]).every(function (d) { return !d.q || QR.dhikrText(d); }), "آيات «" + k + "» تُعرض من المصحف");
+  });
+  var mo = QR.parseAdhkar(A.morning), ev = QR.parseAdhkar(A.evening);
+  ok(mo[2].n === 7 && /حسبيَ اللهُ/.test(mo[2].text) && ev[2].n === 7, "«حسبي الله» سبع مرات صباحاً ومساءً");
+  ok(mo[7].n === 100 && /عشر مرات/.test(mo[7].src) && mo[9].n === 100, "التهليل مئة (أو عشر) والتسبيح مئة");
+  ok(/أصبحنا/.test(A.morning.join()) && !/أمسينا وأمسى/.test(A.morning.join()) && /أمسينا وأمسى/.test(A.evening.join()) && /وإليك المصير/.test(A.evening.join()), "صيغ الصباح والمساء كلٌّ في موضعه");
+  // القالب: تنزيل ثم رفع يعيد القوائم نفسها
+  var tpl = T.adhkarText({}), p = T.parseAdhkarFile(tpl);
+  ok(p.found.join() === "after,morning,evening" && !p.errors.length && p.lines === 47, "القالب يُقرأ كما نُزّل: ٣ أقسام و٤٧ سطراً بلا أخطاء");
+  ok(p.after.join("\n") === A.after.join("\n") && p.morning.join("\n") === A.morning.join("\n") && p.evening.join("\n") === A.evening.join("\n"), "تنزيل القالب ثم رفعه يعيد الأذكار حرفاً بحرف");
+  ok(rd("data/adhkar-template.txt") === tpl && rd("data/fatwas-template.txt") === T.FATWA_TEMPLATE, "ملفا القالبين في data مطابقان لما ينزّله التطبيق (tools/make-templates.js)");
+  var cur = { adhkarMorningList: ["سبحان الله | ٣"], adhkarAfterList: [], adhkarEveningList: [] };
+  ok(T.parseAdhkarFile(T.adhkarText(T.listsFromSettings(cur))).morning.join() === "سبحان الله | ٣", "القالب يحمل الأذكار الحالية المعدّلة");
+  // الأخطاء والمعاينة
+  var e = T.parseAdhkarFile("[الصباح]\nسبحان الله | ثلاث\n@200\n@2:999\n| ٣\nذكر | ٣ | مصدر | الضحى\nالحمد لله | ٣٣\n[الظهيرة]\nشيء");
+  ok(e.morning.length === 1 && e.errors.length === 6, "المعاينة تعدّ الصالح (١) وتُظهر ٦ أسطر خاطئة");
+  ok(/أرقاماً/.test(e.errors[0].msg) && /١١٤/.test(e.errors[1].msg) && /لا توجد آية/.test(e.errors[2].msg) && /فارغ/.test(e.errors[3].msg) && /الضحى/.test(e.errors[4].msg) && /عنوان قسم/.test(e.errors[5].msg), "رسالة واضحة لكل خطأ (العدد، السورة، الآية، النص، الصلاة، القسم)");
+  ok(e.errors[0].line === 2 && e.errors[5].line === 8, "رقم السطر صحيح في رسالة الخطأ");
+  var nh = T.parseAdhkarFile("سبحان الله\nالحمد لله");
+  ok(!nh.lines && nh.errors.length === 2 && /قبل عنوان/.test(nh.errors[0].msg) && T.parseAdhkarFile("سبحان الله\nالحمد لله", "evening").evening.length === 2, "ملف بلا عناوين: يُسأل المستخدم عن القسم ثم يُقرأ");
+  ok(T.parseAdhkarFile("\uFEFF[ أذكار بعد الصلاة ]\r\n\u200fأستغفر الله | ٣\r\n== المساء ==\r\n@112 | ٣").lines === 2, "يقبل BOM وأسطر ويندوز وعلامات الاتجاه وعناوين بصيغ مختلفة");
+  ok(T.parseAdhkarFile("[بعد الصلاة]\nسبحان الملك | ٣ | | العشاء والفجر").after[0] === "سبحان الملك | ٣ | | العشاء، الفجر", "تنظيف أسماء الصلوات (الواو والفواصل)");
+  // الاستبدال والإضافة
+  var S1 = { adhkarAfterList: [], adhkarMorningList: ["قديم"], adhkarEveningList: [] };
+  var ch = T.applyAdhkar(S1, T.parseAdhkarFile("[الصباح]\nجديد | ٣"), "replace");
+  ok(ch.join() === "morning" && S1.adhkarMorningList.join() === "جديد | ٣" && !S1.adhkarAfterList.length, "الاستبدال يغيّر القسم الموجود في الملف فقط");
+  T.applyAdhkar(S1, T.parseAdhkarFile("[الصباح]\nجديد | ٣\nآخر"), "append");
+  ok(S1.adhkarMorningList.join("/") === "جديد | ٣/آخر", "الإضافة لا تكرّر الموجود");
+  var S2 = { adhkarAfterList: [], adhkarMorningList: [], adhkarEveningList: [] };
+  T.applyAdhkar(S2, T.parseAdhkarFile(tpl), "replace");
+  ok(!S2.adhkarAfterList.length && !S2.adhkarMorningList.length, "رفع القالب الافتراضي كما هو يُبقي القوائم على الافتراضي (فتصل تحديثاتها)");
+  var S3 = { adhkarAfterList: [] }; T.applyAdhkar(S3, T.parseAdhkarFile("[بعد الصلاة]\nزيادة"), "append");
+  ok(S3.adhkarAfterList.length === A.after.length + 1 && S3.adhkarAfterList[A.after.length] === "زيادة", "الإضافة إلى القائمة الافتراضية تُبقيها وتضيف بعدها");
+  // الفتاوى
+  var fp = W.ClockFatwa.parse(T.FATWA_TEMPLATE);
+  ok(fp.list.length === 2 && fp.list.filter(T.isFatwa).length === 0, "أمثلة النموذج لا تُرفع فتاوى حقيقية");
+  var fl = [{ q: "سؤال؟", a: "جواب\nسطر ثان", src: "المفتي", title: "الصيام" }, { q: "ثان؟", a: "ج", src: "", title: "" }];
+  var back = W.ClockFatwa.parse(T.fatwasText(fl)).list;
+  ok(back.length === 2 && back[0].q === "سؤال؟" && back[0].a === "جواب\nسطر ثان" && back[0].src === "المفتي" && back[0].title === "الصيام", "تنزيل الفتاوى الحالية ثم رفعها يعيدها كما هي");
+  var SF = { fatwas: [fl[0]] };
+  ok(T.applyFatwas(SF, fl, "append") === 2 && SF.fatwas.length === 2 && T.applyFatwas(SF, [fl[1]], "replace") === 1 && SF.fatwas.length === 1, "الفتاوى: إضافة بلا تكرار، واستبدال");
+  ok(T.detect(T.FATWA_TEMPLATE) === "fatwa" && T.detect(tpl) === "adhkar" && T.detect("نص عادي") === "", "صفحة الجوال تميّز ملف الأذكار من ملف الفتاوى");
+  // الحفظ: الجسر في التطبيق، والرابط في المتصفح
+  var calls = []; W.AndroidClock = { saveFile: function (n, m, t) { calls.push([n, m, t]); return JSON.stringify({ ok: true, path: "Download/ساعة المسجد/" + n }); } };
+  var r = T.save("adhkar-template.txt", "نص", "text/plain;charset=utf-8");
+  ok(r.ok && r.native && r.where === "Download/ساعة المسجد/adhkar-template.txt" && calls[0][2] === "نص" && /في: Download/.test(T.savedMsg(r, "القالب")), "في تطبيق أندرويد يُحفظ عبر الجسر ويُعرض مكان الملف");
+  W.AndroidClock = { saveFile: function () { return JSON.stringify({ ok: false, error: "لا مساحة" }); } };
+  ok(/تعذّر.*لا مساحة/.test(T.savedMsg(T.save("x.txt", "", "text/plain"), "الملف")), "رسالة واضحة إن فشل الحفظ");
+  delete W.AndroidClock;
+  var tsrc = rd("js/templates.js");
+  ok(!/=>|\blet\b|\bconst\b|`|\?\.|\?\?/.test(tsrc.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, "")), "templates.js بلا صيغ جافاسكربت حديثة");
+  ok(/new FileReader\(\)/.test(tsrc), "قراءة الملف بـ FileReader (تعمل في متصفح التلفاز القديم)");
+  // الصفحات
+  var set = rd("settings.html"), rem = rd("remote.html"), sw = rd("sw.js");
+  ok(!/href="data\/fatwas-template\.txt" download/.test(set) && /id="fatwaTplBtn"/.test(set) && /TPL\.FATWA_TEMPLATE/.test(set), "زر نموذج الفتاوى لم يعد رابطاً (كان لا يستجيب في التطبيق)");
+  ok(/function download\(name, text, type\) \{\s*var r = ClockTemplates\.save/.test(set), "كل أزرار التنزيل في الإعدادات (النسخة الاحتياطية، السجل، المظهر…) تمر بالحفظ الجديد");
+  ok(/id="adkTplBtn"/.test(set) && /id="adkFile"/.test(set) && /id="adkPrev"/.test(set) && /data-a="replace"/.test(set) && /data-a="append"/.test(set), "الإعدادات: تنزيل قالب الأذكار ورفعه بمعاينة واستبدال أو إضافة");
+  ok((set.match(/class="tpl-qr"/g) || []).length === 2 && /remote\.html#files/.test(set), "رمز QR للقالبين يفتح قسم الملفات في صفحة الجوال");
+  ok(!/f\.text\(\)/.test(set) && !/file\.text\(\)/.test(rem), "لا file.text() (غير موجود في المتصفحات القديمة)");
+  ok(/id="files"/.test(rem) && /id="tAdk"/.test(rem) && /id="tFat"/.test(rem) && /id="tFile"/.test(rem) && /src="js\/templates\.js"/.test(rem), "صفحة الجوال: تنزيل القالبين ورفعهما");
+  ["js/templates.js", "data/adhkar-template.txt", "data/fatwas-template.txt"].forEach(function (f) { ok(sw.indexOf('"' + f + '"') > 0, f + " يعمل بلا إنترنت"); });
+  ok(/mosque-clock-v16\.4/.test(sw), "رقم مخزن العمل دون اتصال ١٦٫٤");
+  // أندرويد
+  var J = path.join(D, "..", "android/app/src/main/java/om/mosque/clock/");
+  var fs1 = fs.readFileSync(J + "FileSaver.java", "utf8"), br = fs.readFileSync(J + "ClockBridge.java", "utf8"), man = fs.readFileSync(path.join(D, "..", "android/app/src/main/AndroidManifest.xml"), "utf8");
+  ok(/@JavascriptInterface public String saveFile\(String name, String mime, String text\)/.test(br), "الجسر AndroidClock.saveFile موجود");
+  ok(/MediaStore\.Downloads\.EXTERNAL_CONTENT_URI/.test(fs1) && /RELATIVE_PATH/.test(fs1) && /IS_PENDING/.test(fs1), "أندرويد ١٠ فأحدث: الحفظ في التنزيلات بلا إذن");
+  ok(/WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28"/.test(man) && /getExternalFilesDir/.test(fs1), "أندرويد ٩ فأقدم: إذن التخزين، وبديل بلا إذن");
+  ok(/Toast\.makeText\(a, msg/.test(fs1), "رسالة بمكان الملف بعد الحفظ");
 })();
 
 console.log("\n" + notes.join("\n"));

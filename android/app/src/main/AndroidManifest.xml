@@ -3,6 +3,8 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- الإصدار ١٦٫٤: حفظ القوالب والنسخ في مجلد التنزيلات على أندرويد ٩ فأقدم (الأحدث لا يحتاج إذناً) -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- شاشة المسجد: التشغيل عند الإقلاع والظهور فوق التطبيقات (يفتح الساعة من الخلفية في أندرويد ١٠ فأحدث) -->
