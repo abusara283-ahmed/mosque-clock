@@ -81,17 +81,46 @@
   }
 
   // أذكار الصباح والمساء بشاشة كاملة (الإصدار ٧): نافذة تبدأ بعد أذكار الفجر/العصر أو بموعد ثابت
+  // الإصدار ١٦٫٥: الصلوات التي تُعرض بعدها تُختار (الصباح: الفجر و/أو الظهر، المساء: العصر و/أو المغرب)
+  function afterList(sel, def) {
+    if (!sel || typeof sel !== "object") return [def];
+    return PRAYERS.filter(function (k) { return sel[k]; });
+  }
   function session(ns, sch, S) {
-    function win(mode, start, minutes, anchor, limit) {
+    function win(mode, start, minutes, after) {
       if (mode !== "screen" || !(minutes > 0)) return null;
-      var st = hm(start), a = st != null ? st * 60 : anchor.Z, b = Math.min(a + minutes * 60, limit.A);
-      return ns >= a && ns < b ? { since: ns - a, left: b - ns, len: b - a } : null;
+      var st = hm(start), i, a, b, lim;
+      if (st != null) {
+        a = st * 60; lim = null;
+        for (i = 0; i < sch.length; i++) if (sch[i].A > a) { lim = sch[i]; break; }
+        b = Math.min(a + minutes * 60, lim ? lim.A : 86400);
+        return ns >= a && ns < b ? { since: ns - a, left: b - ns, len: b - a } : null;
+      }
+      for (i = 0; i < sch.length; i++) {
+        if (after.indexOf(sch[i].base) < 0) continue;
+        a = sch[i].Z; b = Math.min(a + minutes * 60, sch[i + 1] ? sch[i + 1].A : 86400);
+        if (ns >= a && ns < b) return { since: ns - a, left: b - ns, len: b - a, after: sch[i].base };
+      }
+      return null;
     }
-    var m = win(S.morningMode, S.morningStart, +S.morningMinutes, sch[0], sch[1]);
+    var m = win(S.morningMode, S.morningStart, +S.morningMinutes, afterList(S.morningAfter, "fajr"));
     if (m) { m.name = "morning"; return m; }
-    var e = win(S.eveningMode, S.eveningStart, +S.eveningMinutes, sch[2], sch[3]);
+    var e = win(S.eveningMode, S.eveningStart, +S.eveningMinutes, afterList(S.eveningAfter, "asr"));
     if (e) { e.name = "evening"; return e; }
     return null;
+  }
+
+  // الإصدار ١٦٫٥: الصلاة الحالية (التي دخل وقتها ولم يخرج): الفجر حتى الشروق، ثم لا شيء حتى الظهر،
+  // والظهر حتى العصر، والعصر حتى المغرب، والمغرب حتى العشاء، والعشاء حتى الفجر. ns بالثواني، times بالدقائق.
+  function current(ns, times) {
+    var m = ns / 60;
+    if (m < times.fajr) return "isha";
+    if (m < times.sunrise) return "fajr";
+    if (m < times.dhuhr) return null;
+    if (m < times.asr) return "dhuhr";
+    if (m < times.maghrib) return "asr";
+    if (m < times.isha) return "maghrib";
+    return "isha";
   }
 
   // الحدث القادم والسابق (للعدّ التنازلي وشريط التقدّم). tomorrowFajr بالدقائق.
@@ -145,6 +174,6 @@
     return "night";
   }
 
-  root.ClockSchedule = { build: build, iqamaMinute: iqamaMinute, weekMax: weekMax, needsWeek: needsWeek, roundUp: roundUp, state: state, session: session, hm: hm, next: next, period: period, rest: rest, applyJumuah: applyJumuah, PRAYERS: PRAYERS, ORDER: ORDER };
+  root.ClockSchedule = { build: build, iqamaMinute: iqamaMinute, weekMax: weekMax, needsWeek: needsWeek, roundUp: roundUp, state: state, session: session, current: current, hm: hm, next: next, period: period, rest: rest, applyJumuah: applyJumuah, PRAYERS: PRAYERS, ORDER: ORDER };
   if (typeof module !== "undefined") module.exports = root.ClockSchedule;
 })(typeof window !== "undefined" ? window : globalThis);

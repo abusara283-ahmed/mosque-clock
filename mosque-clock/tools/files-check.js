@@ -12,8 +12,9 @@ async function settings(b, init, W, H) {
   await p.addInitScript(s => { if (!sessionStorage.getItem('init')) { localStorage.setItem('mosqueClock.settings.v1', s); sessionStorage.setItem('init', 1); } }, JSON.stringify(S));
   if (init) await p.addInitScript(init);
   await p.goto(base + 'settings.html'); await p.waitForTimeout(1500);
-  if (await p.evaluate(() => document.body.classList.contains('simple'))) { await p.click('#advBtn'); await p.waitForTimeout(400); }
-  await p.click('#tabs [data-t="content"]'); await p.waitForTimeout(400);
+  // الإصدار ١٦٫٥: الأذكار والفتاوى في قسمين منفصلين؛ نفتح القسم قبل كل خطوة
+  p.tab = async t => { await p.evaluate(t => SettingsTabs.show(t), t); await p.waitForTimeout(250); };
+  await p.click('#tabs [data-t="fatwa"]'); await p.waitForTimeout(400);
   return p;
 }
 async function dl(p, sel) {
@@ -29,6 +30,7 @@ const toast = p => p.textContent('#toast');
   const tplF = fs.readFileSync(path.join(__dirname, '../data/fatwas-template.txt'), 'utf8');
   let f = await dl(p, '#fatwaTplBtn');
   ok(f.name === 'fatwas-template.txt' && noBom(f.text) === tplF, 'زر نموذج الفتاوى ينزّل الملف كاملاً (' + f.text.length + ' حرفاً)');
+  await p.tab('adhkar');
   let a = await dl(p, '#adkTplBtn');
   const tplA = fs.readFileSync(path.join(__dirname, '../data/adhkar-template.txt'), 'utf8');
   ok(a.name === 'adhkar-template.txt' && noBom(a.text) === tplA, 'زر قالب الأذكار ينزّل الأذكار الحالية بأقسامها الثلاثة');
@@ -58,6 +60,7 @@ const toast = p => p.textContent('#toast');
   // ٤. الفتاوى: نموذج مُعبّأ
   const ff = path.join(tmp, 'fatwas.txt');
   fs.writeFileSync(ff, tplF.replace('اكتب نص السؤال الأول هنا.', 'ما حكم صلاة الجماعة؟').replace('اكتب نص الجواب هنا.', 'سنة مؤكدة.').replace('(اسم المفتي أو الجهة ورقم الفتوى، اختياري)', 'تجربة'));
+  await p.tab('fatwa');
   await p.setInputFiles('#fatwaFile', ff); await p.waitForTimeout(500);
   const fp = await p.textContent('#fatPrev');
   ok(/فتاوى صالحة: ١/.test(fp) && /تُرك ١ من أمثلة النموذج/.test(fp), 'معاينة الفتاوى: فتوى صالحة، ومثال النموذج غير المعدّل يُترك');
@@ -90,6 +93,7 @@ const toast = p => p.textContent('#toast');
   ok(sv.length === 1 && sv[0][0] === 'fatwas-template.txt' && /س: اكتب نص السؤال الأول/.test(sv[0][2]) && !gotDownload, 'في التطبيق: نموذج الفتاوى يُحفظ عبر الجسر (لا رابط تنزيل)');
   ok(/حُفظ الملف في: Download\/ساعة المسجد\/fatwas-template\.txt/.test(await toast(p)), 'رسالة بمكان الملف: ' + await toast(p));
   await p.screenshot({ path: out + '/03-التطبيق-حفظ-النموذج.png' });
+  await p.tab('adhkar');
   await p.click('#adkTplBtn'); await p.waitForTimeout(300);
   sv = await p.evaluate(() => window.__saved);
   ok(sv.length === 2 && sv[1][0] === 'adhkar-template.txt' && /\[الصباح\]/.test(sv[1][2]), 'في التطبيق: قالب الأذكار يُحفظ عبر الجسر');

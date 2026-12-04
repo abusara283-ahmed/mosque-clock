@@ -9,6 +9,8 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- شاشة المسجد: التشغيل عند الإقلاع والظهور فوق التطبيقات (يفتح الساعة من الخلفية في أندرويد ١٠ فأحدث) -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- الإصدار ١٦٫٥: تحديث التطبيق عن بعد بزر «البحث عن تحديث» (نسخة المساجد فقط؛ نسخة المتجر تحذفه) -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <!-- نسخة المساجد فقط؛ تُحذف من نسخة المتجر (play/AndroidManifest.xml) -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />

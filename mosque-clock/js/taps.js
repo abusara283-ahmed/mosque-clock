@@ -38,6 +38,13 @@
       change(function (n) { n.dateShow = nextOf(DATES, n.dateShow || "both"); });
       say({ both: "التاريخ: الهجري والميلادي", hijri: "التاريخ: الهجري", greg: "التاريخ: الميلادي" }[S().dateShow || "both"]);
     },
+    // الإصدار ١٦٫٥: شعار الساعة يبدّل التوزيعة، وبطاقة الفجر تبدّل الخلفية
+    layout: function () {
+      change(function (n) { n.layout = n.layout === "split" ? "arc" : "split"; });
+      var l = S().layout;
+      say(l === "split" ? "التوزيعة: المقسوم (الساعة والجدول)" : "التوزيعة: قوس السماء");
+    },
+    fajr: function () { if (window.ClockLook && ClockLook.bgCycle) ClockLook.bgCycle(1); },
     hero: function () {
       change(function (n) { n.heroMode = nextOf(HERO, n.heroMode || "countdown"); });
       say({ countdown: "الصلاة القادمة: العدّ التنازلي", adhan: "الصلاة القادمة: موعد الأذان", iqama: "الصلاة القادمة: موعد الإقامة" }[S().heroMode || "countdown"]);
@@ -59,6 +66,9 @@
     if (d) { d.dataset.tap = "date"; list.push(d); }
     if (c) { c.dataset.tap = "clock"; list.push(c); }
     if (h) { h.dataset.tap = "hero"; list.push(h); }
+    var bm = $("brandMark"), fj = document.querySelector("#prayers [data-tap=fajr]");
+    if (bm && bm.getClientRects().length) list.push(bm);
+    if (fj) list.push(fj);
     list.forEach(function (el) {
       if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "0");
       el.setAttribute("role", "button");
@@ -66,8 +76,10 @@
     });
     return list;
   }
-  var TITLES = { date: "التاريخ: اضغط للتبديل بين الهجري والميلادي", clock: "الساعة: اضغط لتغيير الثواني، واضغط مطوّلاً للإعدادات السريعة", hero: "الصلاة القادمة: اضغط للتبديل بين العدّ التنازلي والأذان والإقامة" };
+  var TITLES = { layout: "شعار الساعة: اضغط لتغيير التوزيعة", fajr: "الفجر: اضغط لتغيير الخلفية", date: "التاريخ: اضغط للتبديل بين الهجري والميلادي", clock: "الساعة: اضغط لتغيير الثواني، واضغط مطوّلاً للإعدادات السريعة", hero: "الصلاة القادمة: اضغط للتبديل بين العدّ التنازلي والأذان والإقامة" };
   function label() { targets().forEach(function (el) { el.setAttribute("aria-label", TITLES[el.dataset.tap]); el.title = TITLES[el.dataset.tap]; }); }
+  // الإصدار ١٦٫٥: قفل اللمس (شاشة لمس في متناول المصلين): النقر لا يغيّر شيئاً، والضغط المطوّل على الساعة يبقى
+  function locked() { return !!S().touchLock; }
 
   function blocked() {
     // لا نقرات على الأجزاء فوق الشاشات الكاملة والقراءة والقائمة
@@ -105,6 +117,7 @@
     pressEl = null;
     if (longDone) { longDone = false; return; }
     e.preventDefault(); e.stopPropagation();
+    if (locked()) { say("اللمس مقفل. اضغط مطوّلاً على الساعة للإعدادات السريعة"); return; }
     ACT[el.dataset.tap]();
     if (el.blur && document.activeElement === el) el.blur(); // لا إطار تحديد بعد نقرة الفأرة
   }, true);
@@ -176,6 +189,9 @@
     { id: "dim", name: "سطوع السكون", val: function (s) { return Math.round((s.restDim == null ? 0.55 : +s.restDim) * 100) + "٪"; }, step: function (d) { change(function (n) { n.restDim = Math.round(Math.max(0.2, Math.min(1, (n.restDim == null ? 0.55 : +n.restDim) + d * 0.05)) * 100) / 100; }); } },
     { id: "rdate", name: "تاريخ السكون", val: function (s) { return s.restShowDate !== false ? "ظاهر" : "مخفي"; }, act: function () { change(function (n) { n.restShowDate = n.restShowDate === false; }); } },
     { id: "try", name: "معاينة السكون ١٠ ثوانٍ", val: function () { return "▶"; }, act: function () { closePanel(); if (window.ClockApp && ClockApp.previewRest) ClockApp.previewRest(10); } },
+    { id: "layout", name: "التوزيعة", val: function (s) { return s.layout === "split" ? "المقسوم" : "قوس السماء"; }, act: function () { ACT.layout(); renderPanel(); } },
+    { id: "bg", name: "الخلفية", val: function (s) { var b = window.ClockBackgrounds && ClockBackgrounds.find(s.background); return s.background === "auto" ? "السماء الحية" : s.background === "daily" ? "تتغير كل يوم" : s.background === "archi" ? "معمارية حسب الصلاة" : b ? b.name : s.background; }, act: function () { ACT.fajr(); setTimeout(renderPanel, 50); } },
+    { id: "lock", name: "قفل اللمس", val: function (s) { return s.touchLock ? "مقفل" : "مفتوح"; }, act: function () { change(function (n) { n.touchLock = !n.touchLock; }); } },
     { id: "all", name: "كل الإعدادات", val: function () { return "←"; }, act: function () { location.href = "settings.html"; } },
     { id: "close", name: "إغلاق", val: function () { return ""; }, act: function () { closePanel(); } }
   ];
@@ -243,7 +259,7 @@
     }
   }
 
-  window.ClockTaps = { onEnter: function (e) { if (panelOpen()) return false; return onEnter(e); }, open: openPanel, close: closePanel, act: function (k) { ACT[k](); }, isOpen: panelOpen };
+  window.ClockTaps = { say: say, onEnter: function (e) { if (panelOpen()) return false; return onEnter(e); }, open: openPanel, close: closePanel, act: function (k) { ACT[k](); }, isOpen: panelOpen };
 
   function init() { targets(); label(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();

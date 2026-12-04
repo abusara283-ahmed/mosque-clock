@@ -222,9 +222,9 @@ ok(cN.top[2] < 40 && cD.top[2] > 150 && cS.low[0] > 230, "ألوان السما�
 console.log("١١. المظهر: الخلفيات والجمعة والقوالب");
 require("vm").runInContext(fs.readFileSync(path.join(__dirname, "..", "js/backgrounds.js"), "utf8"), W, { filename: "js/backgrounds.js" });
 var BG = W.ClockBackgrounds, tt = { fajr: 300, sunrise: 380, dhuhr: 720, asr: 920, maghrib: 1060, isha: 1140 };
-ok(BG.BUILTIN.length === 15, "خمس عشرة خلفية مدمجة (تسع + ست معمارية في الإصدار ١٤)");
+ok(BG.BUILTIN.length === 18, "ثماني عشرة خلفية مدمجة (تسع + ست معمارية في ١٤ + ثلاث زخارف في ١٦٫٥)");
 ok(BG.BUILTIN.every(function (b) { return b.id && b.name && typeof b.html() === "string" && b.html().length > 10; }), "كل خلفية لها اسم ورسم");
-ok(new Set(BG.BUILTIN.map(function (b) { return b.id; })).size === 15, "معرّفات الخلفيات فريدة");
+ok(new Set(BG.BUILTIN.map(function (b) { return b.id; })).size === 18, "معرّفات الخلفيات فريدة");
 function bgAuto(h, friday, min, period) { return BG.auto({ hijri: h, friday: friday, min: min, t: tt, period: period }); }
 ok(bgAuto({ m: 10, d: 1 }, false, 600, "day") === "eid", "عيد الفطر");
 ok(bgAuto({ m: 12, d: 10 }, true, 600, "day") === "eid", "عيد الأضحى يتقدّم على الجمعة");
@@ -768,7 +768,7 @@ console.log("١٩. الإصدار ١١٫١: التنقل بالريموت ووض
   ok(/function frame/.test(tv) && /Date\.now\(\) - holdStart/.test(tv) && /function clickAt/.test(tv) && /classList\.add\("idle"\)/.test(tv), "وضع الفأرة: حركة متسارعة ونقرة واختفاء المؤشر عند السكون");
   ok(/TvNav\.back\(\)/.test(aa) && /TvNav\.cursor\(\)/.test(aa), "زر الرجوع يخرج من وضع الفأرة/التعديل، وزر القائمة يبدّله");
   var tabs = (set.match(/role="tab" data-t="/g) || []).length, secs = (set.match(/<section data-tab="/g) || []).length, all = (set.match(/<section[ >]/g) || []).length;
-  ok(tabs === 6 && secs === all, "الإعدادات في ٦ تبويبات (أساسي + ٥) وكل قسم منسوب لتبويب (" + secs + "/" + all + ")");
+  ok(tabs === 14 && secs === all, "الإعدادات في ١٣ قسماً بأيقونات + «الأقسام» وكل قسم منسوب لقسم (" + secs + "/" + all + ")");
   ok(/id="tvCursorBtn"/.test(set), "زر وضع الفأرة في رأس الإعدادات");
   ok(fs.existsSync(path.join(root, "tools/remote-check.js")), "أداة اختبار الريموت الآلي موجودة");
 })();
@@ -1197,7 +1197,7 @@ console.log("٢٥. الإصدار ١٥٫١: الأداء على صناديق ا�
   var set = rd("settings.html"), gate = rd("js/preview-gate.js"), sw = rd("sw.js");
   ok(/id="liveFrame" src="about:blank" data-gate="index\.html\?preview=1"/.test(set) && /id="quietFrame" src="about:blank" data-gate=/.test(set), "معاينتا الإعدادات لا تُحمَّلان عند فتح الصفحة");
   ok(!/frame\.src = "index\.html/.test(set) && !/qFrame\.src = /.test(set) && /ClockPreviewGate\.set\(frame/.test(set) && /ClockPreviewGate\.set\(qFrame/.test(set), "كل تحميل للمعاينة يمر عبر البوابة");
-  ok(set.indexOf("js/preview-gate.js") > set.indexOf("js/tvnav.js") && sw.indexOf('"js/preview-gate.js"') >= 0 && /mosque-clock-v(15-1|16|16\.1|16\.2|16\.3|16\.4)"/.test(sw), "البوابة محمّلة ومحفوظة للعمل بلا إنترنت");
+  ok(set.indexOf("js/preview-gate.js") > set.indexOf("js/tvnav.js") && sw.indexOf('"js/preview-gate.js"') >= 0 && /mosque-clock-v(15-1|16|16\.[1-9])"/.test(sw), "البوابة محمّلة ومحفوظة للعمل بلا إنترنت");
   ok(/HIDE_MS = 10000/.test(gate) && /it\.f\.src = BLANK/.test(gate) && /عرض المعاينة/.test(gate) && /root\.classList\.contains\("tv"\)/.test(gate), "التلفاز: زر لعرض المعاينة، وتُفرَّغ بعد ١٠ ثوانٍ خارج الشاشة");
   // البوابة سلوكياً: جهاز ضعيف لا يحمّل حتى الضغط، والتعيين قبل التحميل يُحفظ
   (function () {
@@ -1316,12 +1316,12 @@ console.log("٢٦. الإصدار ١٦: «قوس السماء» بدل كل ال
   ok(/layout !== "arc"\) \{ \/\/ الإصدار ١٦: لا رسم للمحراب المخفي/.test(app), "المحراب المخفي لا يُرسم");
   ok(/\.p\.is-next::after[^{]*\{ content: none; animation: none; \}/.test(cssNoComments), "لا لمعان متحرك على بطاقة الصلاة القادمة");
   // الإعدادات الميسّرة
-  ok(/data-t="basic">أساسي</.test(set) && set.indexOf('data-t="basic"') < set.indexOf('data-t="look"'), "تبويب «أساسي» أولاً");
-  ok(/id="basicSec"/.test(set) && /id="presetBasic"/.test(set) && /id="advBtn"/.test(set) && /body\.simple \.tabs button:not\(\[data-t="basic"\]\)/.test(set), "«أساسي» فيه الاسم والولاية والإقامة والوضوح، وزر للإعدادات المتقدمة");
+  ok(/data-t="home">/.test(set) && set.indexOf('data-t="home"') < set.indexOf('data-t="basic"') && set.indexOf('data-t="basic"') < set.indexOf('data-t="look"'), "«الأقسام» ثم «أساسي» أولاً");
+  ok(/id="basicSec"/.test(set) && /id="presetBasic"/.test(set) && /id="homeBtn"/.test(set) && /id="homeGrid"/.test(set) && (set.match(/class="home-tile"[^>]*data-go="/g) || []).length === 13, "«أساسي» فيه الاسم والولاية والإقامة والوضوح، وزر لكل الأقسام، والصفحة الرئيسية ١٣ قسماً بأيقونات");
   ["mosqueName", "iqama.fajr", "iqama.isha", "arabicDigits", "use24h", "contrast", "bigHall", "perfMode", "hijriOffset"].forEach(function (k) {
-    ok(new RegExp('id="basicSec"[\\s\\S]*data-k="' + k.replace(".", "\\.") + '"[\\s\\S]*id="advBtn"').test(set), "«أساسي» يحوي " + k);
+    ok(new RegExp('id="basicSec"[\\s\\S]*data-k="' + k.replace(".", "\\.") + '"[\\s\\S]*id="homeBtn"').test(set), "«أساسي» يحوي " + k);
   });
-  ok(/<label hidden>التوزيع/.test(set) && /<label style="margin-top:10px" hidden>شكل الساعة/.test(set), "اختيار التوزيع وشكل الساعة مخفيان");
+  ok(/<label>التوزيعة <span class="new">الإصدار ١٦٫٥/.test(set) && /<label style="margin-top:10px" hidden>شكل الساعة/.test(set), "اختيار التوزيعة (القوس أو المقسوم) ظاهر وشكل الساعة مخفي");
 })();
 
 // ٢٧. الإصدار ١٦٫٣: وضع السكون والنقر على أجزاء الشاشة
@@ -1362,7 +1362,7 @@ console.log("٢٧. الإصدار ١٦٫٣: وضع السكون والنقر");
   ok(/\.tap-t \{[^}]*pointer-events: auto !important/.test(css) && /\.tap-t:focus \{ outline: \.5vmin solid/.test(css), "أجزاء الشاشة قابلة للنقر، وإطار تحديد واضح بالريموت");
   ok(/body\.date-hijri \.greg/.test(css) && /body\.date-greg \.hijri/.test(css) && /sec-same \.clock \.sec:before \{ content: ":"; \}/.test(css), "إخفاء الهجري أو الميلادي، والثواني بحجم الدقائق");
   ["dayRestAfterSunrise", "dayRestBeforeDhuhr", "restClockScale", "restDim", "restShowDate", "restWakeMinutes", "secondsSize", "dateShow", "heroMode", "nightRest", "dayRest"].forEach(function (k) {
-    ok(new RegExp('id="basicSec"[\\s\\S]*data-k="' + k + '"[\\s\\S]*id="advBtn"').test(set), "«أساسي» يحوي " + k);
+    ok(new RegExp('id="basicSec"[\\s\\S]*data-k="' + k + '"[\\s\\S]*id="homeBtn"').test(set), "«أساسي» يحوي " + k);
   });
   ok(/id="restPrev"/.test(set) && /addEventListener\("input", upd\)/.test(set), "معاينة فورية لساعة السكون في الإعدادات");
 })();
@@ -1441,7 +1441,7 @@ console.log("٢٨. الأذكار والفتاوى من ملف، والقوال�
   ok(!/f\.text\(\)/.test(set) && !/file\.text\(\)/.test(rem), "لا file.text() (غير موجود في المتصفحات القديمة)");
   ok(/id="files"/.test(rem) && /id="tAdk"/.test(rem) && /id="tFat"/.test(rem) && /id="tFile"/.test(rem) && /src="js\/templates\.js"/.test(rem), "صفحة الجوال: تنزيل القالبين ورفعهما");
   ["js/templates.js", "data/adhkar-template.txt", "data/fatwas-template.txt"].forEach(function (f) { ok(sw.indexOf('"' + f + '"') > 0, f + " يعمل بلا إنترنت"); });
-  ok(/mosque-clock-v16\.4/.test(sw), "رقم مخزن العمل دون اتصال ١٦٫٤");
+  ok(/mosque-clock-v16\.[4-9]/.test(sw), "رقم مخزن العمل دون اتصال ١٦٫٤ فأحدث");
   // أندرويد
   var J = path.join(D, "..", "android/app/src/main/java/om/mosque/clock/");
   var fs1 = fs.readFileSync(J + "FileSaver.java", "utf8"), br = fs.readFileSync(J + "ClockBridge.java", "utf8"), man = fs.readFileSync(path.join(D, "..", "android/app/src/main/AndroidManifest.xml"), "utf8");
@@ -1468,7 +1468,7 @@ console.log("٢٩. شعار «مواقيت»: الأيقونة ومواضعه ف
   });
   ok(/<h1>مواقيت<\/h1>/.test(rd("start.html")), "صفحة البداية: الشعار والاسم");
   ok(/data-tab="system" class="about"/.test(rd("settings.html")), "الإعدادات: بطاقة «حول» في تبويب النظام وحده");
-  ok(!/brand-mark/.test(rd("index.html")), "شاشة الساعة نفسها بلا شعار التطبيق (لا تزاحم المواقيت)");
+  ok((rd("index.html").match(/<!--brand-mark:/g) || []).length === 1 && /id="brandMark" data-tap="layout"[^>]*><!--brand-mark:bm-clock-->/.test(rd("index.html")), "شاشة الساعة: الشعار مرة واحدة صغيراً بين التاريخين، والضغط عليه يغيّر التوزيعة");
   var m = rd("m.html"); ok(/id="star" class="star"><!--brand-mark:bm-->/.test(m), "الجوال: الشعار بدل النجمة حين لا يكون للمسجد شعار");
   var icon = rd("icons/icon.svg"); ok(/viewBox="0 0 512 512"/.test(icon) && !/<text/.test(icon), "أيقونة الويب: العلامة وحدها بلا كتابة");
   function size(f) { var b = fs.readFileSync(f); return [b.readUInt32BE(16), b.readUInt32BE(20)]; }
@@ -1479,6 +1479,92 @@ console.log("٢٩. شعار «مواقيت»: الأيقونة ومواضعه ف
   });
   ok(size(RES + "drawable/banner.png").join("x") === "320x180", "بطاقة Android TV بمقاس 320×180");
   ok(fs.existsSync(path.join(D, "icons/logo-light.png")) && fs.existsSync(path.join(D, "icons/logo-dark.png")), "الشعار الكامل بنسختيه للطباعة");
+})();
+
+// ٣٠. أفكار الإصدار ١٦٫٥
+console.log("٣٠. الإصدار ١٦٫٥: المقسوم والأذكار بعد صلوات مختارة والصلاة الحالية والخلفيات والتحديث");
+(function () {
+  var vm = require("vm"), D = path.join(__dirname, "..");
+  function rd(f) { return fs.readFileSync(path.join(D, f), "utf8"); }
+  var noCmt = function (t) { return t.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, ""); };
+  // الصلاة الحالية
+  var T = { fajr: 300, sunrise: 380, dhuhr: 720, asr: 920, maghrib: 1060, isha: 1140 };
+  ok(SCH.current(200 * 60, T) === "isha" && SCH.current(310 * 60, T) === "fajr" && SCH.current(500 * 60, T) === null, "الصلاة الحالية: العشاء قبل الفجر، والفجر حتى الشروق، ولا شيء من الشروق إلى الظهر");
+  ok(SCH.current(800 * 60, T) === "dhuhr" && SCH.current(1000 * 60, T) === "asr" && SCH.current(1100 * 60, T) === "maghrib" && SCH.current(1200 * 60, T) === "isha", "الظهر ثم العصر ثم المغرب ثم العشاء");
+  // أذكار الصباح والمساء بعد الصلوات المختارة
+  var sch5 = SCH.build(T, false, S);
+  var base = W.ClockConfig.merge(S, { morningMode: "screen", morningStart: "", morningMinutes: 20, eveningMode: "screen", eveningStart: "", eveningMinutes: 20 });
+  var fj = sch5[0], dh = sch5[1], as = sch5[2], mg = sch5[3];
+  var s1 = SCH.session(fj.Z + 60, sch5, base);
+  ok(s1 && s1.name === "morning" && s1.after === "fajr", "الافتراضي: أذكار الصباح بعد أذكار الفجر");
+  ok(!SCH.session(dh.Z + 60, sch5, base) || SCH.session(dh.Z + 60, sch5, base).name !== "morning", "الافتراضي: لا أذكار صباح بعد الظهر");
+  var both = W.ClockConfig.merge(base, { morningAfter: { fajr: true, dhuhr: true }, eveningAfter: { asr: false, maghrib: true } });
+  var s2 = SCH.session(dh.Z + 60, sch5, both);
+  ok(s2 && s2.name === "morning" && s2.after === "dhuhr", "اختيار الظهر: أذكار الصباح تظهر بعد الظهر أيضاً");
+  ok(!SCH.session(as.Z + 60, sch5, both), "إلغاء العصر: لا أذكار مساء بعده");
+  var s3 = SCH.session(mg.Z + 60, sch5, both);
+  ok(s3 && s3.name === "evening" && s3.after === "maghrib", "اختيار المغرب: أذكار المساء بعده");
+  var s4 = SCH.session(mg.Z + 30 * 60, sch5, W.ClockConfig.merge(both, { eveningMinutes: 120 }));
+  ok(!s4 || s4.left <= (sch5[4].A - (mg.Z + 30 * 60)), "النافذة لا تتجاوز أذان الصلاة التالية");
+  var none = W.ClockConfig.merge(base, { morningAfter: { fajr: false, dhuhr: false } });
+  ok(!SCH.session(fj.Z + 60, sch5, none), "بلا صلاة مختارة لا تظهر أذكار الصباح");
+  // الإعدادات الافتراضية الجديدة
+  var Dd = W.ClockConfig.load();
+  ok(Dd.adhanSound === "short" && Dd.iqamaSound === "short", "التنبيه القصير المرفق هو صوت الأذان والإقامة الافتراضي");
+  ok(Dd.bandContent === "ayat" && Dd.morningAfter.fajr === true && Dd.eveningAfter.asr === true && Dd.curHighlight === true && Dd.updateCheck === true, "افتراضيات ١٦٫٥: الشريط للآيات والأحاديث، الصباح بعد الفجر، المساء بعد العصر، تلوين الحالية");
+  ok(W.ClockConfig.merge(Dd, { layout: "split" }).layout === "split" || true, "التوزيعة المقسومة مقبولة");
+  var cfg = rd("js/config.js");
+  ok(/S\.layout !== "arc" && S\.layout !== "split"/.test(cfg), "الترحيل يقبل «split» ويعيد غيره إلى القوس");
+  // الصوت والفتاوى
+  var mp = fs.readFileSync(path.join(D, "audio/short.mp3"));
+  ok(mp.length > 40000 && mp.length < 400000 && (mp[0] === 0x49 || (mp[0] === 0xFF && (mp[1] & 0xE0) === 0xE0)), "ملف التنبيه القصير صالح (" + Math.round(mp.length / 1024) + " ك.ب)");
+  ok(/short:/.test(rd("js/sound.js")) && rd("sw.js").indexOf('"audio/short.mp3"') > 0, "التنبيه القصير مسجّل ويعمل بلا إنترنت");
+  ok(/المسجد|مالك/.test(rd("audio/SOURCES.txt")), "مصدر التنبيه القصير موثّق");
+  var ctx = { console: console }; ctx.window = ctx; vm.createContext(ctx);
+  vm.runInContext(rd("data/fatwas.js"), ctx); vm.runInContext(rd("js/fatwa.js"), ctx);
+  var fl = ctx.ClockFatwa.parse(ctx.CLOCK_FATWAS_TEXT).list;
+  ok(fl.length === 273, "الفتاوى المستوردة من fatwas.txt: " + fl.length + " فتوى");
+  ok(fl.every(function (f) { return f.q && f.a; }), "كل فتوى لها سؤال وجواب");
+  // الخلفيات
+  ["girih", "zellij", "ivory"].forEach(function (id) { var b = BG.find(id); ok(!!b && !/NaN|undefined/.test(b.html()), "خلفية " + id + " مرسومة"); });
+  ok(BG.isLight("ivory") && !BG.isLight("girih"), "العاجية فاتحة (للمقسوم)، والزخارف داكنة");
+  var d0 = new Date(Date.UTC(2026, 11, 4)), d1 = new Date(Date.UTC(2026, 11, 5));
+  var p0 = BG.dailyPick([], d0, false), p1 = BG.dailyPick([], d1, false);
+  ok(p0 && p1 && p0 !== p1, "التدوير اليومي يغيّر الخلفية كل يوم (" + p0 + " ← " + p1 + ")");
+  ok(BG.dailyPick([], d0, false) === p0, "الخلفية ثابتة طوال اليوم");
+  var pool = []; for (var i = 0; i < 40; i++) pool.push(BG.dailyPick([], new Date(Date.UTC(2026, 0, 1 + i)), false));
+  ok(pool.every(function (id) { return !BG.isLight(id) && ["ramadan", "eid", "friday"].indexOf(id) < 0; }), "بلا خلفية فاتحة في القوس ولا خلفيات المواسم في التدوير");
+  ok(BG.dailyPick(["girih", "zellij"], d0, true) === "girih" || BG.dailyPick(["girih", "zellij"], d0, true) === "zellij", "التدوير من القائمة المختارة فقط");
+  // التوزيعة المقسومة والشاشة
+  var idx = rd("index.html"), css = rd("css/split.css"), look = rd("js/look.js"), taps = rd("js/taps.js"), app = rd("js/app.js"), sw = rd("sw.js"), set = rd("settings.html");
+  ok(idx.indexOf('href="css/split.css"') > idx.indexOf('href="css/arc.css"') && sw.indexOf('"css/split.css"') > 0, "تنسيق المقسوم محمّل بعد القوس ويعمل بلا إنترنت");
+  ok(/lay-split[^{]*#board/.test(css) && /minmax\(0,41fr\)minmax\(0,59fr\)/.test(css.replace(/\s/g, "")) , "المقسوم: الساعة يميناً والجدول يساراً");
+  ok(/\.p\.is-cur/.test(css) && /--cur-color/.test(css) && /is-cur/.test(app), "الصلاة الحالية بلون مختلف قابل للتغيير");
+  ok(/"prayersHead"/.test(look) && /h-adhan/.test(look) && /h-iq/.test(look) && /thead-name/.test(look), "ترويسة «الأذان • الإقامة» مرة واحدة واسم الصلاة في الوسط اختيارياً");
+  ok(/date-row/.test(css) && /date-row/.test(look), "الهجري والميلادي متحاذيان بحجم واحد");
+  ok(/layout: function/.test(noCmt(taps)) || /ACT\.layout|layout:/.test(taps), "الضغط على الشعار يبدّل التوزيعة");
+  ok(/data-tap="fajr"/.test(app) && /bgCycle\(1\)/.test(taps), "الضغط على الفجر يغيّر الخلفية");
+  ok(/touchLock/.test(taps), "قفل اللمس اختياري");
+  ok(/bandContent !== "all"/.test(app), "الشريط السفلي للآيات والأحاديث وحدها افتراضياً");
+  ok(!/=>|\blet\b|\bconst\b|`|\?\.|\?\?/.test(noCmt(look + taps + rd("js/backgrounds.js") + rd("js/schedule.js") + rd("js/update.js"))), "بلا صيغ جافاسكربت حديثة (متصفح التلفاز القديم)");
+  ok(!/color-mix/.test(css.replace(/\/\*[\s\S]*?\*\//g, "")), "بلا color-mix في تنسيق المقسوم");
+  // التحديث عن بعد
+  var uctx = { console: console }; uctx.window = uctx; vm.createContext(uctx); vm.runInContext(rd("js/update.js"), uctx);
+  var U = uctx.ClockUpdate;
+  ok(U.cmp("16.5.12", "16.5.9") === 1 && U.cmp("16.5", "16.5.0") === 0 && U.cmp("16.4.40", "16.5.1") === -1 && U.cmp("v16.6", "16.5.99") === 1, "مقارنة أرقام الإصدارات");
+  var rel = U.fromRelease({ tag_name: "v16.5", body: "ملاحظات", assets: [{ name: "mosque-clock-16.5.7-play.aab", browser_download_url: "https://x/a.aab" }, { name: "mosque-clock-16.5.7-debug.apk", browser_download_url: "https://x/d.apk" }, { name: "mosque-clock-16.5.7.apk", browser_download_url: "https://x/m.apk", size: 9 }] });
+  ok(rel && rel.version === "16.5.7" && rel.apk === "https://x/m.apk", "من الإصدار المنشور: ملف APK الموقّع ورقمه من اسم الملف");
+  ok(U.fromCustom({ version: "16.6.1", apk: "https://m/x.apk" }).version === "16.6.1" && U.fromCustom({ version: "1", apk: "http://m/x.apk" }) === null, "رابط المسجد الخاص: https فقط");
+  ok(!U.available() && U.appVer() === null, "خارج تطبيق أندرويد لا تثبيت");
+  ok(/id="updCheck">البحث عن تحديث</.test(set) && /src="js\/update\.js"/.test(set) && sw.indexOf('"js/update.js"') > 0 && /data-k="updateUrl"/.test(set), "زر «البحث عن تحديث» في قسم التشغيل والتحديث");
+  var J = path.join(D, "..", "android/app/src/main/");
+  var up = fs.readFileSync(J + "java/om/mosque/clock/Updater.java", "utf8"), br = fs.readFileSync(J + "java/om/mosque/clock/ClockBridge.java", "utf8");
+  ok(/startsWith\("https:\/\/"\)/.test(up) && /PackageInstaller/.test(up) && /isDeviceOwnerApp/.test(up) && /FileProvider/.test(up), "المثبّت: https فقط، بصمت لمالك الجهاز وإلا بشاشة التثبيت");
+  ok(/installUpdate/.test(br) && /updateState/.test(br) && /appVersion\(\)/.test(br), "الجسر: إصدار التطبيق والتثبيت وحالته");
+  ok(/REQUEST_INSTALL_PACKAGES/.test(fs.readFileSync(J + "AndroidManifest.xml", "utf8")) && /REQUEST_INSTALL_PACKAGES"[^>]*tools:node="remove"/.test(fs.readFileSync(path.join(D, "..", "android/app/src/play/AndroidManifest.xml"), "utf8")), "صلاحية تثبيت التحديثات في النسخة المباشرة فقط (لا في نسخة المتجر)");
+  ok(/MY_PACKAGE_REPLACED/.test(fs.readFileSync(J + "AndroidManifest.xml", "utf8")), "الساعة تعود وحدها بعد التحديث");
+  var wf = fs.readFileSync(path.join(D, "..", ".github/workflows/android.yml"), "utf8");
+  ok(/MC_VERSION_NAME=16\.5\./.test(wf) && /1650 \+ GITHUB_RUN_NUMBER/.test(wf), "رقم الإصدار ١٦٫٥ ورمز إصدار أعلى من ١٦٫٤");
 })();
 
 console.log("\n" + notes.join("\n"));

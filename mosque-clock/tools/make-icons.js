@@ -52,7 +52,7 @@ function lockupHtml(theme, bg, w, h, layout) {
 const banner = style => lockupHtml(PLATE[style].theme, style === 'light' ? '#f4eee2' : '#111c40', 320, 180, 'row');
 
 // العلامة داخل الصفحات: كل موضع بين <!--brand-mark:الصنف--> و<!--/brand-mark--> يُعاد رسمه من brand.js
-for (const f of ['start.html', 'error.html', 'settings.html', 'm.html', 'remote.html']) {
+for (const f of ['start.html', 'error.html', 'settings.html', 'm.html', 'remote.html', 'index.html']) {
   const fp = path.join(WEB, f), src = fs.readFileSync(fp, 'utf8');
   const out = src.replace(/<!--brand-mark:([\w-]+)-->[\s\S]*?<!--\/brand-mark-->/g, (_, c) => `<!--brand-mark:${c}-->${inline(c)}<!--/brand-mark-->`);
   if (out !== src) fs.writeFileSync(fp, out);

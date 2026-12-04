@@ -4,7 +4,7 @@
  * - البيانات (data/ و api/): من الشبكة أولاً، ومن المخزن عند انقطاعها.
  * غيّر VERSION عند نشر تحديث كبير لإجبار تحديث المخزن.
  */
-var VERSION = "mosque-clock-v16.4";
+var VERSION = "mosque-clock-v16.5";
 var FILES = [
   "./", "index.html", "settings.html", "announcements.html", "manifest.webmanifest",
   "css/style.css",
@@ -18,15 +18,15 @@ var FILES = [
   // الإصدار ٧ (التفاسير تُحفظ عند أول استخدام لكل منها فقط)
   // الإصدار ١٢: شاشة الإقامة الهادئة
   "css/quiet.css", "js/quiet.js",
-  "css/reader.css", "js/adhkar-data.js", "js/quran.js", "js/fatwa.js", "js/reader.js", "data/fatwas.js",
+  "css/reader.css", "css/split.css", "js/adhkar-data.js", "js/quran.js", "js/fatwa.js", "js/reader.js", "data/fatwas.js",
   "data/quran/quran.js", "fonts/amiri-quran.woff2",
   // نسخة الجوال
   "m.html", "manifest-mobile.webmanifest", "css/mobile.css", "js/mobile-core.js", "js/mobile.js", "js/qibla.js",
   // الإصدار ٨: الأصوات المضمّنة والتحقق والتشغيل التلقائي
-  "audio/chime.mp3", "audio/bell.mp3", "audio/soft.mp3", "audio/deep.mp3", "audio/iqama.mp3", "audio/soon.mp3",
+  "audio/short.mp3", "audio/chime.mp3", "audio/bell.mp3", "audio/soft.mp3", "audio/deep.mp3", "audio/iqama.mp3", "audio/soon.mp3",
   "js/verify.js", "js/autostart-ui.js", "js/ticker.js", "js/android-app.js", "css/tablet.css",
   // الإصدار ١٠
-  "js/brightness.js", "js/health.js", "js/fit.js", "js/tvnav.js", "js/preview-gate.js", "js/perf.js", "js/taps.js", "js/templates.js", "data/adhkar-template.txt", "data/fatwas-template.txt", "js/backup.js", "remote.html",
+  "js/brightness.js", "js/health.js", "js/fit.js", "js/tvnav.js", "js/preview-gate.js", "js/perf.js", "js/taps.js", "js/update.js", "js/templates.js", "data/adhkar-template.txt", "data/fatwas-template.txt", "js/backup.js", "remote.html",
   // الإصدار ١٣: التحديث عن بُعد وعدة شاشات وسجل الأخطاء والمظهر المريح
   "js/feed.js", "js/errlog.js", "js/themes.js", "css/themes.css",
   // الإصدار ١٤: الخلفيات المعمارية والخطوط الفنية والمناسبات وجدول الشهر والفحص الذاتي واللغات

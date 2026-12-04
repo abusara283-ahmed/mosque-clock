@@ -106,6 +106,37 @@
     { id: "arch-andalus", name: "أقواس أندلسية (أخضر)", period: "andalus", html: archScene("andalus", function () { return archColonnade(true); }, 0) }
   ];
 
+  // ——— الإصدار ١٦٫٥: ثلاث خلفيات زخرفية هادئة (أصلية، مرسومة بالكود) ———
+  // نقش متكرر واحد في SVG، بخطوط رفيعة شفافة، فلا يزاحم الأرقام ولا يكلّف متصفح التلفاز شيئاً
+  function tile(id, size, body) {
+    return '<svg class="bg-tile" width="100%" height="100%" aria-hidden="true"><defs><pattern id="' + id + '" width="' + size + '" height="' + size +
+      '" patternUnits="userSpaceOnUse">' + body + '</pattern></defs><rect width="100%" height="100%" fill="url(#' + id + ')"/></svg>';
+  }
+  function star8path(cx, cy, r, k) {
+    var d = "";
+    for (var i = 0; i < 16; i++) { var a = i * Math.PI / 8, rr = i % 2 ? r * k : r; d += (i ? "L" : "M") + (cx + rr * Math.sin(a)).toFixed(1) + " " + (cy - rr * Math.cos(a)).toFixed(1); }
+    return d + "Z";
+  }
+  function girih() { // نجوم ثمانية متصلة بأشرطة
+    return tile("tGirih", 120, '<path d="' + star8path(60, 60, 40, .62) + '" fill="none" stroke="#d9b46a" stroke-opacity=".34" stroke-width="1.6"/>' +
+      '<path d="' + star8path(60, 60, 18, .55) + '" fill="#d9b46a" fill-opacity=".08" stroke="#d9b46a" stroke-opacity=".28" stroke-width="1"/>' +
+      '<path d="M0 0L23 23M120 0L97 23M0 120L23 97M120 120L97 97M60 0V20M60 120V100M0 60H20M120 60H100" stroke="#d9b46a" stroke-opacity=".22" stroke-width="1.2"/>');
+  }
+  function zellij() { // وردة سداسية في شبكة مثلثية
+    var d = "", i, a;
+    for (i = 0; i < 6; i++) { a = i * Math.PI / 3; d += "M70 60.6L" + (70 + 34 * Math.cos(a)).toFixed(1) + " " + (60.6 + 34 * Math.sin(a)).toFixed(1); }
+    var hex = "";
+    for (i = 0; i < 6; i++) { a = Math.PI / 6 + i * Math.PI / 3; hex += (i ? "L" : "M") + (70 + 40 * Math.cos(a)).toFixed(1) + " " + (60.6 + 40 * Math.sin(a)).toFixed(1); }
+    return tile("tZellij", 140, '<path d="' + hex + 'Z" fill="none" stroke="#8fb3ff" stroke-opacity=".2" stroke-width="1.4"/>' +
+      '<path d="' + d + '" stroke="#e6c27a" stroke-opacity=".26" stroke-width="1.2"/><circle cx="70" cy="60.6" r="9" fill="none" stroke="#e6c27a" stroke-opacity=".34" stroke-width="1.4"/>' +
+      '<circle cx="0" cy="0" r="5" fill="#e6c27a" fill-opacity=".18"/><circle cx="140" cy="0" r="5" fill="#e6c27a" fill-opacity=".18"/><circle cx="0" cy="121" r="5" fill="#e6c27a" fill-opacity=".18"/><circle cx="140" cy="121" r="5" fill="#e6c27a" fill-opacity=".18"/>');
+  }
+  function ivory() { // عاجي فاتح بنجمة ومربعين متداخلين
+    return tile("tIvory", 96, '<path d="' + star8path(48, 48, 30, .6) + '" fill="none" stroke="#a7834c" stroke-opacity=".32" stroke-width="1.3"/>' +
+      '<rect x="27" y="27" width="42" height="42" fill="none" stroke="#a7834c" stroke-opacity=".2" stroke-width="1" transform="rotate(45 48 48)"/>' +
+      '<path d="M0 0L14 14M96 0L82 14M0 96L14 82M96 96L82 82" stroke="#a7834c" stroke-opacity=".22" stroke-width="1"/>');
+  }
+
   var BUILTIN = [
     { id: "ink", name: "المحراب الليلي", html: function () { return '<div class="bg-ink"></div>'; } },
     { id: "sky", name: "السماء الحية", live: true, html: function () {
@@ -130,8 +161,25 @@
       var r = rng(42), s = "";
       for (var i = 0; i < 60; i++) { var x = r() * 1600, y = r() * 900, z = 4 + r() * 18; s += '<path class="' + (r() > .6 ? "tw" : "") + '" style="animation-delay:-' + (r() * 4).toFixed(1) + 's" d="' + star8(x, y, z) + '"/>'; }
       return '<div class="bg-eid"></div><svg class="bg-eid-stars" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">' + s + "</svg>"; } },
-    { id: "friday", name: "نور الجمعة", html: function () { return '<div class="bg-friday"></div><div class="bg-rays"></div>'; } }
+    { id: "friday", name: "نور الجمعة", html: function () { return '<div class="bg-friday"></div><div class="bg-rays"></div>'; } },
+    { id: "girih", name: "نجوم هندسية (أخضر)", html: function () { return '<div class="bg-girih"></div>' + girih(); } },
+    { id: "zellij", name: "زليج (كحلي وذهبي)", html: function () { return '<div class="bg-zellij"></div>' + zellij(); } },
+    { id: "ivory", name: "عاجي فاتح", light: true, html: function () { return '<div class="bg-ivory"></div>' + ivory(); } }
   ].concat(ARCH);
+  // ما لا يصلح للتدوير اليومي: خلفيات المناسبات تظهر في وقتها فقط
+  var SEASONAL = { ramadan: 1, eid: 1, friday: 1 };
+
+  /**
+   * الإصدار ١٦٫٥: خلفية اليوم من قائمة تدور يومياً (نفس الخلفية طوال اليوم، والتالية غداً).
+   * ids: القائمة المختارة (فارغة = كل المدمجة عدا المناسبات والفاتحة إن لم تصلح)، d: التاريخ، allowLight: هل تصلح الفاتحة.
+   */
+  function dailyPick(ids, d, allowLight) {
+    var pool = (ids && ids.length ? ids : BUILTIN.map(function (b) { return b.id; }))
+      .filter(function (id) { var b = find(id); return b && !SEASONAL[id] && (allowLight || !b.light); });
+    if (!pool.length) return null;
+    var day = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
+    return pool[((day % pool.length) + pool.length) % pool.length];
+  }
 
   // ——— الصور المرفوعة (IndexedDB) ———
   var DB = "mosqueClock.bg", STORE = "images";
@@ -217,6 +265,7 @@
 
   /** الإصدار ١٤: معرّف الخلفية المعمارية لفترة الصلاة */
   function archFor(period) { return "arch-" + (["fajr", "dhuhr", "asr", "maghrib", "isha"].indexOf(period) >= 0 ? period : "isha"); }
-  root.ClockBackgrounds = { BUILTIN: BUILTIN, ARCH: ARCH, archFor: archFor, list: list, find: find, auto: auto, show: show, update: update,
+  function isLight(id) { var b = find(id); return !!(b && b.light); }
+  root.ClockBackgrounds = { BUILTIN: BUILTIN, ARCH: ARCH, archFor: archFor, list: list, find: find, auto: auto, show: show, update: update, dailyPick: dailyPick, isLight: isLight,
     loadCustom: loadCustom, addCustom: addCustom, removeCustom: removeCustom, current: function () { return current; } };
 })(typeof window !== "undefined" ? window : globalThis);

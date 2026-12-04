@@ -5,3 +5,5 @@ dist/
 *.keystore
 keystore.properties
 android/local.properties
+mosque-clock/data/settings.json
+mosque-clock/data/announcements.json

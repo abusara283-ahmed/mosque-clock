@@ -14,6 +14,8 @@
 
   function save() { if (!PREVIEW) ClockConfig.save(S); }
   function layoutOf() { return "arc"; }
+  // الإصدار ١٦٫٥: «المقسوم» طبقة فوق قوس السماء (data-layout يبقى arc فتبقى شاشات الأذان والإقامة والقراءة كما هي)
+  function splitOf(s) { return !!s && s.layout === "split"; }
 
   // ——— التطبيق الكامل للإعدادات ———
   var curLayout = null, rotOffset = 0, rotAt = Date.now();
@@ -30,11 +32,44 @@
     if (arc && hero.parentNode !== target) target.appendChild(hero);
     if (arc) ClockSkyArc.reset();
   }
+  var curSplit = null;
+  function setSplit(on) {
+    if (curSplit === on) return;
+    var first = curSplit === null; curSplit = on; sizesFor = null;
+    if (!first && !PREVIEW && S && S.softFade !== false) { var bd = $("board"); bd.classList.remove("swap-in"); void bd.offsetWidth; bd.classList.add("swap-in"); }
+    document.body.classList.toggle("lay-split", on);
+    var board = $("board"), top = board.querySelector(".top"), dates = $("dates"), box = $("clockBox"), hero = $("hero"), pr = $("prayers"), band = board.querySelector(".band");
+    var side = $("splitSide"), table = $("splitTable");
+    if (on) {
+      if (!side) {
+        side = document.createElement("section"); side.id = "splitSide"; side.className = "split-side";
+        table = document.createElement("section"); table.id = "splitTable"; table.className = "split-table";
+        var head = document.createElement("div"); head.id = "prayersHead"; head.className = "p-head"; head.setAttribute("aria-hidden", "true");
+        head.innerHTML = '<span class="h-adhan">الأذان</span><span class="h-name">الصلاة</span><span class="h-iq">الإقامة</span>';
+        table.appendChild(head);
+        board.insertBefore(side, band); board.insertBefore(table, band);
+      }
+      side.appendChild(top); side.appendChild(box); side.appendChild(dates); side.appendChild(hero);
+      table.appendChild(pr);
+    } else {
+      if (side) { board.insertBefore(top, side); board.insertBefore(pr, band); }
+      var chips = top.querySelector(".chips");
+      if (dates.parentNode !== top) top.insertBefore(dates, chips);
+      var arc = window.ClockSkyArc && ClockSkyArc.ensure();
+      if (arc) { arc.center.appendChild(box); arc.center.appendChild(hero); ClockSkyArc.reset(); }
+    }
+  }
   function apply(s) {
     S = s;
     rotOffset = 0; rotAt = Date.now();
     if (window.ClockThemes && ClockThemes.apply) ClockThemes.apply(S); // الإصدار ١٣
     setLayout(layoutOf(S));
+    setSplit(splitOf(S));
+    // الإصدار ١٦٫٥: التاريخان متحاذيان، والترويسة الواحدة للجدول، وتلوين الصلاة الحالية
+    document.body.classList.toggle("date-row", S.dateRow !== false);
+    document.body.classList.toggle("thead-on", S.tableHead !== false);
+    document.body.classList.toggle("thead-name", S.tableHeadName !== false);
+    document.body.style.setProperty("--cur-color", /^#[0-9a-f]{3,8}$/i.test(S.curColor || "") ? S.curColor : "#5fcf9a");
     var b = document.body.style;
     b.setProperty("--clock-font", FONTS[S.clockFont] || FONTS.kufi);
     var w = String(S.clockWeight || "auto");
@@ -105,7 +140,7 @@
     var rects = {
       clock: rectOf(box.querySelector(".digital")),
       analog: style === "analog" ? rectOf($("analog")) : style === "ring" ? rectOf($("ring")) : null,
-      name: rectOf(q(".top .mosque")), date: rectOf(q(".top .dates")), chips: rectOf(q(".top .chips")), event: rectOf($("eventCard")),
+      name: rectOf(q(".top .mosque")), date: rectOf($("dates")), chips: rectOf(q(".top .chips")), event: rectOf($("eventCard")),
       ticker: rectOf($("ticker")), hero: unionOf($("hero")), prayers: unionOf($("prayers")), dayline: rectOf($("dayline")), slide: rectOf($("slide"))
     };
     var vw = { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
@@ -118,7 +153,11 @@
     // الأرقام في لوحة العقد الأفقية تبقى داخل لوحتها (لا تعبر إطار المحراب الذهبي)
     if (inArch && !portrait && style !== "analog" && style !== "ring") bounds.clock = rectOf(box) || bounds.clock;
     // الإصدار ١٦: الساعة والصلاة القادمة تبقيان داخل مساحة القوس (لا تنزلان على البطاقات ولا تصعدان إلى الترويسة)
-    if (document.body.dataset.layout === "arc") { var wr = rectOf(q("#board > .window")); if (wr) bounds.clock = bounds.hero = wr; }
+    if (document.body.classList.contains("lay-split")) { // الإصدار ١٦٫٥: كل ما في الجهة يبقى فيها، والجدول في جهته
+      var sr = rectOf($("splitSide")), tr = rectOf($("splitTable"));
+      if (sr) bounds.clock = bounds.hero = bounds.date = bounds.name = sr;
+      if (tr) bounds.prayers = tr;
+    } else if (document.body.dataset.layout === "arc") { var wr = rectOf(q("#board > .window")); if (wr) bounds.clock = bounds.hero = wr; }
     var minH = {}, m = Math.min(innerWidth, innerHeight) * 0.06;
     if (style === "analog" || style === "ring") minH.analog = m * 2; else minH.clock = m; // الساعة لا تختفي
     if (style === "analog") delete rects.clock;
@@ -146,7 +185,7 @@
   var fullFitAt = 0;
   function applySizes(force) {
     if (!S) return;
-    var r = requestedSizes(), key = r.orient + JSON.stringify(r.req) + curLayout + $("clockBox").dataset.style + S.showSeconds + S.secondsSize + S.ampmPos + innerWidth + "x" + innerHeight + S.clockFont + S.clockWeight + (S.bigHall ? "H" : "") + (S.viewDistance || 0) + "/" + (S.screenInches || 0) + (S.fontUnify ? "U" : "");
+    var r = requestedSizes(), key = r.orient + JSON.stringify(r.req) + curLayout + (curSplit ? "/split" : "") + (S.dateRow !== false ? "/dr" : "") + $("clockBox").dataset.style + S.showSeconds + S.secondsSize + S.ampmPos + innerWidth + "x" + innerHeight + S.clockFont + S.clockWeight + (S.bigHall ? "H" : "") + (S.viewDistance || 0) + "/" + (S.screenInches || 0) + (S.fontUnify ? "U" : "");
     if (key === sizesFor && !force) return;
     var warm = key === sizesFor && force === "check" && fitReport && Date.now() - fullFitAt < 5 * 60000;
     sizesFor = key;
@@ -198,14 +237,34 @@
     el.innerHTML = season ? '<div class="pt-a">' + starTile("ptA", "#e3bd6b") + '</div><div class="pt-b">' + starTile("ptB", season === "friday" ? "#7fd1a8" : season === "ramadan" ? "#c7a6ff" : "#ffffff") + "</div>" : "";
   }
 
+  // الإصدار ١٦٫٥: «تلقائي» = السماء الحية خلف القوس والمقسوم (كما في ١٦)، وأي اختيار آخر يُظهر الخلفية بدلها.
+  // «daily» = خلفية تتغير كل يوم من القائمة المختارة. الخلفية الفاتحة تُعرض في المقسوم فقط (نصه يصير داكناً).
+  function bgIdFor(c) {
+    var split = document.body.classList.contains("lay-split");
+    if (S.background === "daily") {
+      var dctx = bgContext(c);
+      var occ = ClockBackgrounds.auto(dctx); // المناسبات (العيد ورمضان والجمعة) أولى من التدوير
+      if (["eid", "ramadan", "friday"].indexOf(occ) >= 0 && S.archAuto !== false) return occ;
+      return ClockBackgrounds.dailyPick(S.bgDailyList, c.d, split) || "ink";
+    }
+    if (ClockBackgrounds.isLight(S.background) && !split) return "ink";
+    return S.background;
+  }
   function renderBg(c) {
-    var id = S.background === "auto" ? ClockBackgrounds.auto(bgContext(c)) : S.background;
+    var pic = !!S.background && S.background !== "auto";
+    document.body.classList.toggle("bg-pic", pic);
+    if (!pic) { document.body.classList.remove("bg-light"); return; } // السماء الحية يرسمها قوس السماء
+    var id = S.background === "archi" ? "archi" : bgIdFor(c);
     // الإصدار ١٤: خلفيات معمارية هادئة تتبدّل حسب فترة الصلاة (فجر أزرق، ظهر ذهبي، عصر كهرماني، مغرب برتقالي، عشاء داكن)
     if (window.ClockV14 && ClockBackgrounds.archFor) {
       var per = ClockV14.prayerPeriod(Math.floor(c.ns / 60), c.t);
-      if (S.background === "archi") id = ClockBackgrounds.archFor(per);
-      else if (S.background === "auto" && S.archAuto !== false && ["eid", "ramadan", "friday"].indexOf(id) < 0) id = ClockBackgrounds.archFor(per);
+      if (S.background === "archi") {
+        // المواسم (العيد ورمضان والجمعة) أولاً ثم المعمارية حسب الصلاة
+        id = S.archAuto !== false ? ClockBackgrounds.auto(bgContext(c)) : "";
+        if (["eid", "ramadan", "friday"].indexOf(id) < 0) id = ClockBackgrounds.archFor(per);
+      }
     }
+    document.body.classList.toggle("bg-light", ClockBackgrounds.isLight(id));
     if (id !== bgWanted || ClockBackgrounds.current() !== id) {
       var shown = ClockBackgrounds.show(bgEl, id);
       if (shown.id !== bgWanted) bgUpdated = 0;
@@ -218,16 +277,18 @@
     }
   }
   function bgCycle(dir) {
-    var ids = ["auto", "archi"].concat(ClockBackgrounds.list().map(function (b) { return b.id; })); // الإصدار ١٤: «معمارية حسب الصلاة»
+    var split = document.body.classList.contains("lay-split");
+    var ids = ["auto", "daily", "archi"].concat(ClockBackgrounds.list().filter(function (b) { return split || !b.light; }).map(function (b) { return b.id; })); // الإصدار ١٤: «معمارية حسب الصلاة»
     var i = ids.indexOf(S.background); if (i < 0) i = 0;
     S.background = ids[(i + dir + ids.length) % ids.length];
     save(); bgWanted = null;
     var b = ClockBackgrounds.find(S.background);
-    toast(S.background === "auto" ? "الخلفية: تلقائية حسب الوقت والمناسبة" : S.background === "archi" ? "الخلفية: معمارية تتبدّل حسب الصلاة" : "الخلفية: " + (b ? b.name : ""));
+    toast(S.background === "auto" ? "الخلفية: السماء الحية" : S.background === "daily" ? "الخلفية: تتغير كل يوم" : S.background === "archi" ? "الخلفية: معمارية تتبدّل حسب الصلاة" : "الخلفية: " + (b ? b.name : ""));
     if (last) tick(last);
   }
   var toastTimer;
   function toast(msg) {
+    if (window.ClockTaps && ClockTaps.say) { ClockTaps.say(msg); return; } // الإصدار ١٦٫٥: رسالة النقر نفسها (شريط الخلفية القديم مخفي في القوس)
     var el = $("bgToast"); el.textContent = msg; el.classList.add("show");
     clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2400);
   }
@@ -478,5 +539,11 @@
     }
   }
 
-  window.ClockLook = { fit: function () { sizesFor = null; applySizes(true); return fitReport; }, init: init, apply: apply, tick: tick, LAYOUTS: LAYOUTS, STYLES: STYLES };
+  // الإصدار ١٦٫٥: تبديل التوزيعة بين القوس والمقسوم (من شعار الساعة)
+  function nextLayout() {
+    S.layout = splitOf(S) ? "arc" : "split";
+    save(); apply(S);
+    return S.layout;
+  }
+  window.ClockLook = { bgCycle: function (d) { bgCycle(d || 1); return S.background; }, nextLayout: nextLayout, fit: function () { sizesFor = null; applySizes(true); return fitReport; }, init: init, apply: apply, tick: tick, LAYOUTS: LAYOUTS, STYLES: STYLES };
 })();

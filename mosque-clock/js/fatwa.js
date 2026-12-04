@@ -36,7 +36,7 @@
     return { list: out, errors: errors };
   }
 
-  var fileList = null;
+  var fileList = null, builtin = [], builtinFor = null;
   function loadFile() {
     if (typeof location === "undefined" || !/^https?:$/.test(location.protocol) || !root.fetch) return;
     fetch("data/fatwas.txt", { cache: "no-store" }).then(function (r) { if (!r.ok) throw 0; return r.text(); })
@@ -45,7 +45,11 @@
   function list(S) {
     if (S && S.fatwas && S.fatwas.length) return S.fatwas;
     if (fileList) return fileList;
-    if (root.CLOCK_FATWAS_TEXT) { var p = parse(root.CLOCK_FATWAS_TEXT); if (p.list.length) return p.list; }
+    // الإصدار ١٦٫٥: الفتاوى المضمّنة كبيرة (٢٧٣)، فتُحلَّل مرة واحدة
+    if (root.CLOCK_FATWAS_TEXT) {
+      if (builtinFor !== root.CLOCK_FATWAS_TEXT) { builtinFor = root.CLOCK_FATWAS_TEXT; builtin = parse(builtinFor).list; }
+      if (builtin.length) return builtin;
+    }
     return [];
   }
 

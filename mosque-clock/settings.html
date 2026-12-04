@@ -27,7 +27,17 @@
     .tabs { position: sticky; z-index: 2; display: flex; gap: 6px; overflow-x: auto; background: #0e4a3d; padding: 8px 12px; scrollbar-width: none; }
     .tabs::-webkit-scrollbar { display: none; }
     .tabs button { flex: none; background: transparent; color: #e8efe9; border: 1px solid rgba(255,255,255,.25); border-radius: 99px; padding: 9px 18px; font: inherit; font-weight: 700; cursor: pointer; }
-    body.simple .tabs button:not([data-t="basic"]) { display: none; }
+    .tabs button { display: inline-flex; align-items: center; gap: 7px; }
+    .tabs .ic, .home-tile .ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+    .home-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; margin: 6px 0 18px; }
+    .home-grid[hidden] { display: none; }
+    .home-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 150px; padding: 18px 10px; border-radius: 16px; border: 1px solid var(--line, #d9e2dc); background: #fff; color: #0e4a3d; font: inherit; cursor: pointer; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+    .home-tile .ic { width: 54px; height: 54px; stroke-width: 1.5; color: #0e7a5f; }
+    .home-tile b { font-size: 18px; }
+    .home-tile small { color: #5b6b63; font-size: 13px; line-height: 1.5; }
+    .has-upd { position: relative; } .has-upd::after { content: ""; position: absolute; top: 8px; left: 8px; width: 12px; height: 12px; border-radius: 50%; background: #c2412d; }
+    @media (max-width: 520px) { .home-grid { grid-template-columns: 1fr 1fr; gap: 10px; } .home-tile { min-height: 118px; padding: 12px 6px; } .home-tile .ic { width: 40px; height: 40px; } .home-tile b { font-size: 16px; } .home-tile small { font-size: 12px; } }
+    .home-tile:hover, .home-tile:focus { border-color: #c8955c; outline: 3px solid #f8e3a6; }
     .basic-iq { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
     .tabs button[aria-selected="true"] { background: #f8e3a6; color: #0a2e24; border-color: #f8e3a6; }
     main > section.tab-off { display: none; }
@@ -181,12 +191,20 @@
     <button class="ghost" id="tvCursorBtn" type="button" aria-pressed="false" title="الأسهم تحرّك مؤشراً و«موافق» للنقر (أو اضغط «موافق» مطوّلاً)">🖱 وضع الفأرة</button>
   </header>
   <nav class="tabs" id="tabs" role="tablist" aria-label="أقسام الإعدادات">
-    <button type="button" role="tab" data-t="basic">أساسي</button>
-    <button type="button" role="tab" data-t="look">الساعة والمظهر</button>
-    <button type="button" role="tab" data-t="prayer">أوقات الصلاة</button>
-    <button type="button" role="tab" data-t="alerts">التنبيهات والصوت</button>
-    <button type="button" role="tab" data-t="content">الأذكار والإعلانات</button>
-    <button type="button" role="tab" data-t="system">النظام والأجهزة</button>
+    <button type="button" role="tab" data-t="home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>الأقسام</span></button>
+    <button type="button" role="tab" data-t="basic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>أساسي</span></button>
+    <button type="button" role="tab" data-t="prayer"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V12c0-4 3.5-6.5 8-9 4.5 2.5 8 5 8 9v9"/><path d="M2 21h20"/><path d="M10 21v-5a2 2 0 0 1 4 0v5"/></svg><span>أوقات الصلاة</span></button>
+    <button type="button" role="tab" data-t="alerts"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span>التنبيهات والصوت</span></button>
+    <button type="button" role="tab" data-t="look"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M7 13l3-3 3 3 2-2 2 2"/></svg><span>المظهر والخلفية</span></button>
+    <button type="button" role="tab" data-t="date"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M15 14.5a2.5 2.5 0 1 1-2.5-2.5 2 2 0 0 0 2.5 2.5z"/></svg><span>التاريخ</span></button>
+    <button type="button" role="tab" data-t="adhkar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21a2 2 0 0 1 2-2h13"/><path d="M9 8h6M9 12h4"/></svg><span>الأذكار والآيات</span></button>
+    <button type="button" role="tab" data-t="fatwa"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H8l-4 4z"/><path d="M10 8.5a2 2 0 1 1 2.5 1.9c-.4.2-.5.5-.5.9V12M12 14.2v.1"/></svg><span>الفتاوى</span></button>
+    <button type="button" role="tab" data-t="ticker"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4h3l6 4V6L6 10z"/><path d="M16 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg><span>الشريط السفلي</span></button>
+    <button type="button" role="tab" data-t="events"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg><span>المناسبات</span></button>
+    <button type="button" role="tab" data-t="quiet"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span>الخشوع</span></button>
+    <button type="button" role="tab" data-t="auto"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8"/><path d="M6.3 7a8 8 0 1 0 11.4 0"/><path d="M17 3.5l1.5 3 3-1"/></svg><span>التشغيل والتحديث</span></button>
+    <button type="button" role="tab" data-t="remote"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/><path d="M12 6v4M10 8h4"/></svg><span>التحكم عن بعد</span></button>
+    <button type="button" role="tab" data-t="system"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>النظام</span></button>
   </nav>
 
   <script>
@@ -205,6 +223,22 @@
     })();
   </script>
   <main>
+    <!-- الإصدار ١٦٫٥: الصفحة الرئيسية للإعدادات: أقسام بأيقونات كبيرة تصلح للمس والريموت -->
+    <div class="home-grid" id="homeGrid" role="list">
+      <button type="button" class="home-tile" role="listitem" data-go="basic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><b>أساسي</b><small>الاسم والولاية والإقامة والوضوح</small></button>
+      <button type="button" class="home-tile" role="listitem" data-go="prayer"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V12c0-4 3.5-6.5 8-9 4.5 2.5 8 5 8 9v9"/><path d="M2 21h20"/><path d="M10 21v-5a2 2 0 0 1 4 0v5"/></svg><b>أوقات الصلاة</b><small>الحساب والجدول الرسمي والإقامة</small></button>
+      <button type="button" class="home-tile" role="listitem" data-go="alerts"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><b>التنبيهات والصوت</b><small>الأذان والإقامة والتذكيرات</small></button>
+      <button type="button" class="home-tile" role="listitem" data-go="look"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M7 13l3-3 3 3 2-2 2 2"/></svg><b>المظهر والخلفية</b><small>التوزيعة والألوان والخلفيات</small></button>
+      <button type="button" class="home-tile" role="listitem" data-go="date"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M15 14.5a2.5 2.5 0 1 1-2.5-2.5 2 2 0 0 0 2.5 2.5z"/></svg><b>التاريخ</b><small>الهجري والميلادي ورؤية الهلال</small></button>
+      <button type="button" class="home-tile" role="listitem" data-go="adhkar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21a2 2 0 0 1 2-2h13"/><path d="M9 8h6M9 12h4"/></svg><b>الأذكار والآيات</b><small>بعد الصلاة والصباح والمساء</small></button>
+      <button type="button" class="home-tile" role="listitem" data-go="fatwa"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H8l-4 4z"/><path d="M10 8.5a2 2 0 1 1 2.5 1.9c-.4.2-.5.5-.5.9V12M12 14.2v.1"/></svg><b>الفتاوى</b><small>من ملف نصي</small></button>
+      <button type="button" class="home-tile" role="listitem" data-go="ticker"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4h3l6 4V6L6 10z"/><path d="M16 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg><b>الشريط السفلي</b><small>الآيات والأحاديث والإعلانات</small></button>
+      <button type="button" class="home-tile" role="listitem" data-go="events"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg><b>المناسبات</b><small>الجنائز والدروس والمواسم</small></button>
+      <button type="button" class="home-tile" role="listitem" data-go="quiet"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><b>الخشوع</b><small>شاشة الإقامة الهادئة</small></button>
+      <button type="button" class="home-tile" role="listitem" data-go="auto"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8"/><path d="M6.3 7a8 8 0 1 0 11.4 0"/><path d="M17 3.5l1.5 3 3-1"/></svg><b>التشغيل والتحديث</b><small>عند الإقلاع وتحديث التطبيق</small></button>
+      <button type="button" class="home-tile" role="listitem" data-go="remote"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/><path d="M12 6v4M10 8h4"/></svg><b>التحكم عن بعد</b><small>الجوال وعدة شاشات</small></button>
+      <button type="button" class="home-tile" role="listitem" data-go="system"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><b>النظام</b><small>الفحص والسجل والنسخ الاحتياطي</small></button>
+    </div>
     <!-- الإصدار ١٦: «أساسي»: أهم ما يحتاجه المسجد في صفحة واحدة. كل خيار هنا هو نفسه في التبويبات المتقدمة -->
     <section data-tab="basic" id="basicSec">
       <h2>الإعدادات الأساسية <span class="new">الإصدار ١٦</span></h2>
@@ -262,10 +296,10 @@
       </div>
       <div class="rest-prev" id="restPrev" aria-label="معاينة شاشة السكون"><div class="rp-clock" id="rpClock">9:41</div><div class="rp-date" id="rpDate">الخميس ٢٣ جمادى الآخرة ١٤٤٨ هـ • ٣ ديسمبر ٢٠٢٦ م</div></div>
       <p class="hint">المعاينة تتغير فوراً مع الحجم والسطوع. وللمعاينة على الشاشة نفسها: الإعدادات السريعة ← «معاينة شاشة السكون».</p>
-      <div class="row"><button type="button" id="advBtn">الإعدادات المتقدمة ←</button></div>
+      <div class="row"><button type="button" id="homeBtn">كل الأقسام ←</button></div>
     </section>
 
-    <section data-tab="system" id="autoSec">
+    <section data-tab="auto" id="autoSec">
       <h2>التشغيل التلقائي عند تشغيل الجهاز <span class="v8">الإصدار ٨</span></h2>
       <p class="hint" style="margin-top:0">تفتح الساعة وحدها بملء الشاشة وفوق كل البرامج كلما اشتغل الجهاز (مثلاً بعد انقطاع الكهرباء)، بلا لمس ولا لوحة مفاتيح، وتعود إن أُغلقت.</p>
       <div class="status" id="autoStatus"><i></i><span id="autoStatusTxt">جارٍ الفحص…</span></div>
@@ -306,7 +340,25 @@
         <label>إخفاء مؤشر الفأرة بعد (ثانية، ٠ = لا يظهر أبداً)<input type="number" min="0" max="60" data-k="hideCursorSeconds"></label>
         <label class="chk"><input type="checkbox" data-k="clockCheck">تنبيه إن كانت ساعة الجهاز غير مضبوطة</label>
         <label class="chk"><input type="checkbox" data-k="autoFullscreen">ملء الشاشة تلقائياً عند أول لمسة</label>
+        <label class="chk"><input type="checkbox" data-k="dailyReload">إعادة تحميل يومية (تحسّن الثبات على الأجهزة الضعيفة)</label>
+        <label>موعد إعادة التحميل (فارغ = بعد أذكار الفجر) <span class="new">الإصدار ١٦٫٥</span><input type="time" data-k="dailyReloadAt" style="direction:ltr"></label>
         <label class="chk"><input type="checkbox" data-k="watchdog">مراقبة ذاتية: شارة صغيرة وإعادة تشغيل إن توقفت الساعة، وتنبيه إن انقطعت الشبكة</label>
+      </div>
+    </section>
+
+    <!-- الإصدار ١٦٫٥: تحديث تطبيق أندرويد عن بُعد -->
+    <section data-tab="auto" id="updSec">
+      <h2>تحديث التطبيق <span class="new">الإصدار ١٦٫٥</span></h2>
+      <p class="hint" style="margin-top:0">يبحث عن آخر إصدار منشور لتطبيق ساعة المسجد وينزّله ويثبّته. إن كان التطبيق «مالك الجهاز» يُثبَّت بصمت وتعود الساعة وحدها، وإلا تظهر شاشة التثبيت المعتادة لتضغط «تحديث» مرة واحدة. الإعدادات والأصوات المرفوعة تبقى كما هي.</p>
+      <div class="status" id="updStatus"><i></i><span id="updTxt">الإصدار الحالي: —</span></div>
+      <div class="row">
+        <button type="button" id="updCheck">البحث عن تحديث</button>
+        <button type="button" id="updInstall" hidden>تنزيل التحديث وتثبيته</button>
+      </div>
+      <div class="hint" id="updNotes" hidden style="white-space:pre-line"></div>
+      <div class="grid" style="margin-top:12px">
+        <label class="chk"><input type="checkbox" data-k="updateCheck">البحث عن تحديث مرة كل يوم وإظهار تنبيه صغير في الإعدادات</label>
+        <label>رابط تحديث خاص بالمسجد (اختياري، ملف JSON فيه version و apk)<input type="url" data-k="updateUrl" placeholder="فارغ = الإصدارات الرسمية" style="direction:ltr"></label>
       </div>
     </section>
 
@@ -328,10 +380,19 @@
           <div class="live-bar">معاينة حية تتغيّر فوراً قبل الحفظ<span style="flex:1"></span><button id="liveOrient">عرض عمودي</button><button id="liveFriday">تجربة الجمعة</button></div>
         </div>
         <div>
-          <label hidden>التوزيع
+          <label>التوزيعة <span class="new">الإصدار ١٦٫٥</span>
             <div class="seg" id="layoutSeg"></div>
-            <select data-k="layout" id="layoutSel" hidden><option value="side">نافذة المحراب</option><option value="center">الساعة في المنتصف</option><option value="bar">شريط سفلي (الخلفية بطلة)</option><option value="cards">بطاقات</option><option value="classic">مزولة اليوم (كلاسيكي)</option></select>
+            <select data-k="layout" id="layoutSel" hidden><option value="arc">قوس السماء</option><option value="split">المقسوم: الساعة في جهة والجدول في جهة</option></select>
           </label>
+          <p class="hint" style="margin:4px 0 0">على الشاشة: اضغط شعار الساعة (بين التاريخين) للتبديل بين التوزيعتين.</p>
+          <div class="grid" style="margin-top:10px;grid-template-columns:1fr 1fr">
+            <label class="chk"><input type="checkbox" data-k="tableHead">المقسوم: ترويسة «الأذان • الإقامة» مرة واحدة فوق الجدول</label>
+            <label class="chk"><input type="checkbox" data-k="tableHeadName">وكلمة «الصلاة» في وسط الترويسة</label>
+            <label class="chk"><input type="checkbox" data-k="dateRow">الهجري والميلادي متحاذيان بحجم واحد</label>
+            <label class="chk"><input type="checkbox" data-k="curHighlight">تلوين الصلاة الحالية (التي دخل وقتها)</label>
+            <label>لون الصلاة الحالية<select data-k="curColor"><option value="#5fcf9a">أخضر هادئ</option><option value="#7fb8ff">أزرق سماوي</option><option value="#ff9f7a">مرجاني</option><option value="#c9a7ff">بنفسجي فاتح</option><option value="#ffffff">أبيض</option></select></label>
+            <label class="chk"><input type="checkbox" data-k="touchLock">قفل اللمس على الشاشة (لا يغيّر النقر شيئاً، والضغط المطوّل على الساعة يبقى للإعدادات السريعة)</label>
+          </div>
           <label style="margin-top:10px" hidden>تدوير التوزيعات تلقائياً كل (دقيقة، ٠ = إيقاف)<input type="number" min="0" data-k="layoutRotateMinutes"></label>
           <label style="margin-top:10px" hidden>شكل الساعة
             <div class="seg" id="styleSeg"></div>
@@ -364,9 +425,11 @@
       <label class="chk" style="margin-top:10px"><input type="checkbox" data-k="smartFit">الحد الأقصى الذكي: إن سبّب التكبير تداخلاً مع أقسام الشاشة يُصغَّر العنصر تلقائياً بأقل قدر يمنع التداخل <span class="new">الإصدار ١١</span></label>
       <p class="fit-note" id="fitNote" hidden></p>
       <div class="size-presets" id="sizePresets"></div>
-      <div hidden><!-- الإصدار ١٦: الخلفية صارت سماء «قوس السماء» حسب ارتفاع الشمس -->
-      <h2 style="margin-top:18px">الخلفية</h2>
-      <p class="hint" style="margin-top:0">على الشاشة: المس طرفها الأيسر للخلفية التالية والأيمن للسابقة (أو سهمي لوحة المفاتيح). «تلقائية» تختار حسب وقت اليوم وتتحوّل وحدها في الجمعة ورمضان والعيد.</p>
+      <div><!-- الإصدار ١٦٫٥: الخلفيات عادت: «السماء الحية» هي الافتراضية، وأي خلفية أخرى تظهر بدلها -->
+      <h2 style="margin-top:18px">الخلفية <span class="new">الإصدار ١٦٫٥</span></h2>
+      <p class="hint" style="margin-top:0"><b>السماء الحية</b> (الافتراضي) يتبع لونها ارتفاع الشمس. <b>تتغير كل يوم</b>: خلفية جديدة كل يوم من الخلفيات التي تختارها أدناه، وفي العيد ورمضان والجمعة خلفية المناسبة. على الشاشة: اضغط بطاقة <b>الفجر</b> للخلفية التالية. الخلفية <b>العاجية الفاتحة</b> تظهر في التوزيعة المقسومة فقط.</p>
+      <div id="bgDaily" class="bg-daily" hidden><b>خلفيات التدوير اليومي</b> (بلا اختيار = كلها)<div id="bgDailyList"></div></div>
+      <p class="hint" style="margin-top:0" hidden>على الشاشة: المس طرفها الأيسر للخلفية التالية والأيمن للسابقة (أو سهمي لوحة المفاتيح). «تلقائية» تختار حسب وقت اليوم وتتحوّل وحدها في الجمعة ورمضان والعيد.</p>
       <select data-k="background" id="bgSel" hidden></select>
       <div class="bgs" id="bgs"></div>
       <input type="file" id="bgFile" accept="image/*" multiple hidden>
@@ -443,7 +506,7 @@
       <p class="hint" id="distRes">القاعدة: ارتفاع الرقم ≥ المسافة ÷ ٢٠٠ (٥ سم لكل ١٠ أمتار). تُكبَّر بطاقات أوقات الصلوات والتاريخ إلى ما يلزم، والملاءمة الذكية تمنع التداخل. المسافة والمقاس خاصان بهذه الشاشة.</p>
     </section>
 
-    <section data-tab="look" id="quietSec">
+    <section data-tab="quiet" id="quietSec">
       <h2>شاشة الإقامة الهادئة (وضع الخشوع) <span class="new">الإصدار ١٢</span></h2>
       <div class="look">
         <div>
@@ -473,7 +536,7 @@
       <p class="hint">سواد تام وألوان رمادية دافئة خافتة بلا حركة ولا وميض، والموضع يُزاح قليلاً كل دقيقتين لحماية الشاشة من الاحتراق. يوم الجمعة تبقى الشاشة الهادئة طوال الخطبة والصلاة.</p>
     </section>
 
-    <section data-tab="content" id="eventsSec">
+    <section data-tab="events" id="eventsSec">
       <h2>المناسبات: جنازة، درس، عيد، تراويح</h2>
       <p class="hint" style="margin-top:0">تظهر المناسبة ببطاقة على الشاشة من بداية يومها حتى تنقضي، وتُذكَّر بها في شاشة الإقامة للصلاة المرتبطة بها، ثم تختفي وحدها. وتُحذف المناسبات المنتهية تلقائياً بعد يومين.</p>
       <div class="grid evform">
@@ -509,7 +572,7 @@
       </div>
     </section>
 
-    <section data-tab="content" id="postSec">
+    <section data-tab="adhkar" id="postSec">
       <h2>بعد الصلاة: الأذكار ثم آية وتفسير <span class="new">جديد</span></h2>
       <p class="hint" style="margin-top:0">بعد انتهاء الصلاة تظهر «حلقة الذكر»: الأذكار، ثم آية من المصحف مع تفسيرها. والساعة ومواقيت اليوم تبقى ظاهرة في «شريط الوقت» طوال العرض.</p>
       <table class="ptable">
@@ -553,7 +616,7 @@
       </div>
     </section>
 
-    <section data-tab="content" id="adhkarSec">
+    <section data-tab="adhkar" id="adhkarSec">
       <h2>أذكار الصباح والمساء <span class="new">جديد</span></h2>
       <div class="grid">
         <label>أذكار الصباح<select data-k="morningMode"><option value="screen">شاشة كاملة في وقتها + الشريط السفلي</option><option value="slides">في الشريط السفلي فقط</option><option value="off">إيقاف</option></select></label>
@@ -563,6 +626,14 @@
         <label>تبدأ (فارغ = بعد أذكار العصر، أو ساعة مثل 16:30)<input data-k="eveningStart" placeholder="16:30" style="direction:ltr"></label>
         <label>مدة الشاشة الكاملة (دقيقة)<input type="number" min="1" data-k="eveningMinutes"></label>
       </div>
+      <h2 style="margin-top:14px;font-size:15px">بعد أي صلاة تُعرض؟ <span class="new">الإصدار ١٦٫٥</span></h2>
+      <div class="grid">
+        <label class="chk"><input type="checkbox" data-k="morningAfter.fajr">أذكار الصباح بعد الفجر</label>
+        <label class="chk"><input type="checkbox" data-k="morningAfter.dhuhr">أذكار الصباح بعد الظهر</label>
+        <label class="chk"><input type="checkbox" data-k="eveningAfter.asr">أذكار المساء بعد العصر</label>
+        <label class="chk"><input type="checkbox" data-k="eveningAfter.maghrib">أذكار المساء بعد المغرب</label>
+      </div>
+      <p class="hint">تظهر الأذكار شاشةً كاملة بعد أذكار الصلاة المختارة (والساعة ظاهرة)، ولا تظهر في الشريط السفلي إلا إن اخترت «كل شيء» في «ما يظهر في الشريط السفلي». إن كتبت موعداً في «تبدأ» يُعتمد الموعد بدل الصلوات.</p>
       <h2 style="margin-top:18px">تعديل نصوص الأذكار</h2>
       <p class="hint" style="margin-top:0">كل سطر ذكرٌ واحد: <b>النص | العدد | المصدر | الصلوات</b>. الآيات والسور برقمها لتظهر بالرسم العثماني: <b dir="ltr">@2:255</b> لآية الكرسي و<b dir="ltr">@112</b> لسورة الإخلاص. «١/٣» = مرة بعد كل صلاة وثلاثاً بعد الفجر والمغرب. والصلوات اختيارية مثل «الفجر، المغرب».</p>
       <div class="adk">
@@ -582,7 +653,7 @@
       <div class="imp-prev" id="adkPrev" hidden></div>
     </section>
 
-    <section data-tab="content" id="fatwaSec">
+    <section data-tab="fatwa" id="fatwaSec">
       <h2>الفتاوى من ملف نصي <span class="new">جديد</span></h2>
       <p class="hint" style="margin-top:0">جهّز ملف <b>txt</b> فيه السؤال بعد «س:» والجواب بعد «ج:» وافصل بين الفتاوى بثلاث شرطات <b>---</b>، ثم ارفعه هنا واضغط حفظ. تظهر فتوى كل عدد من الدقائق بشاشة «حلقة الذكر»، والجواب الطويل يُقسَّم صفحاتٍ تلقائياً.</p>
       <div class="grid">
@@ -602,9 +673,10 @@
       <div class="fatlist" id="fatList"></div>
     </section>
 
-    <section data-tab="content" id="tickerSec">
+    <section data-tab="ticker" id="tickerSec">
       <h2>الشريط المتحرك للإعلانات <span class="v8">الإصدار ٨٫١</span></h2>
       <div class="grid">
+        <label>ما يظهر في الشريط السفلي للشاشة <span class="new">الإصدار ١٦٫٥</span><select data-k="bandContent"><option value="ayat">الآيات والأحاديث فقط</option><option value="all">كل شيء (والأذكار والتنبيهات والمناسبات)</option></select></label>
         <label class="chk"><input type="checkbox" data-k="tickerEnabled">إظهار الشريط المتحرك</label>
         <label>ما يظهر في الشريط<select data-k="annMode"><option value="screen">العاجل فقط (وبقية الإعلانات بشاشة كاملة دورية)</option><option value="ticker">كل الإعلانات في الشريط</option><option value="both">كلها في الشريط وبشاشة كاملة أيضاً</option></select></label>
         <label>السرعة<select data-k="tickerSpeed"><option value="slow">بطيئة (أسهل للقراءة من بعيد)</option><option value="normal">متوسطة</option><option value="fast">سريعة</option></select></label>
@@ -615,7 +687,7 @@
       <p class="hint">لكل إعلان من <a href="announcements.html">صفحة الإعلانات</a>: نوعه بلون (إعلان، تنبيه، دعاء، درس، تعزية، عاجل)، وأولويته (المهم يتكرر في الدورة)، وأيامه وساعات عرضه، ومكانه (الشريط أو الشاشة الكاملة أو الاثنان). الشريط يختفي وحده قبل الإقامة بدقائق وأثناء الصلاة (وضع الخشوع)، والتعزية تظهر بشريط رمادي هادئ.</p>
     </section>
 
-    <section data-tab="content" id="occSec">
+    <section data-tab="events" id="occSec">
       <h2>تقويم المناسبات <span class="new">الإصدار ١٤</span></h2>
       <p class="hint" style="margin-top:0">رمضان والعيدان ويوم عرفة والعشر من ذي الحجة ورأس السنة وعاشوراء والأيام البيض وصيام الاثنين والخميس وست من شوال، مع عدّ الأيام. من التقويم الهجري (أم القرى) مع تصحيح «الهجري» في الإعدادات.</p>
       <div class="grid">
@@ -658,7 +730,7 @@
       <p class="hint">للتشغيل الدائم بلا لمس: انظر قسم «التشغيل التلقائي عند تشغيل الجهاز» في أعلى الصفحة.</p>
     </section>
 
-    <section data-tab="system" id="appRemoteSec" hidden>
+    <section data-tab="remote" id="appRemoteSec" hidden>
       <h2>لوحة الإمام من الجوال <span class="new">الإصدار ١٠</span></h2>
       <p class="hint" style="margin-top:0">الشاشة نفسها تعمل خادماً صغيراً على شبكة الواي فاي: يمسح الإمام الرمز من «القائمة ← التحكم من الجوال» ويعدّل الإعلانات ومواعيد الإقامة وموضوع الخطبة بالرمز السري، فتظهر على الشاشة خلال ١٠ ثوانٍ. لا يلزم إنترنت ولا حاسوب.</p>
       <div class="grid">
@@ -668,7 +740,7 @@
       <p class="hint" id="appRemoteUrl"></p>
     </section>
 
-    <section data-tab="system" id="remoteSec" hidden>
+    <section data-tab="remote" id="remoteSec" hidden>
       <h2>التحكم من الجوال</h2>
       <div class="grid">
         <label>الرمز السري للخادم (CLOCK_PIN)<input type="password" id="pin" autocomplete="off" style="direction:ltr"></label>
@@ -805,13 +877,12 @@
         <label class="chk"><input type="checkbox" data-k="showSlides">إظهار الآيات والأذكار</label>
         <label>شاشة الإعلانات كل (دقيقة، ٠ = إيقاف)<input type="number" data-k="annEveryMinutes"></label>
         <label>مدة كل إعلان (ثانية)<input type="number" data-k="annSeconds"></label>
-        <label class="chk"><input type="checkbox" data-k="dailyReload">إعادة تحميل يومية بعد أذكار الفجر</label>
       </div>
       <div class="row"><a class="btn" href="announcements.html" style="background:var(--acc);color:#fff">إدارة الإعلانات</a></div>
       <label style="margin-top:12px">رسائل التنبيه (رسالة في كل سطر)<textarea data-k="customMessages" data-type="lines"></textarea></label>
     </section>
 
-    <section data-tab="look" id="hijriSec">
+    <section data-tab="date" id="hijriSec">
       <h2>التاريخ الهجري ورؤية الهلال <span class="new">الإصدار ١٥</span></h2>
       <p class="hint" style="margin-top:0">أول الشهر الهجري يتبع رؤية الهلال، وقد يخالف الحساب بيوم. التصحيح يغيّر التاريخ الهجري وحده، ولا يغيّر مواقيت الصلاة. وتتبعه ثيمات رمضان والعيد وعدّاداتهما والمناسبات وجدول الشهر.</p>
       <div class="grid">
@@ -840,7 +911,7 @@
         <label>مستوى الصوت (٠٫١ – ١)<input type="number" step="0.1" min="0.1" max="1" data-k="soundVolume"></label>
         <label>صوت الأذان<select data-k="adhanSound" class="sndSel"></select></label>
         <label>صوت أذان الفجر<select data-k="fajrSound" class="sndSel" data-same="1"></select></label>
-        <label>صوت الإقامة<select data-k="iqamaSound"><option value="iqama">نغمتان هابطتان</option><option value="bell">جرس عميق</option><option value="soft">لحن خشبي ناعم</option><option value="none">بلا صوت</option></select></label>
+        <label>صوت الإقامة<select data-k="iqamaSound"><option value="short">التنبيه القصير (مضمّن)</option><option value="iqama">نغمتان هابطتان</option><option value="bell">جرس عميق</option><option value="soft">لحن خشبي ناعم</option><option value="upload">ملف إقامة مرفوع</option><option value="none">بلا صوت</option></select></label>
         <label>تنبيه خفيف قبل الأذان بـ (دقيقة، ٠ = إيقاف)<input type="number" min="0" max="30" data-k="preAlertMinutes"></label>
         <label>ملف من مجلد الساعة (مثل audio/adhan.mp3)<input data-k="adhanAudio" style="direction:ltr"></label>
         <label class="chk"><input type="checkbox" data-k="nightRest">راحة الشاشة ليلاً (شاشة سوداء بساعة خافتة)</label>
@@ -856,13 +927,16 @@
           <span class="upl"><button type="button" data-up="adhan">رفع ملف أذان</button><button type="button" class="lite" data-rm="adhan">حذف</button><span id="upInfo-adhan">لا يوجد</span></span></label>
         <label>أذان خاص للفجر (اختياري)
           <span class="upl"><button type="button" data-up="fajr">رفع أذان الفجر</button><button type="button" class="lite" data-rm="fajr">حذف</button><span id="upInfo-fajr">لا يوجد</span></span></label>
+        <label>ملف إقامة مرفوع (اختياري) <span class="new">الإصدار ١٦٫٥</span>
+          <span class="upl"><button type="button" data-up="iqama">رفع ملف إقامة</button><button type="button" class="lite" data-rm="iqama">حذف</button><span id="upInfo-iqama">لا يوجد</span></span></label>
       </div>
       <input type="file" id="upFile" accept="audio/*" hidden>
       <div class="row"><button id="testSound">تجربة صوت الأذان</button><button id="testFajr">تجربة الفجر</button><button id="testIqama">تجربة الإقامة</button><button id="testStop" style="background:#6f7a74">إيقاف</button></div>
-      <p class="hint">الأصوات المضمّنة نغمات أصلية مولّدة (رخصة حرة CC0) في مجلد <code>audio</code>. لا يُضمَّن تسجيل أذان بصوت مؤذن لأن حقوق التسجيلات لأصحابها؛ ارفع تسجيل مؤذن مسجدكم ليُحفظ هنا. الملف المرفوع خاص بهذا الجهاز ولا يُرسل من الجوال.</p>
+      <p class="hint"><b>التنبيه القصير</b> (الإصدار ١٦٫٥) هو الصوت الافتراضي للأذان والإقامة معاً، ومدته خمس ثوانٍ. يمكن تغيير كل واحد منهما من القائمتين أعلاه أو برفع ملف خاص.</p>
+      <p class="hint">الأصوات المضمّنة الأخرى نغمات أصلية مولّدة (رخصة حرة CC0) في مجلد <code>audio</code>. لا يُضمَّن تسجيل أذان بصوت مؤذن لأن حقوق التسجيلات لأصحابها؛ ارفع تسجيل مؤذن مسجدكم ليُحفظ هنا. الملف المرفوع خاص بهذا الجهاز ولا يُرسل من الجوال.</p>
       <p class="hint">المتصفح لا يشغّل الصوت قبل أول لمسة للشاشة. على جهاز المسجد شغّل Chrome بالخيار <b style="direction:ltr;display:inline-block">--autoplay-policy=no-user-gesture-required</b> ليعمل الصوت تلقائياً.</p>
     </section>
-    <section data-tab="system" id="feedSec">
+    <section data-tab="remote" id="feedSec">
       <h2>التحديث عن بُعد <span class="new">الإصدار ١٣</span></h2>
       <p class="hint" style="margin-top:0">ضع رابط ملف على الإنترنت (GitHub أو Gist أو Netlify أو خادم المسجد) فيه الإعدادات أو جدول المواقيت أو الإعلانات، فتقرؤه الشاشة كل فترة وتطبّقه دون إعادة تثبيت. يقبل ملف التحديث، والنسخة الاحتياطية، وجدول CSV. آخر نسخة ناجحة تبقى مطبّقة إن انقطع الإنترنت. أحجام الشاشة واتجاهها لا تتغيّر.</p>
       <div class="grid">
@@ -966,6 +1040,49 @@
   <script src="js/themes.js"></script>
   <script src="js/seasons.js"></script>
   <script src="js/v14.js"></script>
+  <script src="js/update.js"></script>
+  <script>
+    // الإصدار ١٦٫٥: زر «البحث عن تحديث» وحالة التنزيل والتثبيت
+    (function () {
+      var $u = function (id) { return document.getElementById(id); };
+      var box = $u("updStatus"), txt = $u("updTxt"), chk = $u("updCheck"), ins = $u("updInstall"), notes = $u("updNotes"), found = null, LAST = "mosqueClock.updLast";
+      if (!box || !window.ClockUpdate) return;
+      function say(m, cls) { txt.textContent = m; box.className = "status" + (cls ? " " + cls : ""); }
+      function urlNow() { var el = document.querySelector('#updSec [data-k="updateUrl"]'); return el ? el.value : ""; }
+      var cur = ClockUpdate.appVer();
+      say(cur ? "الإصدار الحالي: " + cur.name + (cur.flavor === "play" ? " (نسخة المتجر: تُحدَّث من Google Play)" : "") : "التحديث بهذا الزر في تطبيق أندرويد. في المتصفح تتحدّث الصفحة وحدها من الخادم.");
+      function badge(on) {
+        [].forEach.call(document.querySelectorAll('#tabs [data-t="auto"], #homeGrid [data-go="auto"]'), function (b) { b.classList.toggle("has-upd", !!on); });
+      }
+      function run(auto) {
+        chk.disabled = true; say("جارٍ البحث عن تحديث…");
+        return ClockUpdate.check(urlNow()).then(function (r) {
+          chk.disabled = false;
+          try { localStorage.setItem(LAST, String(Date.now())); } catch (e) {}
+          found = r.ok && r.newer ? r.info : null;
+          say(r.msg, r.ok ? (r.newer ? "off" : "on") : "off");
+          ins.hidden = !found || !ClockUpdate.available() || (cur && cur.canInstall === false);
+          notes.hidden = !found || !found.notes; notes.textContent = found ? found.notes : "";
+          badge(!!found);
+          return r;
+        });
+      }
+      chk.addEventListener("click", function () { run(false); });
+      ins.addEventListener("click", function () {
+        if (!found) return;
+        ins.disabled = true;
+        ClockUpdate.install(found.apk, function (s) {
+          var m = s.msg || ""; if (s.step === "download" && s.pct) m += " " + s.pct + "٪";
+          if (m) say(m, s.step === "error" ? "off" : "on");
+          if (/^(error|permission)$/.test(s.step || "")) ins.disabled = false;
+        });
+      });
+      // بحث يومي تلقائي عند فتح الإعدادات في تطبيق أندرويد
+      var on = document.querySelector('#updSec [data-k="updateCheck"]'), last = 0;
+      try { last = +localStorage.getItem(LAST) || 0; } catch (e) {}
+      setTimeout(function () { if (ClockUpdate.available() && on && on.checked && Date.now() - last > 20 * 3600e3) run(true); }, 2500);
+    })();
+  </script>
   <script>
     // أسماء السور في قوائم النطاق
     document.querySelectorAll(".surahSel").forEach(function (sel) {
@@ -987,7 +1104,7 @@
     }
     msel.addEventListener("change", methodUI);
     // ——— الإصدار ٨: قوائم الأصوات ———
-    var SND = [["chime", "نغمات صاعدة (مضمّنة)"], ["bell", "جرس عميق (مضمّن)"], ["soft", "لحن خشبي ناعم (مضمّن)"], ["deep", "ناقوس ممتد (مضمّن)"], ["upload", "ملف أذان مرفوع"], ["file", "ملف من مجلد الساعة"], ["none", "بلا صوت"]];
+    var SND = [["short", "التنبيه القصير (مضمّن)"], ["chime", "نغمات صاعدة (مضمّنة)"], ["bell", "جرس عميق (مضمّن)"], ["soft", "لحن خشبي ناعم (مضمّن)"], ["deep", "ناقوس ممتد (مضمّن)"], ["upload", "ملف أذان مرفوع"], ["file", "ملف من مجلد الساعة"], ["none", "بلا صوت"]];
     document.querySelectorAll(".sndSel").forEach(function (sel) {
       sel.innerHTML = (sel.dataset.same ? '<option value="same">مثل بقية الصلوات</option>' : "") + SND.map(function (o) { return '<option value="' + o[0] + '">' + o[1] + "</option>"; }).join("");
     });
@@ -1002,7 +1119,7 @@
     document.getElementById("testStop").onclick = function () { ClockSound.stop(); };
     var upRole = "adhan";
     function upInfo() {
-      ["adhan", "fajr"].forEach(function (r) {
+      ["adhan", "fajr", "iqama"].forEach(function (r) {
         ClockSound.getUpload(r).then(function (rec) {
           document.getElementById("upInfo-" + r).textContent = rec ? rec.name + " (" + Math.round(rec.size / 1024) + " ك.ب)" : "لا يوجد";
         }).catch(function () { document.getElementById("upInfo-" + r).textContent = "المتصفح لا يدعم الحفظ"; });
@@ -1015,7 +1132,7 @@
       if (f.size > 25e6) { toast("الملف كبير جداً (أكثر من ٢٥ ميغابايت)"); return; }
       ClockSound.saveUpload(upRole, f).then(function () {
         upInfo(); read();
-        if (upRole === "adhan") S.adhanSound = "upload"; else S.fajrSound = "upload";
+        if (upRole === "adhan") S.adhanSound = "upload"; else if (upRole === "iqama") S.iqamaSound = "upload"; else S.fajrSound = "upload";
         fill(); toast("حُفظ الملف في هذا الجهاز، اضغط حفظ");
       }).catch(function () { toast("تعذّر حفظ الملف في هذا المتصفح"); });
       e.target.value = "";
@@ -1215,11 +1332,26 @@
         geometry: "linear-gradient(135deg,#16304a,#071220)", dunes: "linear-gradient(180deg,#6d93c6 55%,#c98a4a 55%)", mashrabiya: "linear-gradient(135deg,#6b3c15,#1a0d05)",
         ramadan: "linear-gradient(135deg,#2a1650,#0c0820)", eid: "linear-gradient(135deg,#0f4a44,#031413)", friday: "linear-gradient(135deg,#2c5a46,#04130f)",
         archi: "linear-gradient(90deg,#0f2f63 20%,#8a6223 20% 40%,#9a5a1d 40% 60%,#c2601e 60% 80%,#0a1020 80%)", "arch-fajr": "linear-gradient(180deg,#071533,#2d5a8f)", "arch-dhuhr": "linear-gradient(180deg,#2a1a05,#8a6223)",
-        "arch-asr": "linear-gradient(180deg,#2b1405,#9a5a1d)", "arch-maghrib": "linear-gradient(180deg,#1f0d24,#c2601e)", "arch-isha": "linear-gradient(180deg,#03050c,#121a30)", "arch-andalus": "linear-gradient(180deg,#03231d,#145646)" }[b.id] || "#0b1426";
+        "arch-asr": "linear-gradient(180deg,#2b1405,#9a5a1d)", "arch-maghrib": "linear-gradient(180deg,#1f0d24,#c2601e)", "arch-isha": "linear-gradient(180deg,#03050c,#121a30)", "arch-andalus": "linear-gradient(180deg,#03231d,#145646)",
+        daily: "linear-gradient(90deg,#12382f 25%,#13214d 25% 50%,#e2d5b9 50% 75%,#6b3c15 75%)", girih: "radial-gradient(#12382f,#06140f)", zellij: "radial-gradient(#13214d,#050a1c)", ivory: "radial-gradient(#f6efe0,#e2d5b9)" }[b.id] || "#0b1426";
     }
     function bgUI() {
       var sel = document.getElementById("bgSel"), box = document.getElementById("bgs"), cur = S.background || "auto";
-      var list = [{ id: "auto", name: "تلقائية" }, { id: "archi", name: "معمارية حسب الصلاة" }].concat(ClockBackgrounds.list());
+      var list = [{ id: "auto", name: "السماء الحية" }, { id: "daily", name: "تتغير كل يوم" }, { id: "archi", name: "معمارية حسب الصلاة" }].concat(ClockBackgrounds.list());
+      // الإصدار ١٦٫٥: اختيار خلفيات التدوير اليومي
+      var dl = document.getElementById("bgDailyList"), picked = S.bgDailyList || [];
+      document.getElementById("bgDaily").hidden = cur !== "daily";
+      dl.innerHTML = "";
+      ClockBackgrounds.BUILTIN.filter(function (b) { return ["ramadan", "eid", "friday"].indexOf(b.id) < 0; }).forEach(function (b) {
+        var lb = document.createElement("label"); lb.className = "chk";
+        var cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = picked.indexOf(b.id) >= 0;
+        cb.onchange = function () {
+          var l = (S.bgDailyList || []).filter(function (x) { return x !== b.id; });
+          if (cb.checked) l.push(b.id);
+          S.bgDailyList = l; postLive();
+        };
+        lb.appendChild(cb); lb.appendChild(document.createTextNode(b.name)); dl.appendChild(lb);
+      });
       sel.innerHTML = list.map(function (b) { return '<option value="' + b.id + '"></option>'; }).join("");
       sel.value = cur;
       box.innerHTML = "";
@@ -1251,8 +1383,8 @@
     };
     function lookUI() {
       var ls = document.getElementById("layoutSel");
-      if (["side", "center", "bar", "cards", "classic"].indexOf(ls.value) < 0) { ls.value = "side"; S.layout = "side"; }
-      seg("layoutSeg", "layoutSel", [["side", "نافذة المحراب"], ["center", "المنتصف"], ["bar", "شريط سفلي"], ["cards", "بطاقات"], ["classic", "كلاسيكي"]]);
+      if (["arc", "split"].indexOf(ls.value) < 0) { ls.value = "arc"; S.layout = "arc"; }
+      seg("layoutSeg", "layoutSel", [["arc", "قوس السماء"], ["split", "المقسوم"]]); // الإصدار ١٦٫٥
       seg("styleSeg", "styleSel", [["digital", "رقمية"], ["analog", "عقارب"], ["ring", "حلقة"]]);
       presetsUI(); bgUI(); sizeUI();
     }
@@ -1886,36 +2018,30 @@
   </script>
   <script>
     // الإصدار ١١٫١: الإعدادات في تبويبات (تناسب الريموت: يمين/يسار بين التبويبات، أعلى/أسفل داخل التبويب)
+    // الإصدار ١٦٫٥: تفتح الإعدادات على صفحة «الأقسام» بأيقونات كبيرة، ويبقى شريط الأقسام أعلى الصفحة للتنقل السريع
     (function () {
-      var tabs = document.getElementById("tabs"), head = document.querySelector("header"), KEY = "mosqueClock.settingsTab";
+      var tabs = document.getElementById("tabs"), head = document.querySelector("header"), home = document.getElementById("homeGrid"), KEY = "mosqueClock.settingsTab";
       function stick() { tabs.style.top = head.offsetHeight + "px"; }
+      function known(t) { return t === "home" || !!document.querySelector('main > section[data-tab="' + t + '"]'); }
       function show(t, focus) {
+        if (!known(t)) t = "home";
+        home.hidden = t !== "home";
         [].forEach.call(document.querySelectorAll("main > section[data-tab]"), function (s) { s.classList.toggle("tab-off", s.dataset.tab !== t); });
         [].forEach.call(tabs.children, function (b) { b.setAttribute("aria-selected", b.dataset.t === t ? "true" : "false"); b.tabIndex = 0; });
         try { sessionStorage.setItem(KEY, t); } catch (e) {}
         window.scrollTo(0, 0);
         dispatchEvent(new Event("resize")); // المعاينة الحية تعيد حساب مقاسها
-        if (focus) { var b = tabs.querySelector('[data-t="' + t + '"]'); if (b) b.focus(); }
+        var b = tabs.querySelector('[data-t="' + t + '"]');
+        if (b && b.scrollIntoView && tabs.scrollWidth > tabs.clientWidth) { var r = b.getBoundingClientRect(), n = tabs.getBoundingClientRect(); if (r.left < n.left || r.right > n.right) tabs.scrollLeft += (r.left + r.right) / 2 - (n.left + n.right) / 2; }
+        if (focus && b) b.focus();
       }
       tabs.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) show(b.dataset.t); });
       // التنقل بالريموت: الوصول إلى تبويب يفتحه مباشرة
       tabs.addEventListener("focusin", function (e) { var b = e.target.closest("button"); if (b && b.getAttribute("aria-selected") !== "true") show(b.dataset.t); });
-      // الإصدار ١٦: تفتح الإعدادات على «أساسي»، والتبويبات الأخرى تظهر بزر «الإعدادات المتقدمة» ويُحفظ الاختيار
-      var ADV = "mosqueClock.settingsAdvanced", adv = false;
-      try { adv = localStorage.getItem(ADV) === "1"; } catch (e) {}
-      document.body.classList.toggle("simple", !adv);
-      var t = "basic"; try { t = sessionStorage.getItem(KEY) || "basic"; } catch (e) {}
-      if (!adv) t = "basic";
-      var ab = document.getElementById("advBtn");
-      if (ab) {
-        ab.textContent = adv ? "إخفاء الإعدادات المتقدمة" : "الإعدادات المتقدمة ←";
-        ab.addEventListener("click", function () {
-          adv = !adv; try { localStorage.setItem(ADV, adv ? "1" : "0"); } catch (e) {}
-          document.body.classList.toggle("simple", !adv);
-          ab.textContent = adv ? "إخفاء الإعدادات المتقدمة" : "الإعدادات المتقدمة ←";
-          show(adv ? "look" : "basic", true);
-        });
-      }
+      home.addEventListener("click", function (e) { var b = e.target.closest("[data-go]"); if (b) show(b.dataset.go, true); });
+      var hb = document.getElementById("homeBtn");
+      if (hb) hb.addEventListener("click", function () { show("home", true); });
+      var t = "home"; try { t = sessionStorage.getItem(KEY) || "home"; } catch (e) {}
       addEventListener("resize", stick); stick();
       show(t);
       window.SettingsTabs = { show: show };

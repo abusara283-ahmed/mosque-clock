@@ -561,3 +561,9 @@ body.perf-saver .aura { transition: none; }
 body.perf-saver .horizon-glow { filter: none; }
 .slide-layer { will-change: opacity, transform; }
 .slide-stack { transition: none; }
+
+/* الإصدار ١٦٫٥: ثلاث خلفيات زخرفية (نقش SVG متكرر فوق لون ثابت) */
+.bg-girih { background: #0b2620; background: radial-gradient(90vmax 70vmax at 50% 40%, #12382f, #06140f 80%); }
+.bg-zellij { background: #0a1330; background: radial-gradient(90vmax 70vmax at 50% 40%, #13214d, #050a1c 80%); }
+.bg-ivory { background: #efe6d3; background: radial-gradient(90vmax 70vmax at 50% 40%, #f6efe0, #e2d5b9 85%); }
+.bg-layer .bg-tile { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }

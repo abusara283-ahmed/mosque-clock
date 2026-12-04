@@ -15,7 +15,8 @@ var quick = process.argv.indexOf("--quick") > 0;
 var CHROME = process.env.CHROME || ["/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser"].filter(fs.existsSync)[0];
 
 // الإصدار ١٦: توزيع واحد (قوس السماء) وساعة رقمية، فتُفحص أوقات أكثر من اليوم بدل التوزيعات
-var LAYOUTS = ["arc"], ORIENTS = [["landscape", 1920, 1080], ["portrait", 1080, 1920]];
+// الإصدار ١٦٫٥: والمقسوم كذلك
+var LAYOUTS = process.env.LAYOUTS ? process.env.LAYOUTS.split(",") : ["arc", "split"], ORIENTS = [["landscape", 1920, 1080], ["portrait", 1080, 1920]];
 var STYLES = ["digital"], SECS = quick ? [true] : [true, false];
 var SIZES = { "افتراضي": 1, "كبير": 1.6, "أقصى": 2.5 };
 var TIMES = quick ? ["2026-11-21T19:40:00"] : ["2026-11-21T19:40:00", "2026-11-21T10:15:00", "2026-11-21T05:02:00", "2026-11-20T17:20:00", "2026-11-21T23:30:00"];

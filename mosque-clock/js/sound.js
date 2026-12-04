@@ -69,7 +69,7 @@
   function getUpload(role) { return tx("readonly", function (st) { return st.get(role); }); }
   function removeUpload(role) { return tx("readwrite", function (st) { return st.delete(role); }); }
 
-  var BUILTIN = { chime: 1, bell: 1, soft: 1, deep: 1, iqama: 1, soon: 1 };
+  var BUILTIN = { short: 1, chime: 1, bell: 1, soft: 1, deep: 1, iqama: 1, soon: 1 };
   // snd: اسم صوت مضمّن | file | upload | none ، role: adhan | fajr | iqama | soon
   function play(snd, S, role) {
     S = S || {};

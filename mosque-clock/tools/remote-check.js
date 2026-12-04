@@ -19,27 +19,28 @@ function ok(c, m) { if (c) pass++; else { fail++; console.log("  ✗ " + m); } }
   var b = await pw.chromium.launch({ executablePath: CHROME, args: ["--no-sandbox"] });
   var p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
   var errors = []; p.on("pageerror", function (e) { errors.push(e.message); });
-  // الإصدار ١٦: الصفحة تفتح مبسّطة («أساسي» وحده)؛ نفحص ذلك أولاً ثم نفتح الإعدادات المتقدمة كلها بزرها
+  // الإصدار ١٦٫٥: الصفحة تفتح على «الأقسام» بأيقونات كبيرة، والريموت يصلها ويفتح القسم بـ«موافق»
   await p.addInitScript(function () { try { localStorage.removeItem("mosqueClock.cursor"); sessionStorage.removeItem("mosqueClock.settingsTab"); } catch (e) {} });
   await p.goto(base + "settings.html");
   await p.waitForTimeout(1500);
-  var simple = await p.evaluate(function () {
-    var vis = [].filter.call(document.querySelectorAll("#tabs button"), function (b) { return b.offsetParent !== null; }).map(function (b) { return b.dataset.t; });
+  var home = await p.evaluate(function () {
     var list = TvNav.focusables().filter(function (el) { return el.closest("main, #tabs"); });
-    return { vis: vis, adv: list.indexOf(document.getElementById("advBtn")) >= 0, basicOn: !document.getElementById("basicSec").classList.contains("tab-off") };
+    var tiles = [].slice.call(document.querySelectorAll("#homeGrid [data-go]"));
+    return { shown: !document.getElementById("homeGrid").hidden, tiles: tiles.length, reach: tiles.every(function (t) { return list.indexOf(t) >= 0; }), allOff: [].every.call(document.querySelectorAll("main > section[data-tab]"), function (s) { return s.classList.contains("tab-off"); }) };
   });
-  ok(simple.vis.join() === "basic" && simple.basicOn, "تفتح الإعدادات على «أساسي» وحده");
-  ok(simple.adv, "زر «الإعدادات المتقدمة» يصله الريموت");
-  await p.evaluate(function () { TvNav.go(document.getElementById("advBtn")); });
+  ok(home.shown && home.tiles === 13 && home.allOff, "تفتح الإعدادات على «الأقسام»: ١٣ قسماً بأيقونات");
+  ok(home.reach, "كل أيقونات الأقسام يصلها الريموت");
+  await p.evaluate(function () { TvNav.go(document.querySelector('#homeGrid [data-go="prayer"]')); });
   await p.keyboard.press("Enter");
   await p.waitForTimeout(300);
-  ok(await p.evaluate(function () { return !document.body.classList.contains("simple") && [].filter.call(document.querySelectorAll("#tabs button"), function (b) { return b.offsetParent !== null; }).length === 6; }), "موافق على الزر يُظهر التبويبات الست");
+  ok(await p.evaluate(function () { return document.getElementById("homeGrid").hidden && document.querySelector('section[data-tab="prayer"]:not(.tab-off)') && document.activeElement.dataset.t === "prayer"; }), "موافق على أيقونة يفتح قسمها");
+  if (outDir) { fs.mkdirSync(outDir, { recursive: true }); await p.evaluate(function () { SettingsTabs.show("home"); }); await p.screenshot({ path: path.join(outDir, "settings-home.png") }); }
   var key = async function (k, n) { for (var i = 0; i < (n || 1); i++) { await p.keyboard.press(k); await p.waitForTimeout(40); } };
   var active = function () { return p.evaluate(function () { var a = document.activeElement; return a ? (a.dataset.k || a.dataset.t || a.id || a.tagName + ":" + (a.textContent || "").trim().slice(0, 20)) : null; }); };
 
   // ١) شبكة التنقل لكل تبويب
   var tabs = await p.evaluate(function () { return [].map.call(document.querySelectorAll("#tabs button"), function (b) { return b.dataset.t; }); });
-  ok(tabs.length === 6, "ستة تبويبات (أساسي + ٥)");
+  ok(tabs.length === 14, "١٤ زراً في شريط الأقسام («الأقسام» + ١٣)");
   for (var t of tabs) {
     var r = await p.evaluate(function (t) {
       SettingsTabs.show(t);
@@ -67,9 +68,9 @@ function ok(c, m) { if (c) pass++; else { fail++; console.log("  ✗ " + m); } }
   // ٢) التنقل بين التبويبات بالأسهم
   await p.evaluate(function () { SettingsTabs.show("look", true); });
   await key("ArrowLeft");
-  ok(await p.evaluate(function () { return document.activeElement.dataset.t === "prayer" && document.querySelector('section[data-tab="prayer"]:not(.tab-off)') && document.querySelector('#lookSec').classList.contains("tab-off"); }), "يسار من «الساعة والمظهر» يفتح «أوقات الصلاة»");
+  ok(await p.evaluate(function () { return document.activeElement.dataset.t === "date" && document.querySelector('section[data-tab="date"]:not(.tab-off)') && document.querySelector('#lookSec').classList.contains("tab-off"); }), "يسار من «المظهر والخلفية» يفتح «التاريخ»");
   await key("ArrowRight");
-  ok(await active() === "look", "يمين يعود للتبويب السابق");
+  ok(await active() === "look", "يمين يعود للقسم السابق");
   await key("ArrowDown");
   ok(await p.evaluate(function () { return !!document.activeElement.closest("main"); }), "أسفل من التبويب يدخل محتواه");
 
@@ -105,11 +106,11 @@ function ok(c, m) { if (c) pass++; else { fail++; console.log("  ✗ " + m); } }
   var sv = await p.evaluate(function () { return document.querySelector('select[data-k="ampmPos"]').value; });
   await key("ArrowDown");
   ok(await p.evaluate(function (sv) { var s = document.querySelector('select[data-k="ampmPos"]'); return s.value === sv && document.activeElement !== s; }, sv), "أسفل على القائمة المنسدلة ينقل ولا يغيّر الاختيار");
-  await p.evaluate(function () { SettingsTabs.show("look"); TvNav.go(document.querySelector('input[type=number][data-k="hijriOffset"]')); });
+  await p.evaluate(function () { SettingsTabs.show("date"); TvNav.go(document.querySelector('#hijriSec input[type=number][data-k="hijriOffset"]')); });
   var nv = await p.evaluate(function () { return document.querySelector('#hijriSec [data-k="hijriOffset"]').value; });
   await key("ArrowUp");
   ok(await p.evaluate(function (nv) { var s = document.querySelector('#hijriSec [data-k="hijriOffset"]'); return s.value === nv && document.activeElement !== s; }, nv), "أعلى على حقل الرقم ينقل ولا يغيّر الرقم");
-  await p.evaluate(function () { TvNav.go(document.querySelector('#lookSec [data-k="showSeconds"]')); });
+  await p.evaluate(function () { SettingsTabs.show("look"); TvNav.go(document.querySelector('#lookSec [data-k="showSeconds"]')); });
   var cb = await p.evaluate(function () { return document.querySelector('#lookSec [data-k="showSeconds"]').checked; });
   await key("Enter");
   ok(await p.evaluate(function (cb) { return document.querySelector('#lookSec [data-k="showSeconds"]').checked !== cb; }, cb), "موافق يبدّل مربع الاختيار");

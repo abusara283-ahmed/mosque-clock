@@ -287,6 +287,25 @@ public class ClockBridge {
     @JavascriptInterface public void reload() { a.applyModeAndReload(); }
     @JavascriptInterface public void toastMessage(String m) { toast(m); }
 
+    // ——— الإصدار ١٦٫٥: تحديث التطبيق عن بعد ———
+    /** {name, code, flavor, canInstall, owner} */
+    @JavascriptInterface
+    public String appVersion() {
+        JSONObject o = new JSONObject();
+        try {
+            android.content.pm.PackageInfo pi = a.getPackageManager().getPackageInfo(a.getPackageName(), 0);
+            o.put("name", pi.versionName);
+            o.put("code", Build.VERSION.SDK_INT >= 28 ? pi.getLongVersionCode() : pi.versionCode);
+            o.put("flavor", BuildConfig.FLAVOR);
+            o.put("canInstall", Updater.canInstall(a));
+            o.put("owner", Updater.deviceOwner(a));
+        } catch (Exception ignored) {}
+        return o.toString();
+    }
+    /** ينزّل ملف APK من الرابط (https فقط) ويثبّته: بصمت لمالك الجهاز، أو بشاشة التثبيت */
+    @JavascriptInterface public void installUpdate(String url) { Updater.start(a, url); }
+    @JavascriptInterface public String updateState() { return Updater.state(); }
+
     /** الإصدار ١٤: مشاركة نص (جدول الشهر) عبر واتساب أو غيره */
     @JavascriptInterface
     public void shareText(final String text) {

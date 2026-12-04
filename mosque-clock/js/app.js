@@ -149,7 +149,9 @@
     if (builtFor === k) return;
     builtFor = k;
     var t = timesFor(d), sch = schFor(d), fri = isFriday(d);
+    var cur = S.curHighlight !== false ? SCH.current(ns, t) : null; // الإصدار ١٦٫٥: الصلاة الحالية
     var tt = nx.tomorrow ? timesFor(tomorrow(d)) : null, schT = nx.tomorrow ? schFor(tomorrow(d)) : null;
+    var ae = document.activeElement, refocus = ae && ae.getAttribute && ae.getAttribute("data-tap") === "fajr";
     $("prayers").innerHTML = SCH.ORDER.map(function (key) {
       var name = (key === "dhuhr" && fri) ? NAMES.jumuah : NAMES[key];
       var row = sch.filter(function (x) { return x.base === key; })[0];
@@ -161,9 +163,10 @@
       var gapTxt = S.cardGap !== false && gapM ? '<i class="gap num">+' + digits(gapM) + "</i>" : "";
       if (key === "sunrise") iq = '<div class="iq">&nbsp;</div>';
       else if (row.key === "jumuah" && !S.iqama.jumuah) iq = '<div class="iq">' + L("khutba") + "</div>";
-      else iq = '<div class="iq">' + L("iqama") + " <b>" + fmtMin(rowX.iqamaMin) + "</b>" + gapTxt + "</div>"; // الإصدار ٨: يحترم الموعد الثابت والإقامة الذكية
+      else iq = '<div class="iq"><span class="iq-l">' + L("iqama") + "</span> <b>" + fmtMin(rowX.iqamaMin) + "</b>" + gapTxt + "</div>"; // الإصدار ٨: يحترم الموعد الثابت والإقامة الذكية
       var cls = "p" + (key === "sunrise" ? " minor" : "") + (key === nx.key ? " is-next" : "") +
-        (!nx.tomorrow && key !== nx.key && t[key] * 60 <= ns ? " done" : "") + (nx.tomorrow && key !== "fajr" ? " done" : "");
+        (!nx.tomorrow && key !== nx.key && t[key] * 60 <= ns ? " done" : "") + (nx.tomorrow && key !== "fajr" ? " done" : "") +
+        (cur === key && key !== nx.key ? " is-cur" : "") + (key === "fajr" ? " tap-t" : "");
       var tagTxt = showTomorrow ? L("tomorrow") : "", tagCls = "tag";
       if (key === "fajr" && S.imsakMinutes > 0 && inRamadan(showTomorrow ? tomorrow(d) : d))
         tagTxt = (tagTxt ? tagTxt + " • " : "") + L("imsak") + " " + fmtMinText(adhan - S.imsakMinutes);
@@ -173,10 +176,13 @@
         if (cdn && cdn.kind === "adhan") { tagTxt = L("inT", { t: V14.shortDur(cdn.left, S.uiLang, digits) }); tagCls = "tag cd"; }
         else if (cdn && cdn.kind === "iqama" && key !== "sunrise") { tagTxt = L("iqama") + " " + L("inT", { t: V14.shortDur(cdn.left, S.uiLang, digits) }); tagCls = "tag cd iq-cd"; }
       }
-      return '<div class="' + cls + '">' + (tagTxt ? '<span class="' + tagCls + '">' + tagTxt + "</span>" : "") +
+      // الإصدار ١٦٫٥: النقر على بطاقة الفجر يبدّل الخلفية (ويصل إليها الريموت)
+      var tapAttr = key === "fajr" ? ' data-tap="fajr" tabindex="0" role="button" title="الفجر: اضغط لتغيير الخلفية"' : "";
+      return '<div class="' + cls + '"' + tapAttr + '>' + (tagTxt ? '<span class="' + tagCls + '">' + tagTxt + "</span>" : "") +
         '<div class="name">' + name + (S.englishNames ? '<span class="en">' + NAMES_EN[row && row.key === "jumuah" ? "jumuah" : key] + "</span>" : "") + "</div>" +
         '<div class="adhan">' + fmtMin(adhan, true) + "</div>" + iq + "</div>";
     }).join("");
+    if (refocus) { var fj = $("prayers").querySelector("[data-tap=fajr]"); if (fj) fj.focus(); }
   }
 
   function inRamadan(d) {
@@ -252,6 +258,12 @@
       if (src || (A && QRx)) {
         QRx.parseAdhkar(src || A[def]).forEach(function (x) { var tx = QRx.dhikrText(x); if (tx && !tx.quran && tx.text.length < 260) list.push({ kind: kind, text: tx.text + (x.n > 1 ? " (" + digits(x.n) + ")" : ""), ref: shortRef(x.src) }); });
       } else C[def].forEach(function (x) { list.push({ kind: kind, text: x }); });
+    }
+    // الإصدار ١٦٫٥: الشريط للآيات والأحاديث فقط (الافتراضي)، والأذكار تُعرض شاشةً بعد الصلوات المختارة
+    if (S.bandContent !== "all") {
+      C.ayat.forEach(function (x) { list.push({ kind: "آية", text: x.text, ref: x.ref }); });
+      C.ahadith.forEach(function (x) { list.push({ kind: "حديث شريف", text: "«" + x.text + "»", ref: x.ref }); });
+      if (list.length) return list;
     }
     if (S.morningMode !== "off" && nowMin >= t.fajr && nowMin < t.dhuhr) adk("أذكار الصباح", S.adhkarMorningList, "morning");
     if (S.eveningMode !== "off" && nowMin >= t.asr && nowMin < t.maghrib) adk("أذكار المساء", S.adhkarEveningList, "evening");
@@ -777,8 +789,11 @@
   var loadedAt = Date.now();
   function maybeReload(d, ns, sch) {
     if (!S.dailyReload || simulating) return;
-    var fajr = sch[0];
-    if (ns >= fajr.Z + 60 && ns < fajr.Z + 600 && Date.now() - loadedAt > 3600 * 1000) {
+    var fajr = sch[0], at = SCH.hm(S.dailyReloadAt), due;
+    // الإصدار ١٦٫٥: موعد يختاره المسؤول (مثل 02:30)، ويتأجّل حتى عشرين دقيقة إن صادف أذاناً أو إقامة أو صلاة أو أذكاراً
+    if (at != null) due = ns >= at * 60 && ns < at * 60 + 1200 && !SCH.state(ns, sch, S) && !SCH.session(ns, sch, S);
+    else due = ns >= fajr.Z + 60 && ns < fajr.Z + 600;
+    if (due && Date.now() - loadedAt > 3600 * 1000) {
       if (navigator.onLine === false && !navigator.serviceWorker) return; // لا تُخاطر بصفحة فارغة بدون إنترنت أو نسخة محفوظة
       location.reload();
     }
