@@ -12,7 +12,7 @@
  */
 (function (root) {
   var NS = "http://www.w3.org/2000/svg";
-  var VB = { x: 0, y: -100, w: 1000, h: 680 };
+  var VB = { x: 0, y: -40, w: 1000, h: 620 }; // الإصدار ١٦٫٧: أُزيل فراغ فوق اسم الظهر، فيكبر القوس ويرتفع
   var CX = 500, CY = 440, R = 400, PHI0 = -14, PHI1 = 194;
   var KEYS = ["fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha"];
 
@@ -38,13 +38,31 @@
     }
     return PHI1;
   }
-  // الليل: الهلال يعبر القوس نفسه عائداً من العشاء (يساراً) إلى الفجر (يميناً)، بعيداً عن العدّاد في الوسط
+  // الليل: القمر يعبر القوس نفسه عائداً من جهة المغرب والعشاء (يساراً) إلى الفجر (يميناً)، بعيداً عن العدّاد في الوسط
+  // الإصدار ١٦٫٧: يظهر من المغرب (بعد الغروب) لا من العشاء
   function moonPhi(m, t) {
-    var start = m >= t.isha ? t.isha : t.isha - 1440, end = m >= t.isha ? t.fajr + 1440 : t.fajr;
+    var start = m >= t.maghrib ? t.maghrib : t.maghrib - 1440, end = m >= t.maghrib ? t.fajr + 1440 : t.fajr;
     var f = Math.max(0, Math.min(1, (m - start) / Math.max(1, end - start)));
-    return PHI1 + (PHI0 - PHI1) * f;
+    return 180 + (PHI0 - 180) * f; // يطلع من الأفق عند المغرب، لا فوق اسم العشاء
   }
   function moonAt(m, t) { return pt(moonPhi(m, t)); }
+  function moonTime(m, t) { return m >= t.maghrib || m < t.fajr; }
+
+  // طور القمر الفلكي من التاريخ: العمر بالأيام منذ آخر محاق، والجزء المضاء، وهل هو متزايد
+  var SYN = 29.530588853, NEW0 = Date.UTC(2000, 0, 6, 18, 14);
+  function moonPhase(date) {
+    var days = (date.getTime() - NEW0) / 864e5, age = ((days % SYN) + SYN) % SYN, f = age / SYN;
+    return { age: age, f: f, lit: (1 - Math.cos(2 * Math.PI * f)) / 2, waxing: f < 0.5 };
+  }
+  // شكل الجزء المضاء: حافة نصف دائرة في جهة الشمس، والفاصل نصف قطع ناقص.
+  // المتزايد (أول الشهر) مضاء من جهة المغرب = يسار القوس، والمتناقص (آخر الشهر) من جهة المشرق = يمينه
+  function moonShape(ph, r) {
+    var k = Math.cos(2 * Math.PI * ph.f), rx = +(Math.abs(k) * r).toFixed(2), s = ph.waxing ? 1 : -1;
+    var limb = "M0," + (-r) + " A" + r + "," + r + " 0 0 " + (s > 0 ? 0 : 1) + " 0," + r;
+    // هلال (k>0): الفاصل ينحني نحو الحافة المضاءة؛ أحدب (k<0): ينحني بعيداً عنها
+    var toLit = k > 0, sweep = (s > 0) === toLit ? 1 : 0;
+    return limb + " A" + rx + "," + r + " 0 0 " + sweep + " 0," + (-r) + "Z";
+  }
   function isNight(m, t) { return m >= t.isha || m < t.fajr; }
 
   // ألوان السماء (أعلى، أسفل) حسب ارتفاع الشمس: داكنة بما يكفي ليبقى النص الأبيض واضحاً نهاراً
@@ -99,12 +117,14 @@
     var body = el("g", { "class": "arc-body" }, svg);
     var glow = el("circle", { r: 62, fill: "url(#arcSunGlow)", "class": "arc-glow" }, body);
     var sun = el("circle", { r: 17, "class": "arc-sun" }, body);
-    var moon = el("path", { d: crescent(0, 0, 20), "class": "arc-moon" }, body);
+    var moonG = el("g", { "class": "arc-moon-g" }, body);
+    el("circle", { r: 26, "class": "arc-moon-dark" }, moonG); // بقية القرص بضوء الأرض الخافت، كما يُرى في الطبيعة
+    var moon = el("path", { d: crescent(0, 0, 20), "class": "arc-moon" }, moonG);
     wrap.appendChild(svg);
     var center = document.createElement("div"); center.id = "arcCenter";
     wrap.appendChild(center);
     win.appendChild(wrap);
-    dom = { win: win, wrap: wrap, svg: svg, prog: prog, marks: marks, glow: glow, sun: sun, moon: moon, sky: sky, stars: stars, center: center };
+    dom = { win: win, wrap: wrap, svg: svg, prog: prog, marks: marks, glow: glow, sun: sun, moon: moon, moonG: moonG, sky: sky, stars: stars, center: center };
     addEventListener("resize", function () { lastSize = ""; fit(); drawStars(); });
     return dom;
   }
@@ -164,24 +184,26 @@
     var m = c.d.getHours() * 60 + c.d.getMinutes();
     var nextKey = c.nx && c.nx.next ? (c.nx.next.tomorrow ? "fajr" : c.nx.next.key) : "";
     var names = {}; KEYS.forEach(function (k) { names[k] = (k === "dhuhr" && c.friday && c.NAMES.jumuah) ? c.NAMES.jumuah : c.NAMES[k]; });
-    var key = m + "|" + nextKey + "|" + KEYS.map(function (k) { return c.t[k]; }).join(",") + "|" + names.dhuhr + "|" + lastSize;
+    var key = m + "|" + ((c.S || {}).arcMoon !== false) + "|" + nextKey + "|" + KEYS.map(function (k) { return c.t[k]; }).join(",") + "|" + names.dhuhr + "|" + lastSize;
     if (key === lastKey) return;
     lastKey = key;
     drawMarks(d, c.t, nextKey, names);
-    if (!isNight(m, c.t)) {
+    var S0 = c.S || {}, moonOn = S0.arcMoon !== false, ph = moonPhase(c.d);
+    if (!moonTime(m, c.t)) {
       var phi = phiOf(m, c.t), p = pt(phi);
       d.sun.setAttribute("cx", p[0]); d.sun.setAttribute("cy", p[1]);
       d.glow.setAttribute("cx", p[0]); d.glow.setAttribute("cy", p[1]);
       d.glow.setAttribute("opacity", phi < 0 || phi > 180 ? ".45" : ".9");
-      d.sun.style.display = ""; d.moon.style.display = "none";
+      d.sun.style.display = ""; d.glow.style.display = ""; d.moonG.style.display = "none";
       d.prog.setAttribute("d", arcPath(PHI0, Math.max(PHI0 + 0.01, phi)));
     } else {
       var q = moonAt(m, c.t);
-      d.moon.setAttribute("transform", "translate(" + q[0] + " " + q[1] + ") rotate(-25)");
-      d.glow.setAttribute("cx", q[0]); d.glow.setAttribute("cy", q[1]); d.glow.setAttribute("opacity", ".22");
-      d.sun.style.display = "none"; d.moon.style.display = "";
-      // ما مضى من الليل يُضاء بلون فضي خافت من العشاء حتى موضع الهلال
-      d.prog.setAttribute("d", arcPath(moonPhi(m, c.t), PHI1));
+      d.moon.setAttribute("d", moonShape(ph, 26));
+      d.moonG.setAttribute("transform", "translate(" + q[0] + " " + q[1] + ") rotate(" + (ph.waxing ? -20 : 20) + ")");
+      d.glow.setAttribute("cx", q[0]); d.glow.setAttribute("cy", q[1]); d.glow.setAttribute("opacity", (0.08 + 0.22 * ph.lit).toFixed(2));
+      d.sun.style.display = "none"; d.moonG.style.display = moonOn ? "" : "none"; d.glow.style.display = moonOn ? "" : "none";
+      // ما مضى من الليل يُضاء بلون فضي خافت من المغرب حتى موضع القمر
+      d.prog.setAttribute("d", arcPath(moonPhi(m, c.t), 180.01));
     }
     d.svg.classList.toggle("night", isNight(m, c.t));
     // السماء
@@ -196,7 +218,7 @@
 
   root.ClockSkyArc = {
     update: update, reset: reset, ensure: ensure, fit: fit,
-    phiOf: phiOf, moonAt: moonAt, moonPhi: moonPhi, pt: pt, arcPath: arcPath, skyColors: skyColors, isNight: isNight,
+    phiOf: phiOf, moonAt: moonAt, moonPhi: moonPhi, moonTime: moonTime, moonPhase: moonPhase, moonShape: moonShape, pt: pt, arcPath: arcPath, skyColors: skyColors, isNight: isNight,
     PHI0: PHI0, PHI1: PHI1, CX: CX, CY: CY, R: R
   };
 })(typeof window !== "undefined" ? window : globalThis);

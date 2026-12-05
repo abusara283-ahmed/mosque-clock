@@ -35,10 +35,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Version (1660 + run number, always increasing for Google Play)
+      - name: Version (1670 + run number, always increasing for Google Play)
         run: |
-          echo "MC_VERSION_CODE=$((1660 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
-          echo "MC_VERSION_NAME=16.6.$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
+          echo "MC_VERSION_CODE=$((1670 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
+          echo "MC_VERSION_NAME=16.7.$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
 
       - uses: actions/setup-node@v4
         with:

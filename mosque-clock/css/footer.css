@@ -31,8 +31,10 @@ html body.mihrab.lay-split.bg-light .tk-item.k-hadith i { color: #7a5418; backgr
 .verse-line .vl-text { font-family: "QuranFont", var(--font-text); font-size: var(--vl-size); line-height: 1.75; white-space: nowrap; overflow: hidden;
   min-width: 0; flex: 0 1 auto; text-align: center; color: #fff6dc; }
 .verse-line .vl-ref { flex: none; font-size: calc(var(--vl-size) * .5); color: var(--gold, #e3bd6b); white-space: nowrap; opacity: .9; }
-html body.mihrab[data-layout="arc"]:not(.lay-split) #arcCenter .verse-line { --vl-size: calc(2.6vh * var(--vl-scale, 1)); margin-top: calc(2px * var(--arc-s, 1)); }
-html body.mihrab.portrait[data-layout="arc"]:not(.lay-split) #arcCenter .verse-line { --vl-size: 2.2vh; }
+/* الإصدار ١٦٫٧: في القوس سطر بعرض الشاشة بين القوس والبطاقات، بخط أكبر لا يطغى على الساعة */
+html body.mihrab[data-layout="arc"]:not(.lay-split) #board > .verse-line { grid-area: verse; --vl-size: 4.6vh; padding: 0 2vw; margin: -.4vh 0 0; }
+html body.mihrab.portrait[data-layout="arc"]:not(.lay-split) #board > .verse-line { --vl-size: 3.4vh; padding: 0 1vw; }
+html body.mihrab[data-layout="arc"]:not(.lay-split) #board > .verse-line .vl-text { line-height: 1.55; }
 html body.mihrab.lay-split .split-side .verse-line { --vl-size: 3.2vh; margin: .4vh 0 1vh; }
 html body.mihrab.lay-split.portrait .split-side .verse-line { --vl-size: 2.4vh; margin: .2vh 0 .8vh; }
 html body.mihrab.lay-split.bg-light .verse-line .vl-text { color: #3b2a14; }

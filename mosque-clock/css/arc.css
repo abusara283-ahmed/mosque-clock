@@ -23,8 +23,8 @@ html body[data-layout="arc"] #archBox, html body[data-layout="arc"] .dayline { d
 html body.mihrab[data-layout="arc"] #board {
   position: relative; z-index: 1; height: 100vh; display: grid;
   /* للقوس حد أدنى من الارتفاع: إن كبُرت البطاقات حتى تخرج من الشاشة يصغّرها «الحد الأقصى الذكي» بدل أن يختفي القوس */
-  grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(36vh, 1fr) auto auto;
-  grid-template-areas: "top" "win" "prayers" "band";
+  grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(34vh, 1fr) auto auto auto;
+  grid-template-areas: "top" "win" "verse" "prayers" "band";
   gap: 1.2vmin; padding: 2.2vmin 3vmin 1.6vmin;
 }
 html body.mihrab[data-layout="arc"] #board > .window { display: flex; position: relative; min-height: 0; align-items: flex-end; justify-content: center; }
@@ -59,10 +59,11 @@ html body.mihrab[data-layout="arc"] .greg { font-size: 3vmin; font-weight: 600; 
 .arc-name.on { fill: var(--gold2); }
 .arc-sun { fill: #fff4cf; }
 .arc-moon { fill: #eef2ff; }
+.arc-moon-dark { fill: rgba(200, 212, 255, .12); stroke: rgba(220, 228, 255, .18); stroke-width: 1; }
 #skyArc.night .arc-prog { stroke: rgba(200, 212, 255, .45); stroke-width: 4; }
 
 #arcCenter {
-  position: absolute; left: 12%; right: 12%; top: 26%; bottom: 3%;
+  position: absolute; left: 12%; right: 12%; top: 19%; bottom: 3.2%;
   display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: calc(6px * var(--arc-s));
   padding-bottom: calc(14px * var(--arc-s));
 }
@@ -73,7 +74,7 @@ html body.mihrab[data-layout="arc"] #arcCenter .clock-box {
 html body.mihrab[data-layout="arc"] #arcCenter .clock-box > svg { display: none; }
 html body.mihrab[data-layout="arc"] #arcCenter .digital { display: block; }
 html body.mihrab[data-layout="arc"] #arcCenter .clock {
-  font-size: calc(176px * var(--arc-s) * var(--clock-scale, 1)); font-weight: 800; line-height: 1; color: var(--clock-color, var(--text));
+  font-size: calc(176px * var(--arc-s) * var(--clock-scale, 1) * var(--arc-ck, 1)); font-weight: 800; line-height: 1; color: var(--clock-color, var(--text));
   font-family: var(--clock-font, var(--font-head)); text-shadow: 0 .03em .12em rgba(0, 0, 0, .45);
   display: flex; align-items: center; gap: .08em; direction: ltr; white-space: nowrap;
 }
@@ -143,7 +144,7 @@ html body.mihrab[data-layout="arc"] .slide-text.long { font-size: 2.9vmin; }
 html body.mihrab[data-layout="arc"] .slide-ref { font-size: 2vmin; color: var(--gold); margin: 0; white-space: nowrap; }
 
 /* ——— الوضع العمودي ——— */
-html body.mihrab.portrait[data-layout="arc"] #board { padding: 3vmin 4vmin 2.4vmin; gap: 1.4vmin; grid-template-rows: auto minmax(26vh, 1fr) auto auto; grid-template-areas: "top" "win" "prayers" "band"; }
+html body.mihrab.portrait[data-layout="arc"] #board { padding: 3vmin 4vmin 2.4vmin; gap: 1.4vmin; grid-template-rows: auto minmax(26vh, 1fr) auto auto auto; grid-template-areas: "top" "win" "verse" "prayers" "band"; }
 html body.mihrab.portrait[data-layout="arc"] .top { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: .6vmin; }
 html body.mihrab.portrait[data-layout="arc"] .top .mosque, html body.mihrab.portrait[data-layout="arc"] .top .dates,
 html body.mihrab.portrait[data-layout="arc"] .top .chips { grid-column: 1; grid-row: auto; text-align: center; justify-self: center; }
@@ -153,12 +154,12 @@ html body.mihrab.portrait[data-layout="arc"] .weekday, html body.mihrab.portrait
 html body.mihrab.portrait[data-layout="arc"] .greg { font-size: 4.4vmin; }
 html body.mihrab.portrait[data-layout="arc"] .prayers { grid-template-columns: minmax(0, 1fr); gap: 1.3vmin; }
 html body.mihrab.portrait[data-layout="arc"] .p, html body.mihrab.portrait[data-layout="arc"] .p.is-next {
-  display: grid; grid-template-columns: 1fr 1.25fr 1fr; align-items: center; text-align: right; padding: .9vmin 4vmin; transform: none;
+  display: grid; grid-template-columns: 1fr 1fr 1.3fr; align-items: center; text-align: right; padding: 1.6vmin 4vmin; transform: none;
 }
 html body.mihrab.portrait[data-layout="arc"] .p.is-next { transform: scale(1.02); }
-html body.mihrab.portrait[data-layout="arc"] .p .name { font-size: 5.6vmin; text-align: right; }
-html body.mihrab.portrait[data-layout="arc"] .p .adhan { font-size: 7.4vmin; }
-html body.mihrab.portrait[data-layout="arc"] .p .iq { font-size: 4vmin; text-align: left; }
+html body.mihrab.portrait[data-layout="arc"] .p .name { font-size: 6.4vmin; text-align: right; }
+html body.mihrab.portrait[data-layout="arc"] .p .adhan { font-size: 8.5vmin; }
+html body.mihrab.portrait[data-layout="arc"] .p .iq { font-size: 4.6vmin; text-align: left; }
 html body.mihrab.portrait[data-layout="arc"] .p .tag { top: 50%; left: auto; right: 30%; transform: translateY(-50%); font-size: 2.6vmin; }
 html body.mihrab.portrait[data-layout="arc"] .slide { flex-direction: column; gap: .6vmin; }
 html body.mihrab.portrait[data-layout="arc"] .slide-text { font-size: 4.6vmin; }
@@ -271,7 +272,7 @@ html body.mihrab.portrait[data-layout="arc"] .overlay.ov-iqama { padding-bottom:
 html body.mihrab.reading[data-layout="arc"] .star-btn { top: 1.6vh; bottom: auto; width: 5.4vmin; height: 5.4vmin; }
 
 /* ——— الإصدار ١٦٫٣: الثواني بحجم الدقائق ——— */
-html body.mihrab[data-layout="arc"] #arcCenter .clock-box.sec-same .clock { font-size: calc(176px * var(--arc-s) * var(--clock-scale, 1) * .74); }
+html body.mihrab[data-layout="arc"] #arcCenter .clock-box.sec-same .clock { font-size: calc(176px * var(--arc-s) * var(--clock-scale, 1) * var(--arc-ck, 1) * .74); }
 html body.mihrab[data-layout="arc"] #arcCenter .clock-box.sec-same .clock .sec { font-size: 1em; font-weight: inherit; color: inherit; min-width: 0; align-self: auto; margin: 0; }
 html body.mihrab[data-layout="arc"] #arcCenter .clock-box.sec-same .clock .sec:before { content: ":"; }
 
@@ -316,3 +317,17 @@ html body.mihrab.qp-open[data-layout="arc"] .star-btn { visibility: hidden; }
 /* الإصدار ١٦٫٣: الصلاة القادمة بموعد الأذان أو الإقامة: «م 12:21» مثل بطاقات الصلوات */
 html body.mihrab[data-layout="arc"] #arcCenter .hero[data-mode="adhan"] .hero-count, html body.mihrab[data-layout="arc"] #arcCenter .hero[data-mode="iqama"] .hero-count { direction: rtl; unicode-bidi: isolate; }
 html body.mihrab[data-layout="arc"] #arcCenter .hero .hero-count small { font-size: .5em; margin-inline-end: .25em; color: var(--muted); font-weight: 600; }
+
+/* ——— الإصدار ١٦٫٧: القوس أكبر وأعلى، والساعة أكبر في العمودي ——— */
+html body.mihrab.portrait[data-layout="arc"]:not(.lay-split) #arcWrap { --arc-ck: 1.18; }
+html body.mihrab.portrait[data-layout="arc"]:not(.lay-split) #arcCenter .hero-head { font-size: calc(34px * var(--arc-s)); }
+html body.mihrab.portrait[data-layout="arc"]:not(.lay-split) #arcCenter .hero-name { font-size: calc(58px * var(--arc-s)); }
+html body.mihrab.portrait[data-layout="arc"]:not(.lay-split) #arcCenter .hero-count { font-size: calc(64px * var(--arc-s)); }
+html body.mihrab.portrait[data-layout="arc"]:not(.lay-split) #arcCenter .hero-at { font-size: calc(32px * var(--arc-s)); }
+html body.mihrab.portrait[data-layout="arc"]:not(.lay-split) #arcCenter { left: 9%; right: 9%; top: 12%; }
+html body.mihrab.portrait[data-layout="arc"]:not(.lay-split) .p .tag { font-size: 3vmin; }
+html body.mihrab.portrait[data-layout="arc"]:not(.lay-split) .p .iq { white-space: nowrap; }
+html body.mihrab.portrait[data-layout="arc"]:not(.lay-split) .weekday, html body.mihrab.portrait[data-layout="arc"]:not(.lay-split) .hijri,
+html body.mihrab.portrait[data-layout="arc"]:not(.lay-split) .greg { font-size: 5vmin; }
+/* «غداً» صغيرة فوق اسم الصلاة في العمودي، فلا تقع على الوقت بعد تكبير البطاقات */
+html body.mihrab.portrait[data-layout="arc"]:not(.lay-split) .p .tag { top: 0; right: 50%; left: auto; transform: translate(50%, -45%); font-size: 2.4vmin; line-height: 1.2; z-index: 2; }

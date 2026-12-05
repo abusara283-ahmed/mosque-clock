@@ -58,11 +58,22 @@
     txt = el.querySelector(".vl-text"); refEl = el.querySelector(".vl-ref");
     return el;
   }
-  // المكان: في المقسوم تحت التاريخ (فوق بطاقة الصلاة القادمة)، وفي القوس تحت الصلاة القادمة (فوق بطاقات المواقيت)
+  // المكان: في المقسوم تحت التاريخ (فوق بطاقة الصلاة القادمة)،
+  // وفي القوس (الإصدار ١٦٫٧) سطر بعرض الشاشة تحت القوس وفوق بطاقات المواقيت، فيكبر خطه
+  function home(split) {
+    if (split) { var d = document.getElementById("dates"); return d ? { parent: d.parentNode, before: d.nextSibling } : null; }
+    var b = document.getElementById("board"), p = document.getElementById("prayers");
+    return b && p && p.parentNode === b ? { parent: b, before: p } : null;
+  }
+  function placed(split) {
+    if (!el || !el.parentNode) return false;
+    if (split) { var d = document.getElementById("dates"); return !!d && d.nextSibling === el; }
+    return el.parentNode.id === "board" && el.nextElementSibling && el.nextElementSibling.id === "prayers";
+  }
   function place(split) {
     if (!ensure()) return;
-    var anchor = split ? document.getElementById("dates") : document.getElementById("hero");
-    if (anchor && anchor.parentNode && anchor.nextSibling !== el) anchor.parentNode.insertBefore(el, anchor.nextSibling);
+    var h = home(split);
+    if (h && !placed(split)) h.parent.insertBefore(el, h.before);
     shownKey = "";
   }
   function fitsNow(t, sc) {
@@ -87,7 +98,8 @@
     S = s;
     if (!ensure()) return;
     if (!inited) { inited = true; init(); }
-    if (!el.parentNode || el.parentNode.id === "board" && !document.body.classList.contains("lay-split")) place(document.body.classList.contains("lay-split"));
+    var sp = document.body.classList.contains("lay-split");
+    if (!placed(sp)) place(sp);
     var on = S.verseLine !== false && !hide;
     document.body.classList.toggle("verse-on", on);
     if (!on) { el.hidden = true; shownKey = ""; return; }

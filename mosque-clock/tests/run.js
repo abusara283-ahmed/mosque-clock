@@ -1269,7 +1269,7 @@ console.log("٢٦. الإصدار ١٦: «قوس السماء» بدل كل ال
       ok(dh > 60 && dh < 120, tag + " الظهر قرب أعلى القوس (" + dh.toFixed(0) + "°)");
       // الليل: الهلال من العشاء إلى الفجر على القوس نفسه، عكس اتجاه الشمس
       ok(A.isNight(t.isha + 1, t) && A.isNight(t.fajr - 1, t) && !A.isNight(t.dhuhr, t), tag + " الليل من العشاء إلى الفجر");
-      ok(Math.abs(A.moonPhi(t.isha, t) - A.PHI1) < 1e-9 && Math.abs(A.moonPhi(t.fajr, t) - A.PHI0) < 1e-9, tag + " الهلال يبدأ عند العشاء وينتهي عند الفجر");
+      ok(Math.abs(A.moonPhi(t.maghrib, t) - 180) < 1e-9 && Math.abs(A.moonPhi(t.fajr, t) - A.PHI0) < 1e-9 && A.moonTime(t.maghrib, t) && !A.moonTime(t.maghrib - 1, t), tag + " القمر يبدأ عند المغرب وينتهي عند الفجر");
       ok(A.moonPhi(23 * 60, t) > A.moonPhi(2 * 60, t), tag + " الهلال يتقدّم بعد منتصف الليل");
     }
   });
@@ -1578,6 +1578,18 @@ console.log("٣١. الإصدار ١٦٫٦: الشريط في التذييل و�
   var foot = idx.slice(idx.indexOf('<footer class="band">'), idx.indexOf("</footer>"));
   ok(/id="ticker"/.test(foot) && (idx.match(/id="ticker"/g) || []).length === 1, "الشريط المتحرك في التذييل وحده");
   ok(idx.indexOf('id="ticker"') > idx.indexOf('<footer class="band">'), "لا شريط في رأس الشاشة");
+  // الإصدار ١٦٫٧: طور القمر وسطر الآية تحت القوس
+  var A7 = global.ClockSkyArc || (function () { var c = { console: console }; c.globalThis = c; vm.runInNewContext(rd("js/skyarc.js"), c); return c.ClockSkyArc; })();
+  var full = A7.moonPhase(new Date(Date.UTC(2026, 0, 3, 10, 3))), nw = A7.moonPhase(new Date(Date.UTC(2026, 0, 18, 19, 52)));
+  ok(full.lit > 0.99 && nw.lit < 0.01, "البدر 3 يناير 2026 والمحاق 18 يناير 2026 (" + full.lit.toFixed(3) + "، " + nw.lit.toFixed(3) + ")");
+  var d25 = A7.moonPhase(new Date(Date.UTC(2026, 11, 5, 15, 0)));
+  ok(!d25.waxing && d25.lit > 0.1 && d25.lit < 0.45, "25 جمادى الآخرة (5 ديسمبر 2026): هلال متناقص (" + d25.lit.toFixed(2) + ")");
+  ok(A7.moonPhase(new Date(Date.UTC(2026, 11, 13, 15))).waxing, "13 ديسمبر 2026 (أول رجب): هلال متزايد");
+  var shp = A7.moonShape({ f: 0.1, waxing: true }, 20), shn = A7.moonShape({ f: 0.9, waxing: false }, 20);
+  ok(/^M0,-20 A20,20 0 0 0 0,20 A[0-9.]+,20 0 0 1 0,-20Z$/.test(shp) && /^M0,-20 A20,20 0 0 1 0,20 A[0-9.]+,20 0 0 0 0,-20Z$/.test(shn), "المتزايد مضاء يساراً (جهة المغرب) والمتناقص يميناً");
+  ok(/A20,20 0 0 0 0,20 A[0-9.]+,20 0 0 0 0,-20Z$/.test(A7.moonShape({ f: 0.4, waxing: true }, 20)), "الأحدب ينحني فاصله بعيداً عن الحافة المضاءة");
+  ok(/arcMoon:\s*true/.test(rd("js/settings-defaults.js")) && /data-k="arcMoon"/.test(set), "خيار إيقاف القمر في الإعدادات");
+  ok(/grid-template-areas: "top" "win" "verse" "prayers" "band"/.test(rd("css/arc.css")) && /#board > \.verse-line \{ grid-area: verse/.test(css), "سطر الآية بعرض الشاشة بين القوس والبطاقات");
   // زر «تنزيل التحديث وتثبيته» يظهر حتى قبل منح إذن التثبيت (الزر نفسه يفتح شاشة الإذن)، ويُخفى في نسخة المتجر فقط
   var upd = rd("js/update.js");
   ok(!/canInstall\s*===\s*false/.test(noCmt(set)) && /cur\.flavor\s*===\s*"play"/.test(set), "زر التحديث لا يختفي لنقص إذن التثبيت");
