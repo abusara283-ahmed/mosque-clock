@@ -123,6 +123,9 @@ public class ClockBridge {
         try {
             android.media.AudioManager am = (android.media.AudioManager) a.getSystemService(Context.AUDIO_SERVICE);
             if (am == null) return;
+            // الإصدار ١٦٫٧: في التلفاز وصناديقه (وبعض الأجهزة ذات مستوى الصوت الواحد) أصوات النظام والإشعارات
+            // مربوطة بصوت الوسائط نفسه، فكتمها كان يكتم الأذان والإقامة. لا نكتم شيئاً هناك.
+            if (on && (Build.VERSION.SDK_INT >= 21 && am.isVolumeFixed() || isTv())) return;
             int[] streams = { android.media.AudioManager.STREAM_NOTIFICATION, android.media.AudioManager.STREAM_SYSTEM };
             for (int st : streams) {
                 try {
@@ -131,6 +134,13 @@ public class ClockBridge {
                 } catch (SecurityException e) { /* بعض الأجهزة تشترط إذن «عدم الإزعاج»: نتجاهل بهدوء */ }
             }
         } catch (Exception e) { /* لا شيء */ }
+    }
+    private boolean isTv() {
+        try {
+            android.app.UiModeManager um = (android.app.UiModeManager) a.getSystemService(Context.UI_MODE_SERVICE);
+            if (um != null && um.getCurrentModeType() == android.content.res.Configuration.UI_MODE_TYPE_TELEVISION) return true;
+            return a.getPackageManager().hasSystemFeature("android.software.leanback");
+        } catch (Exception e) { return false; }
     }
     /** الإصدار ١١: آخر قياس لانحراف ساعة الجهاز عن التوقيت الدقيق (JSON أو فارغ إن لم يُقس بعد) */
     /** الإصدار ١٦٫٤: حفظ ملف نصي في التنزيلات (القوالب، النسخة الاحتياطية، السجل). يعيد JSON {ok, path, error} */

@@ -545,7 +545,7 @@ console.log("١٥. الإصدار ٨: الإقامة الذكية والتحقق
     ok(/dp-sep/.test(a12) && /dateHtml: datePair/.test(a12) && /d\.dateHtml/.test(r12) && /id="ovDate"/.test(i12), "التاريخان الهجري والميلادي متلازمان في الأذكار والأذان والإقامة والشاشة الهادئة");
     ok(/sec: S\.showSeconds === false \? ""/.test(a12) && /function quietSeconds/.test(a12) && /data-k="quietSeconds"/.test(s12), "إظهار الثواني أو إخفاؤها حسب رغبة المستخدم");
     ok(/id="quietFrame"/.test(s12) && /quiet=prayer/.test(s12) && /FORCE_QUIET && PREVIEW_MODE/.test(a12), "معاينة حية لشاشة الإقامة في الإعدادات");
-    ok(/st\.left <= 60 && st\.left > 54/.test(a12) && /A\.setQuiet\(m\)/.test(a12) && /mutedNow \|\|/.test(a12), "تنبيه قبل الإقامة بدقيقة وكتم التنبيهات أثناء الصلاة");
+    ok(/st\.left <= 60 && st\.left > 54/.test(a12) && /A\.setQuiet\(on\)/.test(a12) && /deviceQuiet\(true\)/.test(a12) && /mutedNow \|\|/.test(a12), "تنبيه قبل الإقامة بدقيقة وكتم التنبيهات أثناء الصلاة");
     ok(w12.indexOf('"js/quiet.js"') >= 0 && w12.indexOf('"css/quiet.css"') >= 0 && i12.indexOf("js/quiet.js") < i12.indexOf("js/app.js"), "ملفات الإصدار ١٢ في التخزين دون اتصال وترتيب التحميل");
   })();
 
@@ -1578,6 +1578,11 @@ console.log("٣١. الإصدار ١٦٫٦: الشريط في التذييل و�
   var foot = idx.slice(idx.indexOf('<footer class="band">'), idx.indexOf("</footer>"));
   ok(/id="ticker"/.test(foot) && (idx.match(/id="ticker"/g) || []).length === 1, "الشريط المتحرك في التذييل وحده");
   ok(idx.indexOf('id="ticker"') > idx.indexOf('<footer class="band">'), "لا شريط في رأس الشاشة");
+  // الإصدار ١٦٫٧: صوت الأذان والإقامة
+  ok(/var lastSound;/.test(app) && /var first = lastSound === undefined;/.test(app) && app.indexOf("var first = lastSound === undefined;") < app.indexOf("if (k === lastSound) return;"), "أول أذان بعد فتح الشاشة يُسمع (لا يُعدّ منتصف حدث)");
+  ok(/setTimeout\(function \(\) \{ if \(mutedNow\) deviceQuiet\(true\); \}, 12000\)/.test(app) && /deviceQuiet\(false\); \/\/ عند كل تشغيل/.test(app), "كتم إشعارات الجهاز بعد انتهاء نغمة الإقامة، ويُرفع عند كل تشغيل");
+  var cb = fs.readFileSync(path.join(D, "..", "android/app/src/main/java/om/mosque/clock/ClockBridge.java"), "utf8");
+  ok(/if \(on && \(Build\.VERSION\.SDK_INT >= 21 && am\.isVolumeFixed\(\) \|\| isTv\(\)\)\) return;/.test(cb) && /UI_MODE_TYPE_TELEVISION/.test(cb), "لا كتم في التلفاز حيث أصوات النظام مربوطة بصوت الأذان");
   // الإصدار ١٦٫٧: طور القمر وسطر الآية تحت القوس
   var A7 = global.ClockSkyArc || (function () { var c = { console: console }; c.globalThis = c; vm.runInNewContext(rd("js/skyarc.js"), c); return c.ClockSkyArc; })();
   var full = A7.moonPhase(new Date(Date.UTC(2026, 0, 3, 10, 3))), nw = A7.moonPhase(new Date(Date.UTC(2026, 0, 18, 19, 52)));

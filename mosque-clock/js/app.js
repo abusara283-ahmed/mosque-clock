@@ -969,12 +969,14 @@
   }
 
   // ——— الأصوات عند تغيّر الحالة ———
-  var lastSound = null;
+  // الإصدار ١٦٫٧: «لم يُفحص بعد» قيمة مستقلة عن «لا حدث» (null)؛ كانت القيمتان واحدة فيُعدّ أول أذان بعد فتح الشاشة
+  // «منتصف حدث» ويُسكت، فلا يُسمع أذان بعد كل تشغيل أو إعادة تحميل
+  var lastSound;
   function playSounds(st) {
     var k = st && (st.name === "adhan" || st.name === "prayer") ? st.name + st.p.key : null;
+    var first = lastSound === undefined;
     if (k === lastSound) return;
-    var first = lastSound === null && !soundsArmed;
-    lastSound = k; soundsArmed = true;
+    lastSound = k;
     if (!k || first || !S.soundAlerts || !window.ClockSound) return; // لا صوت عند فتح الصفحة في منتصف حدث
     // الإصدار ٨: صوت لكل حدث من الأصوات المضمّنة أو ملف مرفوع، والفجر يمكن أن يختلف
     if (st.name === "adhan") {
@@ -990,7 +992,6 @@
     var left = nx.left, tag = nx.next.key + Math.round(nx.next.at / 60);
     if (left <= m * 60 && left > m * 60 - 5 && lastPre !== tag) { lastPre = tag; ClockSound.play("soon", S, "soon"); }
   }
-  var soundsArmed = false;
   // الإصدار ١٢: تنبيه خفيف قبل الإقامة بدقيقة (اختياري)
   var lastIqPre = "";
   function iqamaPreAlert(st) {
@@ -1004,9 +1005,17 @@
     var m = S.muteDuringPrayer !== false && !!st && st.name === "prayer" && qp !== "after" && !PREVIEW_MODE;
     if (m === mutedNow) return;
     mutedNow = m;
-    var A = window.AndroidClock;
-    if (A && typeof A.setQuiet === "function") { try { A.setQuiet(m); } catch (e) {} }
+    // الإصدار ١٦٫٧: كتم إشعارات الجهاز بعد ١٢ ثانية من الإقامة لا في لحظتها، فلا يقطع نغمة الإقامة
+    clearTimeout(muteTimer);
+    if (m) muteTimer = setTimeout(function () { if (mutedNow) deviceQuiet(true); }, 12000);
+    else deviceQuiet(false);
   }
+  var muteTimer = 0;
+  function deviceQuiet(on) {
+    var A = window.AndroidClock;
+    if (A && typeof A.setQuiet === "function") { try { A.setQuiet(on); } catch (e) {} }
+  }
+  deviceQuiet(false); // عند كل تشغيل: إعادة أي كتم بقي من إغلاق التطبيق أثناء صلاة
   // للمعاينة: حالة مصطنعة لصلاة الظهر (أثناء الصلاة أو قبل الإقامة بدقيقتين وربع)
   function forcedState(kind, ns, sch) {
     var p = sch[1];
