@@ -62,6 +62,7 @@
   }
   function apply(s) {
     S = s;
+    if (window.ClockBackgrounds && ClockBackgrounds.setCustomColor) ClockBackgrounds.setCustomColor(S.bgColor || "#1d2b3a"); // الإصدار ١٦٫٨
     rotOffset = 0; rotAt = Date.now();
     if (window.ClockThemes && ClockThemes.apply) ClockThemes.apply(S); // الإصدار ١٣
     setLayout(layoutOf(S));
@@ -266,6 +267,7 @@
       }
     }
     document.body.classList.toggle("bg-light", ClockBackgrounds.isLight(id));
+    var fb = ClockBackgrounds.find(id); document.body.classList.toggle("bg-solid-on", !!(fb && fb.solid)); // الإصدار ١٦٫٨: السادة بلا تعتيم فوقها
     if (id !== bgWanted || ClockBackgrounds.current() !== id) {
       var shown = ClockBackgrounds.show(bgEl, id);
       if (shown.id !== bgWanted) bgUpdated = 0;
@@ -403,6 +405,7 @@
     else if (a === "qr") showQR();
     else if (a === "qrapp") showQR("m.html");
     else if (a === "fps") { if (window.ClockPerf) toast(ClockPerf.meter() ? "مقياس السلاسة: ظاهر أعلى الشاشة" : "أُخفي مقياس السلاسة"); }
+    else if (a === "iqprev") { menu(false); if (window.ClockApp && ClockApp.previewIqama) { if (ClockApp.previewingIqama) ClockApp.stopPreviewIqama(); else ClockApp.previewIqama(); } }
     else if (a === "fs") { var de = document.documentElement; if (de.requestFullscreen) de.requestFullscreen().catch(function () {}); }
   }
 
@@ -515,7 +518,26 @@
 
     $("tzNext").addEventListener("click", function (e) { e.stopPropagation(); bgCycle(1); });
     $("tzPrev").addEventListener("click", function (e) { e.stopPropagation(); bgCycle(-1); });
-    $("starBtn").addEventListener("click", function (e) { e.stopPropagation(); wake(); menu($("starMenu").hidden); });
+    // الإصدار ١٦٫٨: زر القائمة يعمل دائماً. أثناء الأذان والإقامة والصلاة يكون خافتاً جداً ويُفتح بضغطة مطوّلة (ثانية)
+    // فلا تفتحه لمسة عابرة؛ وزر القائمة في الريموت (نقرة بلا مؤشر) يفتحه فوراً في كل الأوقات.
+    var sb = $("starBtn"), armT = 0, armed = false;
+    function prayerGuard() {
+      var b = document.body.classList, ov = $("overlay");
+      return b.contains("kh-quiet") || b.contains("kh-prayer") || (b.contains("ov-full") && !!ov && !ov.hidden && /\bov-(adhan|iqama|prayer)\b/.test(ov.className));
+    }
+    function disarm() { clearTimeout(armT); sb.classList.remove("arming"); }
+    sb.addEventListener("pointerdown", function (e) {
+      if (!prayerGuard()) return;
+      e.stopPropagation(); armed = false; disarm(); sb.classList.add("arming");
+      armT = setTimeout(function () { armed = true; sb.classList.remove("arming"); wake(); menu(true); }, 1000);
+    });
+    ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) { sb.addEventListener(ev, disarm); });
+    sb.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (e.detail > 0 && prayerGuard()) { armed = false; return; } // لمسة قصيرة وقت الصلاة: لا شيء (المطوّلة فتحت القائمة)
+      wake(); menu($("starMenu").hidden);
+    });
+    window.ClockStar = { guarded: prayerGuard };
     $("starMenu").addEventListener("click", function (e) {
       var b = e.target.closest("[data-act]"); if (!b) return;
       e.stopPropagation(); act(b.dataset.act);

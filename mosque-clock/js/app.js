@@ -459,11 +459,14 @@
         return '<div class="os-p' + (k === cur ? " cur" : "") + (k === "sunrise" ? " minor" : "") + '"><span class="os-n">' + name + '</span><span class="os-t">' + fmtMin(o.t[k], true) + "</span></div>";
       }).join("");
   }
+  // الإصدار ١٦٫٨: العدّ التنازلي للإقامة: أحمر في آخر دقائق (قابل للتغيير)، وشاشة سوداء في الدقيقة الأخيرة (اختياري)
+  function iqamaRed(left) { var r = S.iqamaRedMinutes == null ? 2 : +S.iqamaRedMinutes; return r > 0 && left <= r * 60; }
+  function iqamaCls(left) { return (iqamaRed(left) ? " iq-red" : "") + (S.iqamaBlackLast !== false && left <= 60 ? " pulse iq-black" : ""); }
   function overlay(st) {
     var ov = $("overlay");
     if (!st) {
       if (ovShown) {
-        ovShown = false; lastOvKey = ""; document.body.classList.remove("ov-full");
+        ovShown = false; lastOvKey = ""; document.body.classList.remove("ov-full"); document.body.classList.remove("iq-black-on");
         // الإصدار ١١: خروج متدرّج بدل الاختفاء المفاجئ
         if (S.cinematic !== false && !document.body.classList.contains("lite")) {
           ov.classList.add("leave"); clearTimeout(ovLeaveT);
@@ -476,7 +479,8 @@
     ov.hidden = false; ovShown = true;
     // الإصدار ١٦٫٢: كل الشاشات الكاملة معتمة، فلا تُرسم اللوحة تحتها (أسلس، ولا تظهر من خلفها على متصفح قديم)
     document.body.classList.add("ov-full");
-    ov.className = "overlay ov-" + st.name + (st.name === "prayer" && S.dimDuringPrayer ? " dim" : "") + (st.name === "prayer" && (khMode() === "black" || khMode() === "void") ? " black" : "") + (st.name === "prayer" && khMode() === "calm" ? " calm" : "") + (st.name === "iqama" && st.left <= 60 ? " pulse" : "") + (S.cinematic !== false ? " cine" : "");
+    ov.className = "overlay ov-" + st.name + (st.name === "prayer" && S.dimDuringPrayer ? " dim" : "") + (st.name === "prayer" && (khMode() === "black" || khMode() === "void") ? " black" : "") + (st.name === "prayer" && khMode() === "calm" ? " calm" : "") + (st.name === "iqama" ? iqamaCls(st.left) : "") + (S.cinematic !== false ? " cine" : "");
+    document.body.classList.toggle("iq-black-on", ov.classList.contains("iq-black"));
     var ring = st.name === "iqama", total = ring ? Math.max(1, st.p.I - (st.p.A + S.adhanScreenMinutes * 60)) : 1;
     // الإصدار ١٦: شريط تقدّم الإقامة تحت العدّاد في «قوس السماء»
     if (ring && $("ovProg")) $("ovProg").style.width = Math.max(0, Math.min(100, 100 * (1 - st.left / total))).toFixed(1) + "%";
@@ -563,7 +567,7 @@
       var lim = st.p.key === "jumuah" ? 0 : Math.max(0, +S.quietMaxMinutes || 0) * 60; // الجمعة: طوال الخطبة والصلاة
       return lim && ns - st.p.I >= lim ? "after" : "prayer";
     }
-    if (st.name === "iqama" && S.quietStart !== "prayer" && st.left <= Math.max(0, +S.khushooBefore || 0) * 60) return "before";
+    // الإصدار ١٦٫٨: أُلغيت الشاشة الخافتة قبل الإقامة؛ العدّ التنازلي يبقى واضحاً كبيراً حتى الإقامة
     return null;
   }
   function quietSeconds() { var q = S.quietSeconds || "same"; return q === "show" ? true : q === "hide" ? false : S.showSeconds !== false; }
@@ -849,6 +853,9 @@
     if (FORCE_QUIET && PREVIEW_MODE) st = forcedState(FORCE_QUIET, ns, sch);
     playSounds(st);
     iqamaPreAlert(st);
+    // الإصدار ١٦٫٨: «معاينة العدّ» على الشاشة نفسها (بعد الأصوات، فلا تُشغَّل نغمة أثناء المعاينة)
+    if (Date.now() < iqPreviewUntil && (!st || st.name !== "prayer")) st = forcedState("iqama", ns, sch);
+    else iqPreviewUntil = 0;
     var qp = quietPhase(st, ns);
     var calmAfter = qp === "after";
     if (calmAfter) st = null; // الإصدار ١٢: انتهت مدة الشاشة الهادئة فتعود الساعة المعتادة حتى الأذكار
@@ -1017,9 +1024,15 @@
   }
   deviceQuiet(false); // عند كل تشغيل: إعادة أي كتم بقي من إغلاق التطبيق أثناء صلاة
   // للمعاينة: حالة مصطنعة لصلاة الظهر (أثناء الصلاة أو قبل الإقامة بدقيقتين وربع)
+  var forceT0 = Date.now(), iqPreviewUntil = 0;
   function forcedState(kind, ns, sch) {
     var p = sch[1];
-    if (kind === "before") return { name: "iqama", p: p, left: Math.max(5, Math.min(135, (+S.khushooBefore || 0) * 60 - 10)) };
+    // الإصدار ١٦٫٨: معاينة العدّ: يبدأ قبل اللون الأحمر بثوانٍ ثم الأحمر ثم الدقيقة السوداء، ويعيد الكرّة
+    if (kind === "before" || kind === "iqama") {
+      var r = S.iqamaRedMinutes == null ? 2 : +S.iqamaRedMinutes, L0 = Math.max(1, Math.min(10, r || 1)) * 60 + 8;
+      var e = Math.floor((Date.now() - forceT0) / 1000) % (L0 + 1);
+      return { name: "iqama", p: p, left: L0 - e, preview: true };
+    }
     return { name: "prayer", p: p, forced: true };
   }
 
@@ -1046,6 +1059,12 @@
       return true;
     },
     get resting() { return (restActive && Date.now() >= restWakeUntil) || Date.now() < restPreviewUntil; },
+    previewIqama: function () {
+      var r = S.iqamaRedMinutes == null ? 2 : +S.iqamaRedMinutes;
+      forceT0 = Date.now(); iqPreviewUntil = forceT0 + (Math.max(1, Math.min(10, r || 1)) * 60 + 9) * 1000; tick();
+    },
+    stopPreviewIqama: function () { iqPreviewUntil = 0; tick(); },
+    get previewingIqama() { return Date.now() < iqPreviewUntil; },
     previewRest: function (sec) { restPreviewUntil = Date.now() + (sec || 10) * 1000; restWakeUntil = 0; },
     refresh: function () { builtFor = null; dateFor = null; },
     setSettings: function (n) {

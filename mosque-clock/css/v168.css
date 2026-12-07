@@ -1,0 +1,37 @@
+/*
+ * الإصدار ١٦٫٨
+ * ١) العدّ التنازلي للإقامة: أحمر واضح في آخر دقائق (iq-red)، وشاشة سوداء خالصة في الدقيقة الأخيرة (iq-black).
+ * ٢) الخلفيات السادة بلون واحد.
+ * ٣) زر القائمة (النجمة) يبقى قابلاً للضغط فوق كل الشاشات، خافتاً جداً أثناء الأذان والإقامة والصلاة.
+ */
+
+/* ——— ١) العدّ التنازلي ——— */
+html body .overlay.ov-iqama.iq-red .ov-big { color: #ff3b30 !important; text-shadow: 0 0 4vmin rgba(255, 59, 48, .28) !important; }
+html body .overlay.ov-iqama.iq-red .ov-prog i { background: #ff3b30 !important; }
+html body .overlay.ov-iqama.iq-black { background: #000 !important; }
+html body .overlay.ov-iqama.iq-black .ov-big { font-size: 34vmin !important; animation: none !important; }
+html body.portrait .overlay.ov-iqama.iq-black .ov-big { font-size: 30vmin !important; }
+html body .overlay.ov-iqama.iq-black:not(.iq-red) .ov-big { color: #fff !important; }
+html body .overlay.ov-iqama.iq-black .ov-strip, html body .overlay.ov-iqama.iq-black .ov-prog, html body .overlay.ov-iqama.iq-black .ov-date,
+html body .overlay.ov-iqama.iq-black .ov-event, html body .overlay.ov-iqama.iq-black .ov-en, html body .overlay.ov-iqama.iq-black .rosette,
+html body .overlay.ov-iqama.iq-black .ov-ring, html body .overlay.ov-iqama.iq-black .ov-mini, html body .overlay.ov-iqama.iq-black::before,
+html body .overlay.ov-iqama.iq-black::after { display: none !important; }
+html body .overlay.ov-iqama.iq-black .ov-sub { color: #e9e2d0 !important; font-size: 4.6vmin !important; }
+html body.portrait .overlay.ov-iqama.iq-black { padding-bottom: 0 !important; }
+body.iq-black-on #bg, body.iq-black-on .aura, body.iq-black-on #arcStars, body.iq-black-on .spattern { visibility: hidden !important; }
+
+/* ——— ٢) الخلفيات السادة ——— */
+.bg-solid { position: absolute; inset: 0; top: 0; right: 0; bottom: 0; left: 0; background: var(--solid, #1d2b3a); }
+.bg-solid.custom { background: var(--bg-custom, #1d2b3a); }
+
+/* ——— ٣) زر القائمة فوق كل الشاشات ——— */
+html body .star-btn { z-index: 90; }
+html body .star-menu { z-index: 91; }
+html body.kh-prayer .star-btn { display: block !important; }
+html body.ov-full .star-btn, html body.kh-quiet .star-btn, html body.kh-prayer .star-btn { visibility: visible !important; opacity: .07; transition: opacity .3s; }
+html body.ov-full .star-btn *, html body.kh-quiet .star-btn *, html body.kh-prayer .star-btn * { animation: none !important; }
+html body.ov-full .star-btn.arming, html body.kh-quiet .star-btn.arming,
+html body.ov-full .star-btn.open, html body.kh-quiet .star-btn.open, html body.kh-prayer .star-btn.arming, html body.kh-prayer .star-btn.open { opacity: .9; }
+.star-btn.arming { transform: scale(1.12); transition: transform .9s linear, opacity .2s; }
+html body.kh-quiet .star-menu, html body.kh-prayer .star-menu, html body.ov-full .star-menu { animation: none !important; }
+body.bg-solid-on #bg .bg-dim { opacity: 0 !important; }

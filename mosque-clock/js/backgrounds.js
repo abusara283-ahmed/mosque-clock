@@ -137,6 +137,25 @@
       '<path d="M0 0L14 14M96 0L82 14M0 96L14 82M96 96L82 82" stroke="#a7834c" stroke-opacity=".22" stroke-width="1"/>');
   }
 
+  // ——— الإصدار ١٦٫٨: خلفيات سادة بلون واحد (هادئة ولا تشتت، وأخف على الأجهزة الضعيفة) ———
+  function solid(id, name, color, light) {
+    return { id: "solid-" + id, name: name, color: color, solid: true, light: !!light,
+      html: function () { return '<div class="bg-solid" style="--solid:' + color + '"></div>'; } };
+  }
+  var SOLIDS = [
+    solid("navy", "كحلي سادة", "#13213f"), solid("olive", "زيتوني سادة", "#38432a"), solid("burgundy", "عنابي سادة", "#4a1824"),
+    solid("coffee", "بنّي قهوة سادة", "#3a2a1f"), solid("charcoal", "فحمي سادة", "#202328"), solid("black", "أسود سادة", "#000000"),
+    solid("ivory", "عاجي سادة", "#efe6d3", true),
+    { id: "solid-custom", name: "لون تختاره", solid: true, custom: true, color: "#1d2b3a", light: false,
+      html: function () { return '<div class="bg-solid custom"></div>'; } }
+  ];
+  /** لون الخلفية المخصّصة: يُحفظ في متغير CSS، وتُعدّ فاتحة إن كان اللون فاتحاً (فتظهر في المقسوم فقط وبنص داكن) */
+  function setCustomColor(hex) {
+    var m = /^#?([0-9a-f]{6})$/i.exec(String(hex || "").trim()); if (!m) return;
+    var n = parseInt(m[1], 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255;
+    var c = SOLIDS[SOLIDS.length - 1]; c.color = "#" + m[1]; c.light = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 > 0.6;
+    if (root.document && document.documentElement) document.documentElement.style.setProperty("--bg-custom", c.color);
+  }
   var BUILTIN = [
     { id: "ink", name: "المحراب الليلي", html: function () { return '<div class="bg-ink"></div>'; } },
     { id: "sky", name: "السماء الحية", live: true, html: function () {
@@ -165,7 +184,7 @@
     { id: "girih", name: "نجوم هندسية (أخضر)", html: function () { return '<div class="bg-girih"></div>' + girih(); } },
     { id: "zellij", name: "زليج (كحلي وذهبي)", html: function () { return '<div class="bg-zellij"></div>' + zellij(); } },
     { id: "ivory", name: "عاجي فاتح", light: true, html: function () { return '<div class="bg-ivory"></div>' + ivory(); } }
-  ].concat(ARCH);
+  ].concat(ARCH).concat(SOLIDS);
   // ما لا يصلح للتدوير اليومي: خلفيات المناسبات تظهر في وقتها فقط
   var SEASONAL = { ramadan: 1, eid: 1, friday: 1 };
 
@@ -174,7 +193,7 @@
    * ids: القائمة المختارة (فارغة = كل المدمجة عدا المناسبات والفاتحة إن لم تصلح)، d: التاريخ، allowLight: هل تصلح الفاتحة.
    */
   function dailyPick(ids, d, allowLight) {
-    var pool = (ids && ids.length ? ids : BUILTIN.map(function (b) { return b.id; }))
+    var pool = (ids && ids.length ? ids : BUILTIN.filter(function (b) { return !b.solid; }).map(function (b) { return b.id; }))
       .filter(function (id) { var b = find(id); return b && !SEASONAL[id] && (allowLight || !b.light); });
     if (!pool.length) return null;
     var day = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
@@ -266,6 +285,6 @@
   /** الإصدار ١٤: معرّف الخلفية المعمارية لفترة الصلاة */
   function archFor(period) { return "arch-" + (["fajr", "dhuhr", "asr", "maghrib", "isha"].indexOf(period) >= 0 ? period : "isha"); }
   function isLight(id) { var b = find(id); return !!(b && b.light); }
-  root.ClockBackgrounds = { BUILTIN: BUILTIN, ARCH: ARCH, archFor: archFor, list: list, find: find, auto: auto, show: show, update: update, dailyPick: dailyPick, isLight: isLight,
+  root.ClockBackgrounds = { BUILTIN: BUILTIN, ARCH: ARCH, archFor: archFor, list: list, find: find, auto: auto, show: show, update: update, dailyPick: dailyPick, isLight: isLight, SOLIDS: SOLIDS, setCustomColor: setCustomColor,
     loadCustom: loadCustom, addCustom: addCustom, removeCustom: removeCustom, current: function () { return current; } };
 })(typeof window !== "undefined" ? window : globalThis);

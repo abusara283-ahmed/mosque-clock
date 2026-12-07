@@ -28,7 +28,7 @@ function ok(c, m) { if (c) pass++; else { fail++; console.log("  ✗ " + m); } }
     var tiles = [].slice.call(document.querySelectorAll("#homeGrid [data-go]"));
     return { shown: !document.getElementById("homeGrid").hidden, tiles: tiles.length, reach: tiles.every(function (t) { return list.indexOf(t) >= 0; }), allOff: [].every.call(document.querySelectorAll("main > section[data-tab]"), function (s) { return s.classList.contains("tab-off"); }) };
   });
-  ok(home.shown && home.tiles === 13 && home.allOff, "تفتح الإعدادات على «الأقسام»: ١٣ قسماً بأيقونات");
+  ok(home.shown && home.tiles === 14 && home.allOff, "تفتح الإعدادات على «الأقسام»: ١٤ قسماً بأيقونات (مع «المتقدمة»)");
   ok(home.reach, "كل أيقونات الأقسام يصلها الريموت");
   await p.evaluate(function () { TvNav.go(document.querySelector('#homeGrid [data-go="prayer"]')); });
   await p.keyboard.press("Enter");
@@ -40,7 +40,7 @@ function ok(c, m) { if (c) pass++; else { fail++; console.log("  ✗ " + m); } }
 
   // ١) شبكة التنقل لكل تبويب
   var tabs = await p.evaluate(function () { return [].map.call(document.querySelectorAll("#tabs button"), function (b) { return b.dataset.t; }); });
-  ok(tabs.length === 14, "١٤ زراً في شريط الأقسام («الأقسام» + ١٣)");
+  ok(tabs.length === 15, "١٥ زراً في شريط الأقسام («الأقسام» + ١٤)");
   for (var t of tabs) {
     var r = await p.evaluate(function (t) {
       SettingsTabs.show(t);
@@ -110,10 +110,10 @@ function ok(c, m) { if (c) pass++; else { fail++; console.log("  ✗ " + m); } }
   var nv = await p.evaluate(function () { return document.querySelector('#hijriSec [data-k="hijriOffset"]').value; });
   await key("ArrowUp");
   ok(await p.evaluate(function (nv) { var s = document.querySelector('#hijriSec [data-k="hijriOffset"]'); return s.value === nv && document.activeElement !== s; }, nv), "أعلى على حقل الرقم ينقل ولا يغيّر الرقم");
-  await p.evaluate(function () { SettingsTabs.show("look"); TvNav.go(document.querySelector('#lookSec [data-k="showSeconds"]')); });
-  var cb = await p.evaluate(function () { return document.querySelector('#lookSec [data-k="showSeconds"]').checked; });
+  await p.evaluate(function () { SettingsTabs.show("look"); TvNav.go(document.querySelector('#lookSec [data-k="arcMoon"]')); });
+  var cb = await p.evaluate(function () { return document.querySelector('#lookSec [data-k="arcMoon"]').checked; });
   await key("Enter");
-  ok(await p.evaluate(function (cb) { return document.querySelector('#lookSec [data-k="showSeconds"]').checked !== cb; }, cb), "موافق يبدّل مربع الاختيار");
+  ok(await p.evaluate(function (cb) { return document.querySelector('#lookSec [data-k="arcMoon"]').checked !== cb; }, cb), "موافق يبدّل مربع الاختيار");
   await key("Enter");
 
   // ٥) وضع الفأرة
@@ -125,7 +125,7 @@ function ok(c, m) { if (c) pass++; else { fail++; console.log("  ✗ " + m); } }
   await p.waitForTimeout(500); var c2 = await p.evaluate(function () { return TvNav.cursorPos(); }); await p.keyboard.up("ArrowDown");
   ok(c1.y > c0.y && (c2.y - c1.y) / 500 > (c1.y - c0.y) / 250, "المؤشر يتحرك ويتسارع مع طول الضغط (" + Math.round(c1.y - c0.y) + " ثم " + Math.round(c2.y - c1.y) + " بكسل)");
   // نقرة على مربع «الثواني»
-  var target = await p.evaluate(function () { var el = document.querySelector('#lookSec [data-k="showSeconds"]'); el.scrollIntoView({ block: "center" }); var r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, v: el.checked }; });
+  var target = await p.evaluate(function () { var el = document.querySelector('#lookSec [data-k="arcMoon"]'); el.scrollIntoView({ block: "center" }); var r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, v: el.checked }; });
   // نحرّك المؤشر إلى الهدف بالأسهم
   for (var i = 0; i < 200; i++) {
     var c = await p.evaluate(function () { return TvNav.cursorPos(); });
@@ -136,7 +136,7 @@ function ok(c, m) { if (c) pass++; else { fail++; console.log("  ✗ " + m); } }
   }
   if (outDir) await p.screenshot({ path: path.join(outDir, "remote-mouse-mode.png") });
   await key("Enter");
-  ok(await p.evaluate(function (v) { return document.querySelector('#lookSec [data-k="showSeconds"]').checked !== v; }, target.v), "«موافق» في وضع الفأرة ينقر العنصر تحت المؤشر");
+  ok(await p.evaluate(function (v) { return document.querySelector('#lookSec [data-k="arcMoon"]').checked !== v; }, target.v), "«موافق» في وضع الفأرة ينقر العنصر تحت المؤشر");
   await key("Escape");
   ok(await p.evaluate(function () { return !TvNav.isCursor(); }), "الرجوع يخرج من وضع الفأرة");
   await p.click("#tvCursorBtn");

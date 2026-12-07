@@ -222,9 +222,9 @@ ok(cN.top[2] < 40 && cD.top[2] > 150 && cS.low[0] > 230, "ألوان السما�
 console.log("١١. المظهر: الخلفيات والجمعة والقوالب");
 require("vm").runInContext(fs.readFileSync(path.join(__dirname, "..", "js/backgrounds.js"), "utf8"), W, { filename: "js/backgrounds.js" });
 var BG = W.ClockBackgrounds, tt = { fajr: 300, sunrise: 380, dhuhr: 720, asr: 920, maghrib: 1060, isha: 1140 };
-ok(BG.BUILTIN.length === 18, "ثماني عشرة خلفية مدمجة (تسع + ست معمارية في ١٤ + ثلاث زخارف في ١٦٫٥)");
+ok(BG.BUILTIN.length === 26, "ست وعشرون خلفية مدمجة (١٨ + ثماني سادة في ١٦٫٨)");
 ok(BG.BUILTIN.every(function (b) { return b.id && b.name && typeof b.html() === "string" && b.html().length > 10; }), "كل خلفية لها اسم ورسم");
-ok(new Set(BG.BUILTIN.map(function (b) { return b.id; })).size === 18, "معرّفات الخلفيات فريدة");
+ok(new Set(BG.BUILTIN.map(function (b) { return b.id; })).size === 26, "معرّفات الخلفيات فريدة");
 function bgAuto(h, friday, min, period) { return BG.auto({ hijri: h, friday: friday, min: min, t: tt, period: period }); }
 ok(bgAuto({ m: 10, d: 1 }, false, 600, "day") === "eid", "عيد الفطر");
 ok(bgAuto({ m: 12, d: 10 }, true, 600, "day") === "eid", "عيد الأضحى يتقدّم على الجمعة");
@@ -1646,6 +1646,52 @@ console.log("٣١. الإصدار ١٦٫٦: الشريط في التذييل و�
   ["js/verse.js", "js/frames.js", "css/footer.css"].forEach(function (f) { ok(sw.indexOf('"' + f + '"') > 0, f + " يعمل بلا إنترنت"); });
   ok(!/=>|\blet\b|\bconst\b|`|\?\.|\?\?/.test(noCmt(rd("js/verse.js") + rd("js/frames.js") + rd("js/ticker.js"))), "بلا صيغ جافاسكربت حديثة");
   ok(!/color-mix|:has\(/.test(css.replace(/\/\*[\s\S]*?\*\//g, "")), "بلا color-mix ولا :has");
+})();
+
+console.log("٣٢. الإصدار ١٦٫٨: العدّ التنازلي للإقامة، والخلفيات السادة، وزر القائمة الدائم، والإعدادات المتقدمة");
+(function () {
+  var D = path.join(__dirname, "..");
+  function rd(f) { return fs.readFileSync(path.join(D, f), "utf8"); }
+  var app = rd("js/app.js"), look = rd("js/look.js"), css = rd("css/v168.css"), set = rd("settings.html"), idx = rd("index.html"), sw = rd("sw.js"), adv = rd("js/advanced.js"), taps = rd("js/taps.js");
+  var noCmt = function (t) { return t.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, ""); };
+  var Dd = W.ClockConfig.load();
+  ok(Dd.iqamaRedMinutes === 2 && Dd.iqamaBlackLast === true && Dd.quietStart === "prayer" && /^#[0-9a-f]{6}$/i.test(Dd.bgColor), "افتراضيات ١٦٫٨: الأحمر قبل دقيقتين والدقيقة السوداء");
+  // الشاشة الخافتة قبل الإقامة أُلغيت: quietPhase لا تُرجع before أبداً
+  var qp = app.slice(app.indexOf("function quietPhase"), app.indexOf("function quietSeconds"));
+  ok(qp.length > 50 && !/return "before"/.test(qp), "لا شاشة خافتة قبل الإقامة: العدّ يبقى ظاهراً حتى الإقامة");
+  // منطق الألوان: نستخرج iqamaRed/iqamaCls ونجرّبهما
+  var src = app.slice(app.indexOf("function iqamaRed"), app.indexOf("function overlay"));
+  function cls(S, left) { return new Function("S", "left", src + "\nreturn iqamaCls(left);")(S, left); }
+  ok(cls({}, 600) === "", "قبل الدقيقتين: العدّ بلونه المعتاد");
+  ok(/iq-red/.test(cls({}, 120)) && !/iq-black/.test(cls({}, 120)), "عند دقيقتين يصبح العدّ أحمر");
+  ok(/iq-red/.test(cls({}, 45)) && /iq-black/.test(cls({}, 45)) && /pulse/.test(cls({}, 45)), "الدقيقة الأخيرة: أحمر على شاشة سوداء");
+  ok(!/iq-black/.test(cls({ iqamaBlackLast: false }, 45)), "الشاشة السوداء اختيارية");
+  ok(/iq-red/.test(cls({ iqamaRedMinutes: 5 }, 290)) && !/iq-red/.test(cls({ iqamaRedMinutes: 5 }, 310)), "مدة الأحمر قابلة للتغيير");
+  ok(!/iq-red/.test(cls({ iqamaRedMinutes: 0 }, 30)), "٠ = بلا لون أحمر");
+  ok(/\.iq-red \.ov-big \{ color: #ff3b30/.test(css) && /\.iq-black \{ background: #000/.test(css), "تنسيق الأحمر والشاشة السوداء");
+  ok(/data-k="iqamaRedMinutes"/.test(set) && /data-k="iqamaBlackLast"/.test(set) && /id="qIqPrev"/.test(set) && !/data-k="quietStart"/.test(set), "الإعدادات: مدة الأحمر والدقيقة السوداء وزر المعاينة، وأُزيل «تبدأ الشاشة الهادئة»");
+  ok(/previewIqama/.test(app) && /data-act="iqprev"/.test(idx) && /iqprev/.test(look) && /previewIqama/.test(taps), "معاينة العدّ من الإعدادات والقائمة والإعدادات السريعة");
+  // المعاينة لا تُشغّل الأصوات: تُطبّق بعد playSounds و iqamaPreAlert
+  ok(app.indexOf("iqPreviewUntil && (!st") > app.indexOf("iqamaPreAlert(st);"), "المعاينة لا تُشغّل صوت الإقامة");
+  // زر القائمة
+  ok(/html body \.star-btn \{ z-index: 90; \}/.test(css) && /kh-prayer \.star-btn \{ display: block !important; \}/.test(css), "زر القائمة فوق كل الشاشات وقت الصلاة");
+  ok(/prayerGuard/.test(look) && /setTimeout\(function \(\) \{ armed = true;[\s\S]{0,80}menu\(true\); \}, 1000\)/.test(look) && /e\.detail > 0 && prayerGuard\(\)/.test(look), "وقت الصلاة: يُفتح بضغطة مطوّلة، والريموت يفتحه فوراً");
+  // الخلفيات السادة
+  var sol = BG.BUILTIN.filter(function (b) { return b.solid; });
+  ok(sol.length === 8 && sol.some(function (b) { return b.id === "solid-ivory" && b.light; }) && sol.some(function (b) { return b.id === "solid-custom"; }), "سبع خلفيات سادة ولون مخصّص");
+  ok(BG.dailyPick([], new Date(2026, 11, 5), true).indexOf("solid-") !== 0 && [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].every(function (i) { return BG.dailyPick([], new Date(2026, 11, 5 + i), true).indexOf("solid-") !== 0; }), "السادة لا تدخل التدوير اليومي إلا باختيارها");
+  BG.setCustomColor("#f0e6d0"); ok(BG.isLight("solid-custom"), "اللون المخصّص الفاتح يُعامل كخلفية فاتحة");
+  BG.setCustomColor("#1d2b3a"); ok(!BG.isLight("solid-custom"), "واللون الداكن خلفية داكنة");
+  ok(/data-k="bgColor"/.test(set) && /setCustomColor\(S\.bgColor/.test(look), "اختيار اللون المخصّص في الإعدادات");
+  // الإعدادات المتقدمة
+  var keys = JSON.parse(adv.slice(adv.indexOf("var ADV = ") + 10, adv.indexOf(";\n", adv.indexOf("var ADV = "))));
+  ok(keys.length >= 80 && keys.every(function (k) { return set.indexOf('data-k="' + k + '"') > 0; }), "كل الإعدادات المتقدمة (" + keys.length + ") موجودة في الصفحة، لا يُحذف منها شيء");
+  ok(keys.every(function (k) { return k.split(".").reduce(function (a, x) { return a == null ? a : a[x]; }, W.CLOCK_DEFAULTS) !== undefined; }), "ولكل منها قيمة افتراضية");
+  ["mosqueName", "iqama.fajr", "layout", "background", "khushoo", "adhanSound", "iqamaRedMinutes"].forEach(function (k) { ok(keys.indexOf(k) < 0, k + " يبقى في قسمه"); });
+  ok(/advReset/.test(adv) && set.indexOf('src="js/advanced.js"') > 0 && set.indexOf('src="js/advanced.js"') < set.indexOf("SettingsTabs = "), "تبويب «متقدمة» مع زر إعادة الضبط، ويُبنى قبل التبويبات");
+  ["css/v168.css", "js/advanced.js"].forEach(function (f) { ok(sw.indexOf('"' + f + '"') > 0, f + " يعمل بلا إنترنت"); });
+  ok(/mosque-clock-v16\.8/.test(sw), "مخزن جديد للإصدار ١٦٫٨");
+  ok(!/=>|\blet\b|\bconst\b|`|\?\.|\?\?/.test(noCmt(adv + rd("js/backgrounds.js"))), "بلا صيغ جافاسكربت حديثة");
 })();
 
 console.log("\n" + notes.join("\n"));
