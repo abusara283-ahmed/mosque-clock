@@ -4,7 +4,7 @@
  * - البيانات (data/ و api/): من الشبكة أولاً، ومن المخزن عند انقطاعها.
  * غيّر VERSION عند نشر تحديث كبير لإجبار تحديث المخزن.
  */
-var VERSION = "mosque-clock-v16.9";
+var VERSION = "mosque-clock-v16.10";
 var FILES = [
   "./", "index.html", "settings.html", "announcements.html", "manifest.webmanifest",
   "css/style.css",
@@ -26,7 +26,7 @@ var FILES = [
   "audio/short.mp3", "audio/chime.mp3", "audio/bell.mp3", "audio/soft.mp3", "audio/deep.mp3", "audio/iqama.mp3", "audio/soon.mp3",
   "js/verify.js", "js/autostart-ui.js", "js/ticker.js", "js/android-app.js", "css/tablet.css",
   // الإصدار ١٠
-  "js/brightness.js", "js/health.js", "js/fit.js", "js/tvnav.js", "js/preview-gate.js", "js/perf.js", "js/taps.js", "js/update.js", "js/verse.js", "js/frames.js", "css/footer.css", "css/v168.css", "js/advanced.js", "js/templates.js", "data/adhkar-template.txt", "data/fatwas-template.txt", "js/backup.js", "remote.html",
+  "js/brightness.js", "js/health.js", "js/fit.js", "js/tvnav.js", "js/preview-gate.js", "js/perf.js", "js/taps.js", "js/update.js", "js/verse.js", "js/frames.js", "css/footer.css", "css/v168.css", "css/v1610.css", "js/timebadge.js", "js/advanced.js", "js/templates.js", "data/adhkar-template.txt", "data/fatwas-template.txt", "js/backup.js", "remote.html",
   // الإصدار ١٣: التحديث عن بُعد وعدة شاشات وسجل الأخطاء والمظهر المريح
   "js/feed.js", "js/errlog.js", "js/themes.js", "css/themes.css",
   // الإصدار ١٤: الخلفيات المعمارية والخطوط الفنية والمناسبات وجدول الشهر والفحص الذاتي واللغات

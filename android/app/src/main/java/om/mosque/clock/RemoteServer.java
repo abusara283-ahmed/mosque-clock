@@ -33,7 +33,7 @@ import java.util.concurrent.Executors;
 /**
  * الإصدار ١٠: خادم صغير داخل التطبيق (وضع «شاشة المسجد») ليعدّل الإمام الإعلانات والإقامة من جواله عبر الواي فاي.
  * يحاكي واجهة server.js نفسها، فتعمل صفحات remote.html و announcements.html و settings.html من الجوال كما هي:
- *   GET  /api/time            الوقت
+ *   GET  /api/time            الوقت المصحّح {now, raw, acc}   الإصدار ١٦٫١٠: POST /api/time-sync و /api/time-adjust بالرمز
  *   GET  /api/info            عناوين الشاشة في الشبكة
  *   GET  /api/settings        { rev, settings } بلا الأسرار     POST برأس X-Pin (أو X-Seed: 1 أول مرة من الجهاز نفسه فقط)
  *   الإصدار ١٥: ٥ محاولات خاطئة للرمز = إيقاف مؤقت يتضاعف (429)
@@ -278,7 +278,27 @@ final class RemoteServer {
 
     private void route(OutputStream out, String method, String path, Map<String, String> h, String body) throws IOException {
         String J = "application/json; charset=utf-8";
-        if (path.equals("/api/time")) { json(out, 200, "{\"now\":" + System.currentTimeMillis() + "}"); return; }
+        if (path.equals("/api/time")) { json(out, 200, TimeSync.apiTime()); return; }
+        // الإصدار ١٦٫١٠: مزامنة الوقت من الجوال وضبطه يدوياً (بالرمز السري)
+        if (path.equals("/api/time-sync") || path.equals("/api/time-adjust")) {
+            if (!"POST".equals(method)) { json(out, 405, "{}"); return; }
+            if (!pinOk(h)) { denied(out, h); return; }
+            try {
+                JSONObject in = new JSONObject(body), e = new JSONObject();
+                if (path.equals("/api/time-sync")) {
+                    double off = in.getDouble("offset"), rtt = in.optDouble("rtt", 500);
+                    if (Double.isNaN(off) || Math.abs(off) > 7L * 24 * 3600 * 1000 || rtt < 0 || rtt > 5000) throw new Exception("range");
+                    e.put("type", "phone").put("offset", Math.round(off)).put("rtt", Math.round(rtt)).put("at", System.currentTimeMillis());
+                } else {
+                    double d = in.getDouble("delta");
+                    if (Double.isNaN(d) || Math.abs(d) > 60000) throw new Exception("range");
+                    e.put("type", "adjust").put("delta", Math.round(d));
+                }
+                TimeSync.addEvent(e);
+                json(out, 200, "{\"ok\":true}");
+            } catch (Exception ex) { json(out, 400, "{\"error\":\"json\"}"); }
+            return;
+        }
         if (path.equals("/api/info")) { JSONObject o = new JSONObject(); try { o.put("urls", new JSONArray(urls())); } catch (Exception ignored) {} json(out, 200, o.toString()); return; }
         if (path.equals("/api/settings")) {
             if ("GET".equals(method)) { json(out, 200, publicSettingsJson()); return; }

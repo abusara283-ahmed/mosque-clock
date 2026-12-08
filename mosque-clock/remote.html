@@ -69,6 +69,16 @@
       <label>الرمز السري (يظهر على شاشة المسجد: القائمة ← التحكم من الجوال)<input id="pin" type="password" inputmode="numeric" autocomplete="off" style="direction:ltr"></label>
     </div>
 
+    <div class="card hidden" id="tCard">
+      <h2>الوقت <span class="pill">جديد ١٦٫١٠</span></h2>
+      <p id="tInfo" style="margin:0;font-size:14px;line-height:1.8">…</p>
+      <button id="tSync">اضبط الشاشة على وقت الجوال</button>
+      <div class="row">
+        <button class="light" style="padding:11px 4px;white-space:nowrap" data-td="1000"><span dir="ltr">+1</span> ث</button><button class="light" style="padding:11px 4px;white-space:nowrap" data-td="100"><span dir="ltr">+0.1</span> ث</button><button class="light" style="padding:11px 4px;white-space:nowrap" data-td="-100"><span dir="ltr">−0.1</span> ث</button><button class="light" style="padding:11px 4px;white-space:nowrap" data-td="-1000"><span dir="ltr">−1</span> ث</button>
+      </div>
+      <p style="margin:0;font-size:13px;color:var(--muted);line-height:1.7">يعمل عبر الواي فاي بلا إنترنت. تأكد أن وقت الجوال «تلقائي من الشبكة». الشاشات التابعة تأخذ الوقت من هذه الشاشة.</p>
+    </div>
+
     <div class="card" id="iqCard">
       <h2>مواعيد الإقامة</h2>
       <div id="iq"></div>
@@ -316,6 +326,46 @@
         .then(function () { toast("أُرسل إلى الشاشة ✓"); })
         .catch(function (e) { toast(e === "pin" ? "الرمز السري غير صحيح" : e && e.locked ? "محاولات كثيرة خاطئة، انتظر " + Math.ceil(e.locked / 60) + " دقيقة ثم حاول" : "تعذّر الإرسال، حاول مجدداً"); });
     };
+    // الإصدار ١٦٫١٠: وقت الشاشة مقارنة بوقت الجوال، ومزامنتها منه بلا إنترنت
+    var AR = "٠١٢٣٤٥٦٧٨٩";
+    function arn(x) { return String(x).replace(/[0-9]/g, function (d) { return AR[d]; }).replace(".", "٫"); }
+    function tvSample() {
+      var t0 = Date.now();
+      return fetch("api/time?r=" + Math.random(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
+        var t1 = Date.now(); return { raw: +j.raw, now: +j.now, acc: +j.acc, level: j.level, rtt: t1 - t0, mid: (t0 + t1) / 2 };
+      });
+    }
+    function tvMeasure(n) { // أفضل عيّنة من عدة (أقصر ذهاب وإياب)
+      var best = null, i = 0;
+      function one() { return tvSample().then(function (m) { if (!best || m.rtt < best.rtt) best = m; if (++i < n) return one(); return best; }); }
+      return one();
+    }
+    var LV = { green: "متزامنة", yellow: "تحتاج مزامنة", gray: "وقت الجهاز", red: "وقت الجهاز غير صحيح" };
+    function tShow() {
+      return tvMeasure(4).then(function (m) {
+        if (!m.raw) return;
+        $("tCard").classList.remove("hidden");
+        var d = (m.now - m.mid) / 1000, ad = Math.abs(d);
+        $("tInfo").textContent = (ad < 0.3 ? "وقت الشاشة مطابق لوقت الجوال" : "الشاشة " + (d > 0 ? "متقدمة " : "متأخرة ") + arn(ad.toFixed(1)) + " ث عن الجوال") +
+          " • حالتها: " + (LV[m.level] || "—") + (m.acc > 0 ? " (الدقة ±" + arn((m.acc / 1000).toFixed(1)) + " ث)" : "");
+      }).catch(function () {});
+    }
+    function tPin() { var pin = $("pin").value.trim(); if (!pin) { toast("اكتب الرمز السري"); return null; } try { localStorage.setItem(PINKEY, pin); } catch (e) {} return pin; }
+    function tErr(e) { toast(e === "pin" ? "الرمز السري غير صحيح" : e && e.locked ? "محاولات كثيرة خاطئة، انتظر ثم حاول" : "تعذّر الإرسال"); }
+    $("tSync").onclick = function () {
+      var pin = tPin(); if (!pin) return;
+      $("tInfo").textContent = "جارٍ القياس…";
+      tvMeasure(8).then(function (m) { return post("api/time-sync", { offset: m.mid - m.raw, rtt: m.rtt }, pin); })
+        .then(function () { toast("ضُبطت الشاشة على وقت الجوال ✓"); setTimeout(tShow, 7000); })
+        .catch(function (e) { tErr(e); tShow(); });
+    };
+    [].forEach.call(document.querySelectorAll("[data-td]"), function (b) {
+      b.onclick = function () {
+        var pin = tPin(); if (!pin) return;
+        post("api/time-adjust", { delta: +b.getAttribute("data-td") }, pin).then(function () { toast("أُرسل ✓"); setTimeout(tShow, 7000); }).catch(tErr);
+      };
+    });
+    tShow(); setInterval(tShow, 30000);
     load();
   })();
   </script>

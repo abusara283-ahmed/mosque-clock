@@ -752,7 +752,7 @@ console.log("١٨. الإصدار ١١: الحد الأقصى الذكي ومن�
   ok(/id="aArc"/.test(look) && /\.a-arc/.test(css), "قوس الصلاة القادمة على ساعة العقارب");
   ok(/id="pattern"/.test(idx) && /function renderPattern/.test(look) && /body\.kh-prayer \.spattern/.test(css) && /prefers-reduced-motion/.test(css), "الزخرفة الموسمية تتوقف أثناء الصلاة وفي الوضع الخفيف");
   ok(/" cine"/.test(app) && /classList\.add\("leave"\)/.test(app) && /irisIn/.test(css) && /lightSweep/.test(css), "انتقالات الأذان والإقامة والخروج المتدرّج");
-  ok(/timeSync/.test(ts) && /"drift"/.test(ts) && /abs < 1000/.test(ts) && /"jump"/.test(ts), "انحراف الوقت: SNTP في أندرويد، شارة فوق ثانية، كشف قفزات ساعة الجهاز");
+  ok(/timeSync/.test(ts) && /"drift"/.test(ts) && /function jumps/.test(ts), "انحراف الوقت: SNTP في أندرويد، شارة للفرق الكبير، كشف قفزات ساعة الجهاز");
   ["smartFit", "patterns", "cinematic"].forEach(function (k) { ok(set.indexOf('data-k="' + k + '"') >= 0, "حقل الإعدادات " + k); });
   ok(fs.existsSync(path.join(root, "tools/visual-check.js")), "أداة فحص اللقطات الآلي موجودة");
 })();
@@ -894,7 +894,7 @@ console.log("٢٢. الإصدار ١٣: التحديث عن بُعد وعدة ش
   ok(/id="oName"/.test(rem) && /انتقل/.test(rem) && /kind: "obituary"/.test(rem) && /id="aFrom"/.test(rem) && /id="aTimeFrom"/.test(rem) && /id="aShow"/.test(rem), "لوحة الإمام: إعلان وفاة، ومن تاريخ إلى تاريخ، وساعات العرض، ومكانه");
   ok(/id="fFile"/.test(rem) && /ClockFeed\.parse/.test(rem) && rem.indexOf("js/feed.js") > 0, "لوحة الإمام: تحديث شامل من ملف (جدول CSV أو نسخة احتياطية)");
   ok(/setExtra/.test(ann) && /function combine/.test(ann), "إعلانات الملف والشاشة الرئيسية تُدمج مع إعلانات الشاشة");
-  ok(/setSource/.test(ts) && /source = "master"/.test(ts), "الشاشة التابعة تأخذ الوقت من الرئيسية");
+  ok(/setSource/.test(ts) && /"master", m\.w/.test(ts), "الشاشة التابعة تأخذ الوقت من الرئيسية");
   ok(/\.overlay\.mourn/.test(css) && /body\.hc/.test(css) && /#warm/.test(css) && /\.hero-arc/.test(css) && /body\[data-season="ramadan"\]/.test(css) && /boardIn/.test(css), "أنماط: الوفاة الهادئة، التباين العالي، الدفء، القوس، المواسم، التلاشي");
   ok(/st\.a\.kind === "obituary"/.test(appJs) && /ov\.classList\.add\("mourn"\)/.test(appJs), "شاشة الإعلان الكاملة بنمط الوفاة الهادئ");
   ok(/ClockThemes\.boostSizes/.test(look) && /swap-in/.test(look), "الأحجام حسب المسافة والقاعة الواسعة، والتلاشي عند تبدّل التوزيع");
@@ -1197,7 +1197,7 @@ console.log("٢٥. الإصدار ١٥٫١: الأداء على صناديق ا�
   var set = rd("settings.html"), gate = rd("js/preview-gate.js"), sw = rd("sw.js");
   ok(/id="liveFrame" src="about:blank" data-gate="index\.html\?preview=1"/.test(set) && /id="quietFrame" src="about:blank" data-gate=/.test(set), "معاينتا الإعدادات لا تُحمَّلان عند فتح الصفحة");
   ok(!/frame\.src = "index\.html/.test(set) && !/qFrame\.src = /.test(set) && /ClockPreviewGate\.set\(frame/.test(set) && /ClockPreviewGate\.set\(qFrame/.test(set), "كل تحميل للمعاينة يمر عبر البوابة");
-  ok(set.indexOf("js/preview-gate.js") > set.indexOf("js/tvnav.js") && sw.indexOf('"js/preview-gate.js"') >= 0 && /mosque-clock-v(15-1|16|16\.[1-9])"/.test(sw), "البوابة محمّلة ومحفوظة للعمل بلا إنترنت");
+  ok(set.indexOf("js/preview-gate.js") > set.indexOf("js/tvnav.js") && sw.indexOf('"js/preview-gate.js"') >= 0 && /mosque-clock-v(15-1|16|16\.[1-9]|16\.1\d)"/.test(sw), "البوابة محمّلة ومحفوظة للعمل بلا إنترنت");
   ok(/HIDE_MS = 10000/.test(gate) && /it\.f\.src = BLANK/.test(gate) && /عرض المعاينة/.test(gate) && /root\.classList\.contains\("tv"\)/.test(gate), "التلفاز: زر لعرض المعاينة، وتُفرَّغ بعد ١٠ ثوانٍ خارج الشاشة");
   // البوابة سلوكياً: جهاز ضعيف لا يحمّل حتى الضغط، والتعيين قبل التحميل يُحفظ
   (function () {
@@ -1357,7 +1357,7 @@ console.log("٢٧. الإصدار ١٦٫٣: وضع السكون والنقر");
   ok(/ArrowRight: \[1, 0\], ArrowLeft: \[-1, 0\], ArrowUp: \[0, -1\], ArrowDown: \[0, 1\]/.test(taps) && /keyCode === 23/.test(taps) && /keyCode === 4/.test(taps), "الريموت: الأسهم و«موافق» (ومفاتيح أندرويد تي في) والرجوع");
   ok(/ClockTaps\.onEnter\(e\)\) \{ e\.stopImmediatePropagation\(\); return; \}/.test(andr), "«موافق» يوقظ السكون قبل أن يفتح قائمة النجمة");
   ok(/if \(params\.get\("preview"\) === "1"\) return;/.test(taps), "معاينة صفحة الإعدادات لا تتأثر بالنقر");
-  ok(idx.indexOf('src="js/taps.js"') > idx.indexOf('src="js/app.js"') && sw.indexOf('"js/taps.js"') > 0 && /mosque-clock-v16\.[3-9]/.test(sw), "الملف الجديد محمّل ويعمل بلا إنترنت");
+  ok(idx.indexOf('src="js/taps.js"') > idx.indexOf('src="js/app.js"') && sw.indexOf('"js/taps.js"') > 0 && /mosque-clock-v16\.([3-9]|1\d)/.test(sw), "الملف الجديد محمّل ويعمل بلا إنترنت");
   ok(!/=>|\blet\b|\bconst\b|`|\?\.|\?\?/.test(taps.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, "")), "taps.js بلا صيغ جافاسكربت حديثة (يعمل على متصفح التلفاز القديم)");
   ok(/\.tap-t \{[^}]*pointer-events: auto !important/.test(css) && /\.tap-t:focus \{ outline: \.5vmin solid/.test(css), "أجزاء الشاشة قابلة للنقر، وإطار تحديد واضح بالريموت");
   ok(/body\.date-hijri \.greg/.test(css) && /body\.date-greg \.hijri/.test(css) && /sec-same \.clock \.sec:before \{ content: ":"; \}/.test(css), "إخفاء الهجري أو الميلادي، والثواني بحجم الدقائق");
@@ -1441,7 +1441,7 @@ console.log("٢٨. الأذكار والفتاوى من ملف، والقوال�
   ok(!/f\.text\(\)/.test(set) && !/file\.text\(\)/.test(rem), "لا file.text() (غير موجود في المتصفحات القديمة)");
   ok(/id="files"/.test(rem) && /id="tAdk"/.test(rem) && /id="tFat"/.test(rem) && /id="tFile"/.test(rem) && /src="js\/templates\.js"/.test(rem), "صفحة الجوال: تنزيل القالبين ورفعهما");
   ["js/templates.js", "data/adhkar-template.txt", "data/fatwas-template.txt"].forEach(function (f) { ok(sw.indexOf('"' + f + '"') > 0, f + " يعمل بلا إنترنت"); });
-  ok(/mosque-clock-v16\.[4-9]/.test(sw), "رقم مخزن العمل دون اتصال ١٦٫٤ فأحدث");
+  ok(/mosque-clock-v16\.([4-9]|1\d)/.test(sw), "رقم مخزن العمل دون اتصال ١٦٫٤ فأحدث");
   // أندرويد
   var J = path.join(D, "..", "android/app/src/main/java/om/mosque/clock/");
   var fs1 = fs.readFileSync(J + "FileSaver.java", "utf8"), br = fs.readFileSync(J + "ClockBridge.java", "utf8"), man = fs.readFileSync(path.join(D, "..", "android/app/src/main/AndroidManifest.xml"), "utf8");
@@ -1564,7 +1564,7 @@ console.log("٣٠. الإصدار ١٦٫٥: المقسوم والأذكار بع
   ok(/REQUEST_INSTALL_PACKAGES/.test(fs.readFileSync(J + "AndroidManifest.xml", "utf8")) && /REQUEST_INSTALL_PACKAGES"[^>]*tools:node="remove"/.test(fs.readFileSync(path.join(D, "..", "android/app/src/play/AndroidManifest.xml"), "utf8")), "صلاحية تثبيت التحديثات في النسخة المباشرة فقط (لا في نسخة المتجر)");
   ok(/MY_PACKAGE_REPLACED/.test(fs.readFileSync(J + "AndroidManifest.xml", "utf8")), "الساعة تعود وحدها بعد التحديث");
   var wf = fs.readFileSync(path.join(D, "..", ".github/workflows/android.yml"), "utf8");
-  ok(/MC_VERSION_NAME=16\.[5-9]\./.test(wf) && /1[6-9][5-9]0 \+ GITHUB_RUN_NUMBER/.test(wf), "رقم الإصدار ١٦٫٥ فأحدث ورمز إصدار أعلى من ١٦٫٤");
+  ok(/MC_VERSION_NAME=16\.([5-9]|1\d)\./.test(wf) && /1([6-9][5-9]|[7-9]\d)0 \+ GITHUB_RUN_NUMBER/.test(wf), "رقم الإصدار ١٦٫٥ فأحدث ورمز إصدار أعلى من ١٦٫٤");
 })();
 
 // ٣١. الإصدار ١٦٫٦
@@ -1690,7 +1690,7 @@ console.log("٣٢. الإصدار ١٦٫٨: العدّ التنازلي للإق
   ["mosqueName", "iqama.fajr", "layout", "background", "khushoo", "adhanSound", "iqamaRedMinutes"].forEach(function (k) { ok(keys.indexOf(k) < 0, k + " يبقى في قسمه"); });
   ok(/advReset/.test(adv) && set.indexOf('src="js/advanced.js"') > 0 && set.indexOf('src="js/advanced.js"') < set.indexOf("SettingsTabs = "), "تبويب «متقدمة» مع زر إعادة الضبط، ويُبنى قبل التبويبات");
   ["css/v168.css", "js/advanced.js"].forEach(function (f) { ok(sw.indexOf('"' + f + '"') > 0, f + " يعمل بلا إنترنت"); });
-  ok(/mosque-clock-v16\.[89]/.test(sw), "مخزن جديد للإصدار ١٦٫٨ وما بعده");
+  ok(/mosque-clock-v16\.([89]|1\d)/.test(sw), "مخزن جديد للإصدار ١٦٫٨ وما بعده");
   ok(!/=>|\blet\b|\bconst\b|`|\?\.|\?\?/.test(noCmt(adv + rd("js/backgrounds.js"))), "بلا صيغ جافاسكربت حديثة");
 })();
 
@@ -1736,6 +1736,73 @@ console.log("٣٣. الإصدار ١٦٫٩: «شاشة المحتوى» وملف
   ok(/kahfPassage/.test(qr) && /gi\(18, 1\)/.test(qr) && /kahfFrames/.test(rdr) && /SALAWAT/.test(rdr), "مقاطع الكهف المتتالية والصلاة على النبي ﷺ");
   ok(/screen"\) === "content"/.test(app) && /index\.html\?screen=content/.test(set), "رابط مباشر لشاشة المحتوى ومعاينتها من الإعدادات");
   ok(!/=>|\blet\b|\bconst\b|`|\?\.|\?\?/.test(noCmt(app + rdr + fat)), "بلا صيغ جافاسكربت حديثة");
+})();
+
+// ٣٤. الإصدار ١٦٫١٠: دقة الوقت والحقوق
+console.log("٣٤. الإصدار ١٦٫١٠: مزامنة الوقت وتعويض الانحراف والتصحيح المجدول وأيقونة الحالة والحقوق");
+(function () {
+  var root = path.join(__dirname, ".."), rd = function (f) { return fs.readFileSync(path.join(root, f), "utf8"); };
+  var vm = require("vm"), noCmt = function (x) { return x.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'])\/\/.*$/gm, "$1"); };
+  var ts = rd("js/timesync.js"), tb = rd("js/timebadge.js"), tu = rd("js/time-ui.js"), set = rd("settings.html"), rem = rd("remote.html"), idx = rd("index.html"), cls = rd("classic.html"), sw = rd("sw.js");
+  var andr = path.join(root, "../android/app/src/main/java/om/mosque/clock/"), jts = fs.readFileSync(andr + "TimeSync.java", "utf8"), jrs = fs.readFileSync(andr + "RemoteServer.java", "utf8"), jbr = fs.readFileSync(andr + "ClockBridge.java", "utf8"), japp = fs.readFileSync(andr + "ClockApp.java", "utf8");
+  var ctx = { Math: Math, JSON: JSON, Date: Date, Promise: Promise, isFinite: isFinite, isNaN: isNaN, Object: Object, String: String, Array: Array };
+  ctx.self = ctx; vm.createContext(ctx);
+  vm.runInContext(ts.replace('})(typeof window !== "undefined" ? window : this);', "})(self);"), ctx);
+  var W = Date.UTC(2026, 11, 8, 6, 0, 0), M = 0, mem = {}, evq = [];
+  function mk(android) { return ctx.ClockTimeModel({ wall: function () { return W; }, mono: function () { return M; }, store: { get: function (k) { return mem[k] || null; }, set: function (k, v) { mem[k] = v; } }, android: android || null, http: false, path: function () { return "/"; }, later: function () {} }); }
+  var T = mk(), T0 = W;
+  function adv(ms) { W += ms; M += ms; }
+  function truth() { return W + 1500 + 2000 * (W - T0) / 864e5; } // جهاز يتأخر ثانيتين يومياً
+  ok(T.status().level === "gray", "قبل أي مزامنة: وقت الجهاز (رمادي)");
+  T.apply(truth() - W, 30, "ntp:time.google.com");
+  ok(Math.abs(T.now() - truth()) < 2 && T.status().level === "green", "بعد المزامنة: الوقت الصحيح وأخضر");
+  adv(12 * 3600e3); T.apply(truth() - W, 30, "ntp:time.google.com");
+  ok(Math.abs(T.status().rate * 864e5 - 2000) < 5 && T.suggest("day") === 2 && T.suggest("week") === 14, "قياس معدل الانحراف (٢ ث/يوم) واقتراح التصحيح المجدول");
+  adv(5 * 864e5);
+  ok(Math.abs(T.now() - truth()) < 20, "خمسة أيام بلا إنترنت: التعويض التلقائي يبقي الخطأ دون ٠٫٠٢ ث (" + Math.round(T.now() - truth()) + " م.ث)");
+  ok(T.status().level === "yellow" && T.status().acc < 3000, "بعد ٢٤ ساعة بلا مزامنة: أصفر، والدقة المقدّرة معروضة");
+  var before = T.now(); W += 3600e3; T.step();
+  ok(Math.abs(T.now() - before) < 10, "تغيّر ساعة الجهاز ساعة كاملة لا يغيّر الوقت المعروض (ساعة رتيبة)");
+  W -= 3600e3; T.step();
+  var e0 = T.now() - truth(); T.adjust(1000);
+  ok(Math.abs(T.now() - truth() - e0 - 1000) < 2 && /manual/.test(T.status().source), "الضبط اليدوي +١ ث");
+  T.adjust(-900); T.adjust(-100);
+  T.setNightly(2.04, "day");
+  ok(T.status().nightly.sec === 2 && !T.status().autoComp, "التصحيح المجدول بخطوة ٠٫١ ويوقف التعويض التلقائي");
+  T.step(); var e1 = T.now() - truth(), mid = false;
+  for (var i = 0; i < 26 * 12; i++) { adv(5 * 60e3); T.step(); if (T.status().nightly.slewing) mid = true; }
+  ok(mid && Math.abs((T.now() - truth()) - e1 - (2000 - 2000 * 26 / 24)) < 30, "عند منتصف الليل يُضاف المقدار موزّعاً بسلاسة");
+  adv(3 * 3600e3); T.step(); T.apply(truth() - W, 30, "ntp:x");
+  var e2 = T.now() - truth();
+  var sW = W, nm = new Date(T.now()); nm.setHours(24, 20, 0, 0); var dur = nm.getTime() - T.now();
+  while (W - sW < dur) { adv(5 * 60e3); T.step(); }
+  ok(Math.abs((T.now() - truth()) - e2 - (-2000 * (W - sW) / 864e5)) < 30, "المزامنة الحديثة تتقدّم على التصحيح المجدول");
+  ok(T.periodKey(Date.UTC(2026, 11, 10, 12), "week") !== T.periodKey(Date.UTC(2026, 11, 11, 12), "week") && T.periodKey(Date.UTC(2026, 11, 11, 12), "week") === T.periodKey(Date.UTC(2026, 11, 17, 12), "week"), "الأسبوع يبدأ ليلة الجمعة");
+  // أحداث الجوال عبر التطبيق
+  mem = {}; W = T0; M = 0;
+  var A = { timeSync: function () { return "{}"; }, timeSyncNow: function () {}, timeEvents: function () { var x = JSON.stringify(evq); evq = []; return x; }, setTimeState: function (j) { A.st = JSON.parse(j); } };
+  var P = mk(A);
+  evq.push({ type: "phone", offset: 4200, rtt: 80, at: W }); P.step();
+  ok(Math.abs(P.now() - (W + 4200)) < 2 && P.status().source === "phone" && A.st.offset === 4200 && A.st.acc > 0, "مزامنة من الجوال عبر الشبكة المحلية، ويُرسل الفارق للشاشات التابعة");
+  evq.push({ type: "adjust", delta: -100 }); P.step();
+  ok(Math.abs(P.now() - (W + 4100)) < 2, "الضبط اليدوي من الجوال ٠٫١ ث");
+  ok(P.apply(30000, 4000, "master") === false && Math.abs(P.now() - (W + 4100)) < 2, "قياس أقل دقة لا يُلغي قياساً أدق");
+  // الأيقونة
+  vm.runInContext(tb, ctx);
+  var B = ctx.ClockTimeBadge;
+  ok(B.accText(200) === "±٠٫٢ث" && B.accText(2400) === "±٢ث" && B.accText(180000) === "±٣د", "نص الدقة المقدّرة");
+  ok(B.describe({ level: "gray", source: "device", offset: 0, acc: null }).text === "وقت الجهاز" && B.describe({ level: "yellow", syncing: true, source: "ntp:x", offset: 0, acc: 50 }).text === "جارٍ المزامنة", "نص الأيقونة لكل حالة");
+  // الربط
+  ok(idx.indexOf("js/timebadge.js") > idx.indexOf("js/app.js") && /css\/v1610\.css/.test(idx) && cls.indexOf("js/timebadge.js") > 0 && sw.indexOf('"js/timebadge.js"') >= 0 && sw.indexOf('"css/v1610.css"') >= 0, "الأيقونة محمّلة في الساعة ومحفوظة للعمل بلا إنترنت");
+  ok(/\.ts-badge\.problem/.test(rd("css/v1610.css")) && /body\.content-mode \.ts-badge/.test(rd("css/v1610.css")) && /timeBadge === false/.test(tb) && D.timeBadge === true, "تكبر عند المشكلة فقط، وأصغر في شاشة المحتوى، وقابلة للإخفاء");
+  ok(/id="timeSec"/.test(set) && /data-ts="-100"/.test(set) && /id="tsNightSec" type="number" step="0\.1"/.test(set) && /id="tsNightPeriod"/.test(set) && /data-k="timeBadge"/.test(set) && set.indexOf("js/time-ui.js") > set.indexOf("js/timesync.js") && /ClockSync\.suggest/.test(tu), "صفحة «حالة الوقت»: الضبط اليدوي والتصحيح المجدول والمقترح");
+  ok(/id="tCard"/.test(rem) && /api\/time-sync/.test(rem) && /api\/time-adjust/.test(rem) && /data-td="-100"/.test(rem) && /offset: m\.mid - m\.raw/.test(rem), "لوحة الإمام: مزامنة الشاشة بوقت الجوال وضبطها ±١ و ±٠٫١");
+  ok(/time\.google\.com/.test(jts) && /time\.cloudflare\.com/.test(jts) && /pool\.ntp\.org/.test(jts) && /cdn-cgi\/trace/.test(jts) && /getHeaderFieldDate\("Date"/.test(jts) && /registerDefaultNetworkCallback/.test(jts) && /elapsedRealtime/.test(jts), "أندرويد: عدة خوادم NTP وبديل HTTPS، وعند عودة الشبكة، وساعة رتيبة");
+  ok(/TimeSync\.apiTime\(\)/.test(jrs) && /\/api\/time-sync/.test(jrs) && /if \(!pinOk\(h\)\) \{ denied\(out, h\); return; \}\s*try \{\s*JSONObject in = new JSONObject\(body\), e/.test(jrs) && /public long elapsed\(\)/.test(jbr) && /setTimeState/.test(jbr) && /timeEvents/.test(jbr) && /TimeSync\.watchNetwork\(this\)/.test(japp), "خادم الشاشة: الوقت المصحّح، ومزامنة الجوال بالرمز السري");
+  ok(/st\.syncAt = w \+ o/.test(ts) && /w - kick < 10 \* 60000 \? 60000 : HOUR/.test(ts) && /addEventListener\("online"/.test(ts), "المزامنة: عند الفتح وعودة الشبكة، كل دقيقة في أول عشر دقائق عند الفشل، ثم كل ساعة");
+  // الحقوق
+  ok(/أحمد الهطالي/.test(set) && /92999386/.test(set) && /للتنسيق أو الاستفسار عن استخدام التطبيق تواصل معي/.test(set) && /class="rights-foot"/.test(set) && /class="rights"/.test(set), "الحقوق في «حول التطبيق» وأسفل الإعدادات");
+  ok(!/=>|\blet\b|\bconst\b|`|\?\.|\?\?/.test(noCmt(ts + tb + tu)), "بلا صيغ جافاسكربت حديثة");
 })();
 
 console.log("\n" + notes.join("\n"));

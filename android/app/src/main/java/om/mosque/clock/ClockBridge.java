@@ -147,6 +147,12 @@ public class ClockBridge {
     @JavascriptInterface public String saveFile(String name, String mime, String text) { return FileSaver.save(a, name, mime, text); }
     @JavascriptInterface public String timeSync() { return TimeSync.json(); }
     @JavascriptInterface public void timeSyncNow() { TimeSync.refresh(); }
+    /** الإصدار ١٦٫١٠: ساعة رتيبة (تشمل السكون) لحفظ الوقت الصحيح عند تغيّر ساعة الجهاز */
+    @JavascriptInterface public long elapsed() { return android.os.SystemClock.elapsedRealtime(); }
+    /** الفارق المصحّح والدقة من الصفحة، ليرسلهما /api/time للشاشات التابعة والجوال */
+    @JavascriptInterface public void setTimeState(String json) { TimeSync.setState(json); }
+    /** أحداث الوقت من الجوال (مزامنة بوقته أو ضبط يدوي) */
+    @JavascriptInterface public String timeEvents() { return TimeSync.takeEvents(); }
 
     @JavascriptInterface
     public void setMode(String m) { Prefs.setMode(a, m); a.applyModeAndReload(); }

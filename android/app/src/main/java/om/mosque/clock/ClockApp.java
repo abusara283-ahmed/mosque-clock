@@ -16,5 +16,7 @@ public class ClockApp extends Application {
             if (prev != null) prev.uncaughtException(t, e);
         });
         PrayerAlarms.rescheduleAll(this);
+        TimeSync.watchNetwork(this); // الإصدار ١٦٫١٠: مزامنة الوقت فور التقاط الشبكة
+        TimeSync.refresh();
     }
 }

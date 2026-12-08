@@ -244,6 +244,7 @@ window.CLOCK_DEFAULTS = {
   khutbaTimer: "elapsed", // مؤقت الخطبة على شاشة الجمعة: elapsed (منذ بدايتها) | remaining (تنازلي) | off
   khutbaMinutes: 20,      // مدة الخطبة للعدّ التنازلي
   khutbaStartAfter: 3,    // تبدأ الخطبة بعد أذان الجمعة بكذا دقيقة
+  timeBadge: true,       // الإصدار ١٦٫١٠: أيقونة حالة الوقت الخافتة في الزاوية
   selfCheck: true,        // فحص ذاتي يومي (الساعة تعمل، الوقت، المواقيت، الجدول، التحديث، الشاشة الرئيسية، الحفظ)
   selfCheckAt: "03:30",   // موعد الفحص اليومي
   alertUrl: "",           // رابط تنبيه المسؤول: https://ntfy.sh/اسم-خاص أو رابط تيليجرام فيه {text} أو أي Webhook

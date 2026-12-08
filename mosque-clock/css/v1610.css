@@ -1,0 +1,15 @@
+/* الإصدار ١٦٫١٠: أيقونة حالة الوقت */
+.ts-badge { position: fixed; z-index: 88; top: .7vh; right: .7vw; display: flex; align-items: center; gap: .45vmin; direction: rtl;
+  font: 600 1.25vmin/1 "Kufi", "Noto Kufi Arabic", Tahoma, sans-serif; color: #fff; opacity: .32; pointer-events: none;
+  padding: .3vmin .7vmin; border-radius: 99px; background: rgba(0,0,0,.18); transition: opacity .4s, font-size .4s; }
+.ts-badge i { width: 1vmin; height: 1vmin; border-radius: 50%; background: #3fbf6a; flex: none; }
+.ts-badge[data-level="yellow"] i { background: #e6b422; }
+.ts-badge[data-level="gray"] i { background: #9aa3a0; }
+.ts-badge[data-level="red"] i { background: #e0473a; }
+.ts-badge.problem { opacity: .7; font-size: 1.6vmin; }
+.ts-badge.problem i { width: 1.3vmin; height: 1.3vmin; }
+.ts-badge[hidden] { display: none; }
+body.bg-light .ts-badge { color: #233; background: rgba(255,255,255,.4); }
+body.content-mode .ts-badge { font-size: 1vmin; opacity: .25; }
+body.content-mode .ts-badge.problem { font-size: 1.3vmin; opacity: .6; }
+body.kh-quiet .ts-badge, body.kh-prayer .ts-badge, body.iq-black-on .ts-badge, body.ov-blank-on .ts-badge { opacity: .08; }
