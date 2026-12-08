@@ -1523,7 +1523,7 @@ console.log("٣٠. الإصدار ١٦٫٥: المقسوم والأذكار بع
   var ctx = { console: console }; ctx.window = ctx; vm.createContext(ctx);
   vm.runInContext(rd("data/fatwas.js"), ctx); vm.runInContext(rd("js/fatwa.js"), ctx);
   var fl = ctx.ClockFatwa.parse(ctx.CLOCK_FATWAS_TEXT).list;
-  ok(fl.length === 273, "الفتاوى المستوردة من fatwas.txt: " + fl.length + " فتوى");
+  ok(fl.length === 4862, "الفتاوى المستوردة من fatwas.txt (١٦٫٩): " + fl.length + " فتوى");
   ok(fl.every(function (f) { return f.q && f.a; }), "كل فتوى لها سؤال وجواب");
   // الخلفيات
   ["girih", "zellij", "ivory"].forEach(function (id) { var b = BG.find(id); ok(!!b && !/NaN|undefined/.test(b.html()), "خلفية " + id + " مرسومة"); });
@@ -1690,8 +1690,52 @@ console.log("٣٢. الإصدار ١٦٫٨: العدّ التنازلي للإق
   ["mosqueName", "iqama.fajr", "layout", "background", "khushoo", "adhanSound", "iqamaRedMinutes"].forEach(function (k) { ok(keys.indexOf(k) < 0, k + " يبقى في قسمه"); });
   ok(/advReset/.test(adv) && set.indexOf('src="js/advanced.js"') > 0 && set.indexOf('src="js/advanced.js"') < set.indexOf("SettingsTabs = "), "تبويب «متقدمة» مع زر إعادة الضبط، ويُبنى قبل التبويبات");
   ["css/v168.css", "js/advanced.js"].forEach(function (f) { ok(sw.indexOf('"' + f + '"') > 0, f + " يعمل بلا إنترنت"); });
-  ok(/mosque-clock-v16\.8/.test(sw), "مخزن جديد للإصدار ١٦٫٨");
+  ok(/mosque-clock-v16\.[89]/.test(sw), "مخزن جديد للإصدار ١٦٫٨ وما بعده");
   ok(!/=>|\blet\b|\bconst\b|`|\?\.|\?\?/.test(noCmt(adv + rd("js/backgrounds.js"))), "بلا صيغ جافاسكربت حديثة");
+})();
+
+console.log("٣٣. الإصدار ١٦٫٩: «شاشة المحتوى» وملف الفتاوى الجديد");
+(function () {
+  var D = path.join(__dirname, "..");
+  function rd(f) { return fs.readFileSync(path.join(D, f), "utf8"); }
+  var vm = require("vm");
+  var app = rd("js/app.js"), rdr = rd("js/reader.js"), qr = rd("js/quran.js"), fat = rd("js/fatwa.js"), set = rd("settings.html"), idx = rd("index.html"), sw = rd("sw.js");
+  var noCmt = function (t) { return t.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, ""); };
+  // ملف الفتاوى: مطابق للملف المرفوع، ولا يُحمَّل عند فتح الساعة
+  var ctx = { console: console }; ctx.window = ctx; vm.createContext(ctx); vm.runInContext(rd("data/fatwas.js"), ctx); vm.runInContext(fat, ctx);
+  var pf = ctx.ClockFatwa.parse(ctx.CLOCK_FATWAS_TEXT);
+  ok(pf.list.length === 4862 && pf.errors.length === 0, "الملف الجديد: ٤٨٦٢ فتوى بلا أخطاء صيغة");
+  ok(/المعتمد في فقه الصلاة/.test(ctx.CLOCK_FATWAS_TEXT) && pf.list.filter(function (f) { return /كتاب الفتاوى/.test(f.src); }).length === 4589, "يضم كتاب الفتاوى بأجزائه الستة (٤٥٨٩)");
+  ok(idx.indexOf('src="data/fatwas.js"') < 0 && rd("classic.html").indexOf('src="data/fatwas.js"') < 0 && /ensureBuiltin\(\)/.test(fat) && /el\.src = "data\/fatwas\.js"/.test(fat), "الملف الكبير يُحمَّل عند الحاجة لا عند فتح الساعة");
+  ok(sw.indexOf('"data/fatwas.js"') > 0, "ملف الفتاوى يعمل بلا إنترنت");
+  // الإعدادات والافتراضيات
+  var Dd = W.ClockConfig.load();
+  ok(Dd.screenMode === "clock" && Dd.contentAyah === 40 && Dd.contentAdhkar === 25 && Dd.contentFatwa === 35 && Dd.contentAdhan === "alert" && Dd.contentAdhanSeconds === 60, "افتراضيات ١٦٫٩: الشاشة الرئيسية كما هي، وشاشة المحتوى اختيار");
+  ["screenMode", "contentAyah", "contentAdhkar", "contentFatwa", "contentAdhkarBoost", "contentFriday", "contentAdhan", "contentAdhanSeconds"].forEach(function (k) { ok(set.indexOf('data-k="' + k + '"') > 0, "إعداد " + k); });
+  // الأوزان: نستخرج contentWeights ونجرّبها
+  var src = app.slice(app.indexOf("function contentWeights"), app.indexOf("function contentPick"));
+  function W8(S, ns, fri) { return new Function("S", "ns", "isFriday", "d", "t", src + "\nreturn contentWeights(d, ns, t);")(S, ns, function () { return fri; }, null, { fajr: 314, sunrise: 394, dhuhr: 722, asr: 904, maghrib: 1045, isha: 1120 }); }
+  var base = { contentAyah: 40, contentAdhkar: 25, contentFatwa: 35 };
+  var r1 = W8(base, 21 * 3600, false);
+  ok(!r1.dk && r1.w.ayah === 40 && r1.w.adhkar === 25 && r1.w.fatwa === 35 && !r1.w.kahf, "في الأوقات العادية: النسب كما في الإعدادات");
+  var r2 = W8(base, 7 * 3600, false);
+  ok(r2.dk === "morning" && r2.w.adhkar / (r2.w.ayah + r2.w.adhkar + r2.w.fatwa) >= 0.59, "بعد الفجر تُغلَّب أذكار الصباح (" + Math.round(100 * r2.w.adhkar / (r2.w.ayah + r2.w.adhkar + r2.w.fatwa)) + "٪)");
+  ok(W8(base, 16 * 3600, false).dk === "evening", "بعد العصر أذكار المساء");
+  ok(!W8({ contentAyah: 40, contentAdhkar: 25, contentFatwa: 35, contentAdhkarBoost: false }, 7 * 3600, false).dk, "التغليب اختياري");
+  var r3 = W8(base, 9 * 3600, true);
+  ok(r3.w.kahf > 0 && r3.w.salawat > 0, "يوم الجمعة: الكهف والصلاة على النبي ﷺ");
+  ok(!W8(base, 19 * 3600, true).w.kahf, "والكهف حتى المغرب فقط");
+  ok(!W8({ contentAyah: 40, contentAdhkar: 25, contentFatwa: 35, contentFriday: false }, 9 * 3600, true).w.kahf, "الجمعة اختيارية");
+  // الأذان دقيقة ثم يستأنف، والإقامة في الشريط
+  ok(/S\.contentAdhan === "off" \|\| cAs >= Math\.max\(10, \+S\.contentAdhanSeconds \|\| 60\)/.test(app) && /st\.name === "iqama"\) \{ cIq = st; st = null; \}/.test(app), "الأذان دقيقة واحدة ثم يستأنف العرض حتى الإقامة");
+  ok(/dd\.nextLabel = "الإقامة"; dd\.nextName = NAMES\[cIq\.p\.key\]; dd\.nextLeft = fmtDur\(cIq\.left\)/.test(app), "العدّ التنازلي للإقامة في الشريط");
+  ok(/if \(!cMode && !st && !view && !calmAfter\) \{\s*var ann/.test(app) && /if \(!cMode && !st && !view && !calmAfter\) \{\s*var fw/.test(app), "الشاشة الرئيسية لا تتغير: الإعلانات والفتاوى الدورية كما كانت");
+  ok(/String\(nf\.f\.a\)\.length <= 3200/.test(app) && /once: true/.test(app) && /view\.once && s\.n/.test(rdr), "كل مقطع مرة واحدة، والفتوى الطويلة جداً تُتخطى");
+  ok(/--cx/.test(app) && /content-mode \.reader \.rd-stage \{ left: var\(--cx/.test(rd("css/v168.css")), "حركة خفيفة كل دقيقة لحماية الشاشة");
+  // الكهف
+  ok(/kahfPassage/.test(qr) && /gi\(18, 1\)/.test(qr) && /kahfFrames/.test(rdr) && /SALAWAT/.test(rdr), "مقاطع الكهف المتتالية والصلاة على النبي ﷺ");
+  ok(/screen"\) === "content"/.test(app) && /index\.html\?screen=content/.test(set), "رابط مباشر لشاشة المحتوى ومعاينتها من الإعدادات");
+  ok(!/=>|\blet\b|\bconst\b|`|\?\.|\?\?/.test(noCmt(app + rdr + fat)), "بلا صيغ جافاسكربت حديثة");
 })();
 
 console.log("\n" + notes.join("\n"));

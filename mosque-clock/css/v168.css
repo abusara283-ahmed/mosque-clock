@@ -35,3 +35,11 @@ html body.ov-full .star-btn.open, html body.kh-quiet .star-btn.open, html body.k
 .star-btn.arming { transform: scale(1.12); transition: transform .9s linear, opacity .2s; }
 html body.kh-quiet .star-menu, html body.kh-prayer .star-menu, html body.ov-full .star-menu { animation: none !important; }
 body.bg-solid-on #bg .bg-dim { opacity: 0 !important; }
+
+/* ——— الإصدار ١٦٫٩: «شاشة المحتوى» ——— */
+body.content-mode .reader .rd-stage { left: var(--cx, 0); top: var(--cy, 0); transition: left 2s, top 2s; }
+body.content-mode.c-iq .dock .dk-next { box-shadow: inset 0 0 0 2px rgba(227, 189, 107, .55); }
+body.content-mode.c-iq-red .dock .dk-next { box-shadow: inset 0 0 0 2px rgba(255, 59, 48, .8); }
+body.content-mode.c-iq-red .dock .dk-left { color: #ff3b30 !important; }
+html body .overlay.ov-blank { background: #000 !important; }
+html body .overlay.ov-blank > * { visibility: hidden !important; }

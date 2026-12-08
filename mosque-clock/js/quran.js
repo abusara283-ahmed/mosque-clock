@@ -140,6 +140,17 @@
     return gi(s, a);
   }
 
+  // الإصدار ١٦٫٩: سورة الكهف يوم الجمعة بمؤشر مستقل عن الختمة
+  var KAHF = "mosqueClock.kahf.v1";
+  function kahfPassage(S, advance) {
+    if (!index()) return null;
+    var st = gi(18, 1), en = gi(18, index().q.counts[17]), i = st;
+    try { var v = +localStorage.getItem(KAHF); if (v >= st && v <= en) i = v; } catch (e) {}
+    var ps = passageAt(i, [], { maxAyat: 8, minChars: 380, maxChars: 900, floor: i });
+    if (advance !== false) { var nx = ps.j + 1 > en ? st : ps.j + 1; try { localStorage.setItem(KAHF, String(nx)); } catch (e) {} }
+    return ps;
+  }
+
   // ——— تقسيم النص الطويل على صفحات عند حدود الجمل ———
   function paginate(text, maxChars) {
     text = String(text || "").trim();
@@ -204,7 +215,7 @@
     tafsir: tafsir, verse: verse, surahName: surahName, gi: gi, locate: locate, passageAt: passageAt, nextPassage: nextPassage,
     parseRef: parseRef, paginate: paginate, readSeconds: readSeconds, parseAdhkar: parseAdhkar, dhikrText: dhikrText,
     forPrayer: forPrayer, ayahMark: ayahMark, arNum: arNum, khatma: khatma, resetKhatma: function () { try { localStorage.removeItem(KEY); } catch (e) {} },
-    KEY: KEY, hash: hash
+    KEY: KEY, hash: hash, kahfPassage: kahfPassage, loadScript: loadScript
   };
   if (typeof module !== "undefined") module.exports = root.ClockQuran;
 })(typeof window !== "undefined" ? window : globalThis);

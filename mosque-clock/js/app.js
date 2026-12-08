@@ -479,7 +479,7 @@
     ov.hidden = false; ovShown = true;
     // الإصدار ١٦٫٢: كل الشاشات الكاملة معتمة، فلا تُرسم اللوحة تحتها (أسلس، ولا تظهر من خلفها على متصفح قديم)
     document.body.classList.add("ov-full");
-    ov.className = "overlay ov-" + st.name + (st.name === "prayer" && S.dimDuringPrayer ? " dim" : "") + (st.name === "prayer" && (khMode() === "black" || khMode() === "void") ? " black" : "") + (st.name === "prayer" && khMode() === "calm" ? " calm" : "") + (st.name === "iqama" ? iqamaCls(st.left) : "") + (S.cinematic !== false ? " cine" : "");
+    ov.className = "overlay ov-" + st.name + (st.blank ? " ov-blank" : "") + (st.name === "prayer" && S.dimDuringPrayer ? " dim" : "") + (st.name === "prayer" && (khMode() === "black" || khMode() === "void") ? " black" : "") + (st.name === "prayer" && khMode() === "calm" ? " calm" : "") + (st.name === "iqama" ? iqamaCls(st.left) : "") + (S.cinematic !== false ? " cine" : "");
     document.body.classList.toggle("iq-black-on", ov.classList.contains("iq-black"));
     var ring = st.name === "iqama", total = ring ? Math.max(1, st.p.I - (st.p.A + S.adhanScreenMinutes * 60)) : 1;
     // الإصدار ١٦: شريط تقدّم الإقامة تحت العدّاد في «قوس السماء»
@@ -690,6 +690,8 @@
   // ——— حلقة الذكر (الإصدار ٧): الأذكار والآية والتفسير والفتاوى مع شريط الوقت ———
   var PREVIEW_MODE = params.get("preview") === "1";
   function preloadContent() { // المصحف دائماً (آيات الأذكار منه)، والتفاسير المختارة فقط
+    // الإصدار ١٦٫٩: ملف الفتاوى الكبير بعد ثوانٍ من التشغيل، إن كانت الفتاوى مفعّلة أو كانت هذه «شاشة المحتوى»
+    if (window.ClockFatwa && ClockFatwa.ensure && (S.fatwaEnabled || contentMode()) && !PREVIEW_MODE) setTimeout(ClockFatwa.ensure, contentMode() ? 1500 : 8000);
     if (!window.ClockQuran) return;
     // الإصدار ١٥٫١: في وضع التوفير يُحمَّل المصحف والتفاسير (ملفات كبيرة حتى ٥٫٨ م.ب) في وقت فراغ المعالج بعد ثوانٍ،
     // لا عند فتح الساعة، فلا تتجمّد الشاشة لحظة التشغيل. التفسير المختار يبقى كما اختاره المسؤول.
@@ -697,7 +699,8 @@
       var saver = window.ClockPerf && ClockPerf.effective && ClockPerf.effective() === "saver";
       function idle(fn) { return function (x) { return new Promise(function (res) { var go = function () { res(fn(x)); }; window.requestIdleCallback ? requestIdleCallback(go, { timeout: 4000 }) : setTimeout(go, 300); }); }; }
       var q = saver ? idle(ClockQuran.ensureQuran) : ClockQuran.ensureQuran;
-      var t = saver ? idle(function () { return S.ayahEnabled ? ClockQuran.ensureTafsirs(S.tafsirs) : null; }) : function () { return S.ayahEnabled ? ClockQuran.ensureTafsirs(S.tafsirs) : null; };
+      var want = function () { return S.ayahEnabled || contentMode(); }; // الإصدار ١٦٫٩: شاشة المحتوى تحتاج التفسير دائماً
+      var t = saver ? idle(function () { return want() ? ClockQuran.ensureTafsirs(S.tafsirs) : null; }) : function () { return want() ? ClockQuran.ensureTafsirs(S.tafsirs) : null; };
       setTimeout(function () { Promise.resolve(q()).then(t).catch(function () {}); }, saver ? 6000 : 0);
     }, 0);
   }
@@ -720,6 +723,65 @@
   }
   // الفتاوى الدورية (مثل الإعلانات، في الأوقات العادية فقط)
   var fatwaLast = Date.now(), fatwaUntil = 0, fatwaCur = null;
+  // ——— الإصدار ١٦٫٩: «شاشة المحتوى»: آيات وتفسير وأذكار وفتاوى تتوالى طوال الوقت ———
+  // كل مقطع يبقى بقدر طوله (النص الطويل يُقسَّم صفحات)، ثم يُختار التالي بنسب الأقسام من الإعدادات.
+  // بعد الفجر وبعد العصر تُغلَّب أذكار الصباح والمساء، ويوم الجمعة سورة الكهف والصلاة على النبي ﷺ.
+  var FORCE_CONTENT = params.get("screen") === "content";
+  function contentMode() { return FORCE_CONTENT || S.screenMode === "content"; }
+  var cSeg = null, cLastKind = "", cCount = { n: 0 };
+  function contentWeights(d, ns, t) {
+    var min = ns / 60, w = { ayah: Math.max(0, +S.contentAyah || 0), adhkar: Math.max(0, +S.contentAdhkar || 0), fatwa: Math.max(0, +S.contentFatwa || 0) }, dk = "";
+    if (S.contentAdhkarBoost !== false) {
+      if (min >= t.fajr && min < t.sunrise + 120) dk = "morning";
+      else if (min >= t.asr && min < t.maghrib + 20) dk = "evening";
+    }
+    // التغليب: الأذكار ضعف ونصف مجموع غيرها (نحو ٦٠٪) في وقتها
+    if (dk) w.adhkar = Math.max(w.adhkar, 1.5 * (w.ayah + w.fatwa) || 1);
+    if (isFriday(d) && S.contentFriday !== false && min >= t.fajr && min < t.maghrib) {
+      var base = w.ayah + w.adhkar + w.fatwa || 1;
+      w.kahf = base * 0.45; w.salawat = base * 0.2;
+    }
+    return { w: w, dk: dk };
+  }
+  function contentPick(d, ns, t) {
+    var cw = contentWeights(d, ns, t), w = cw.w, keys = [], sum = 0, k;
+    for (k in w) if (w[k] > 0) { var x = k === cLastKind && Object.keys(w).filter(function (y) { return w[y] > 0; }).length > 1 ? w[k] * 0.3 : w[k]; keys.push([k, x]); sum += x; }
+    if (!sum) return null;
+    var r = Math.random() * sum, kind = keys[0][0];
+    for (var i = 0; i < keys.length; i++) { r -= keys[i][1]; if (r <= 0) { kind = keys[i][0]; break; } }
+    cLastKind = kind;
+    var n = ++cCount.n, key = "content" + n + "-" + kind, dkey = dayKey(d);
+    if (kind === "ayah") return { kind: "ayah", key: key, seed: dkey + "c" + n, once: true, oneTafsir: true, sub: "" };
+    if (kind === "kahf") return { kind: "kahf", key: key, once: true, sub: "" };
+    if (kind === "salawat") { cCount.sal = (cCount.sal || 0) + 1; return { kind: "salawat", key: key, once: true, idx: cCount.sal, sub: "" }; }
+    if (kind === "adhkar") {
+      var ak = cw.dk || "adhkar";
+      cCount[ak] = (cCount[ak] || 0) + 1;
+      return { kind: ak, key: key, once: true, p: { key: "dhuhr" }, chunk: { i: cCount[ak] - 1, n: 3 }, label: ak === "adhkar" ? "أذكار" : "", sub: "" };
+    }
+    // فتوى: نتخطى الطويلة جداً (أكثر من نحو ثماني صفحات) في هذه الشاشة
+    if (!window.ClockFatwa) return null;
+    var nf = null;
+    for (var tries = 0; tries < 25; tries++) { nf = ClockFatwa.next(S); if (!nf || String(nf.f.a).length <= 3200) break; }
+    if (!nf) { cLastKind = ""; return null; }
+    return { kind: "fatwa", key: key, fatwa: nf.f, once: true, sub: nf.n > 1 ? digits(nf.i + 1) + " من " + digits(nf.n) : "" };
+  }
+  function contentView(d, ns, t) {
+    if (!window.ClockReader) return null;
+    var nowMs = Date.now();
+    if (cSeg) {
+      var since = (nowMs - cSeg.start) / 1000, total = ClockReader.total(cSeg.view.key);
+      if ((total > 0 && since >= total) || (!total && since > 15) || since > 1200) cSeg = null;
+    }
+    for (var g = 0; !cSeg && g < 4; g++) { var v = contentPick(d, ns, t); if (v) cSeg = { view: v, start: nowMs }; }
+    if (!cSeg) return null;
+    // حركة خفيفة كل دقيقة لحماية الشاشة من الاحتراق
+    var m = Math.floor(nowMs / 60000) % 8, r = $("reader");
+    if (r) { r.style.setProperty("--cx", [0, 1, 2, 1, 0, -1, -2, -1][m] * 0.5 + "vmin"); r.style.setProperty("--cy", [0, -1, 0, 1, 2, 1, 0, -1][m] * 0.4 + "vmin"); }
+    cSeg.view.since = (nowMs - cSeg.start) / 1000;
+    return cSeg.view;
+  }
+
   function fatwaState() {
     if (!window.ClockFatwa || !window.ClockReader || !S.fatwaEnabled || !(S.fatwaEveryMinutes > 0)) { fatwaCur = null; return null; }
     var nowMs = Date.now();
@@ -856,6 +918,17 @@
     // الإصدار ١٦٫٨: «معاينة العدّ» على الشاشة نفسها (بعد الأصوات، فلا تُشغَّل نغمة أثناء المعاينة)
     if (Date.now() < iqPreviewUntil && (!st || st.name !== "prayer")) st = forcedState("iqama", ns, sch);
     else iqPreviewUntil = 0;
+    // الإصدار ١٦٫٩: «شاشة المحتوى» (شاشة ثانوية): الأذان دقيقة واحدة ثم يستأنف العرض حتى الإقامة، والعدّ في الشريط
+    var cIq = null, cMode = contentMode();
+    if (cMode && st && !st.preview) {
+      if (st.name === "adhan") {
+        var cAs = ns - st.p.A;
+        if (S.contentAdhan === "off" || cAs >= Math.max(10, +S.contentAdhanSeconds || 60)) { cIq = st.p.I > ns ? { p: st.p, left: st.p.I - ns } : null; st = null; }
+        else if (S.contentAdhan === "black") st.blank = true;
+      } else if (st.name === "iqama") { cIq = st; st = null; }
+      else if (st.name === "adhkar" || st.name === "ayah") st = null;
+    }
+    document.body.classList.toggle("content-mode", cMode);
     var qp = quietPhase(st, ns);
     var calmAfter = qp === "after";
     if (calmAfter) st = null; // الإصدار ١٢: انتهت مدة الشاشة الهادئة فتعود الساعة المعتادة حتى الأذكار
@@ -877,17 +950,18 @@
     } else restActive = false;
     // الإصدار ٧: ما بعد الصلاة وأذكار الصباح والمساء والفتاوى تُعرض في «حلقة الذكر» والساعة ظاهرة
     var view = null, dk = dayKey(d);
-    if (st && (st.name === "adhkar" || st.name === "ayah")) {
+    if (cMode) { if (!st) view = contentView(d, ns, t); }
+    else if (st && (st.name === "adhkar" || st.name === "ayah")) {
       view = { kind: st.name, key: st.name + dk + st.p.key, since: st.since, p: st.p, seed: dk + st.p.key, sub: "بعد صلاة " + NAMES[st.p.key] };
     } else if (!st && !calmAfter) {
       var ses = SCH.session(ns, sch, S);
       if (ses) view = { kind: ses.name, key: ses.name + dk, since: ses.since, sub: "" };
     }
-    if (!st && !view && !calmAfter) {
+    if (!cMode && !st && !view && !calmAfter) {
       var ann = announcementState(d);
       if (ann) st = { name: "ann", a: ann.a, i: ann.i, n: ann.n };
     }
-    if (!st && !view && !calmAfter) {
+    if (!cMode && !st && !view && !calmAfter) {
       var fw = fatwaState();
       if (fw) { view = fw; view.since = (Date.now() - fw.start) / 1000; }
     }
@@ -897,7 +971,11 @@
       renderQuiet(qp, st, d, ns, t, sch);
     } else if (view && window.ClockReader) {
       if (window.ClockQuiet) ClockQuiet.hide();
-      ClockReader.show(view, dockData(d, ns, nowMin, t, nx, sch));
+      var dd = dockData(d, ns, nowMin, t, nx, sch);
+      if (cIq) { dd.nextLabel = "الإقامة"; dd.nextName = NAMES[cIq.p.key]; dd.nextLeft = fmtDur(cIq.left); }
+      document.body.classList.toggle("c-iq", !!cIq);
+      document.body.classList.toggle("c-iq-red", !!cIq && iqamaRed(cIq.left));
+      ClockReader.show(view, dd);
       overlay(null);
       if (!st) st = { name: "reading", kind: view.kind };
     } else {

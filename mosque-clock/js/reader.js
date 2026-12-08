@@ -11,7 +11,8 @@
   var QR = window.ClockQuran;
   var S = null, cur = null, shownFrame = -1, visible = false, preview = false;
   var KINDS = {
-    adhkar: "أذكار بعد الصلاة", ayah: "آية وتفسير", morning: "أذكار الصباح", evening: "أذكار المساء", fatwa: "فتوى"
+    adhkar: "أذكار بعد الصلاة", ayah: "آية وتفسير", morning: "أذكار الصباح", evening: "أذكار المساء", fatwa: "فتوى",
+    kahf: "سورة الكهف • يوم الجمعة", salawat: "الصلاة على النبي ﷺ", dhikr: "ذكر"
   };
   var COUNT_WORDS = { 1: "", 2: "مرتان", 3: "ثلاث مرات", 4: "أربع مرات", 7: "سبع مرات", 10: "عشر مرات", 33: "٣٣ مرة", 100: "مئة مرة" };
 
@@ -84,7 +85,7 @@
     return measure.chars;
   }
 
-  function ayahFrames(seed, advance) {
+  function ayahFrames(seed, advance, oneTafsir) {
     var ps = QR.nextPassage(S, seed, advance);
     if (!ps) return [];
     var title = "سورة " + ps.name + " • " + (ps.a1 === ps.a2 ? "الآية " + QR.arNum(ps.a1) : "الآيات " + QR.arNum(ps.a1) + " – " + QR.arNum(ps.a2));
@@ -94,7 +95,7 @@
     var verseLen = ps.verses.reduce(function (a, v) { return a + v.text.length; }, 0);
     var frames = [];
     var taf = ps.tafsirs;
-    if (S.tafsirRotate === "alternate" && taf.length > 1) taf = [taf[QR.hash(String(seed)) % taf.length]];
+    if ((oneTafsir || S.tafsirRotate === "alternate") && taf.length > 1) taf = [taf[QR.hash(String(seed)) % taf.length]];
     if (!taf.length) frames.push({ card: card, dur: Math.max(25, Math.round(verseLen / 6)) });
     var cap = measurePanel();
     taf.forEach(function (t) {
@@ -116,14 +117,42 @@
     return out;
   }
 
+  // ——— الإصدار ١٦٫٩: «شاشة المحتوى» ———
+  // سورة الكهف يوم الجمعة: مقاطع متتالية من السورة بلا تفسير، بمؤشر خاص يُكمل من حيث توقف
+  function kahfFrames(advance) {
+    var ps = QR.kahfPassage && QR.kahfPassage(S, advance);
+    if (!ps) return [];
+    var main = ps.verses.map(function (v) { return v.text + ' <span class="am">' + QR.ayahMark(v.n) + "</span>"; }).join(" ");
+    var len = ps.verses.reduce(function (a, v) { return a + v.text.length; }, 0);
+    return [{ card: { title: "سورة الكهف • " + (ps.a1 === ps.a2 ? "الآية " + QR.arNum(ps.a1) : "الآيات " + QR.arNum(ps.a1) + " – " + QR.arNum(ps.a2)), main: main, html: true, quran: true,
+      basmala: ps.a1 === 1, ref: "«من قرأ سورة الكهف يوم الجمعة أضاء له من النور ما بين الجمعتين»" }, dur: Math.max(25, Math.min(90, Math.round(len / 5))) }];
+  }
+  var SALAWAT = [
+    { t: "اللهم صلِّ على محمد وعلى آل محمد، كما صليت على إبراهيم وعلى آل إبراهيم، إنك حميد مجيد، اللهم بارك على محمد وعلى آل محمد، كما باركت على إبراهيم وعلى آل إبراهيم، إنك حميد مجيد", r: "الصلاة الإبراهيمية" },
+    { t: "إِنَّ اللَّهَ وَمَلَائِكَتَهُ يُصَلُّونَ عَلَى النَّبِيِّ ۚ يَا أَيُّهَا الَّذِينَ آمَنُوا صَلُّوا عَلَيْهِ وَسَلِّمُوا تَسْلِيمًا", r: "سورة الأحزاب • ٥٦", q: true },
+    { t: "«إن من أفضل أيامكم يوم الجمعة، فأكثروا عليَّ من الصلاة فيه، فإن صلاتكم معروضة عليَّ»", r: "حديث شريف" },
+    { t: "«من صلى عليَّ صلاة واحدة صلى الله عليه بها عشراً»", r: "حديث شريف" },
+    { t: "اللهم صلِّ وسلِّم وبارك على سيدنا محمد وعلى آله وصحبه أجمعين", r: "" }
+  ];
+  function salawatFrames(i) {
+    var x = SALAWAT[((i || 0) % SALAWAT.length + SALAWAT.length) % SALAWAT.length];
+    return [{ card: { title: "", main: x.t, ref: x.r, quran: !!x.q }, dur: Math.max(16, QR.readSeconds(x.t, S) + 4) }];
+  }
+
   // جلسة: قائمة إطارات تمتد عند الحاجة (الآيات تتوالى، والأذكار تتكرر)
   function session(view) {
     var s = { key: view.key, kind: view.kind, frames: [], total: 0, n: 0, view: view };
     s.more = function () {
       var add = [];
-      if (s.kind === "ayah") { if (!QR.ready() || !QR.tafsirsReady(S.tafsirs)) return false; add = ayahFrames(view.seed + "#" + s.n, !preview && view.advance !== false); }
+      if (view.once && s.n) return false; // الإصدار ١٦٫٩: مقطع واحد ثم ينتقل العرض لغيره
+      if (s.kind === "ayah") { if (!QR.ready() || !QR.tafsirsReady(S.tafsirs)) return false; add = ayahFrames(view.seed + "#" + s.n, !preview && view.advance !== false, view.oneTafsir); }
       else if (s.kind === "fatwa") { if (s.n) return false; add = fatwaFrames(view.fatwa); }
-      else { add = dhikrFrames(s.kind, view.p && view.p.key); if (!add.length) return false; }
+      else if (s.kind === "kahf") { if (!QR.ready()) return false; add = kahfFrames(!preview); }
+      else if (s.kind === "salawat") { add = salawatFrames(view.idx); }
+      else {
+        add = dhikrFrames(s.kind, view.p && view.p.key); if (!add.length) return false;
+        if (view.chunk) { var o = (view.chunk.i * view.chunk.n) % add.length; add = add.slice(o, o + view.chunk.n); }
+      }
       s.n++;
       add.forEach(function (f) { f.start = s.total; s.total += f.dur; s.frames.push(f); });
       return add.length > 0;
@@ -236,7 +265,7 @@
     renderDock(dock);
     if (!cur || cur.key !== view.key) { cur = session(view); shownFrame = -1; $("rdMain").dataset.key = ""; }
     var i = frameAt(cur, view.since);
-    $("rdKind").textContent = KINDS[view.kind] || "";
+    $("rdKind").textContent = view.label || KINDS[view.kind] || "";
     $("rdSub").textContent = view.sub || "";
     if (i < 0) { $("rdMain").textContent = "…"; return; }
     if (i !== shownFrame) { shownFrame = i; renderFrame(cur, i); }
@@ -254,6 +283,8 @@
 
   window.ClockReader = {
     setSettings: function (s, opt) { S = s; preview = !!(opt && opt.preview); cur = null; shownFrame = -1; dockKey = ""; },
-    show: show, hide: hide, fatwaDuration: fatwaDuration, visible: function () { return visible; }
+    show: show, hide: hide, fatwaDuration: fatwaDuration, visible: function () { return visible; },
+    // الإصدار ١٦٫٩: مدة الجلسة المعروضة (٠ إن لم تُبنَ بعد) لتنتقل «شاشة المحتوى» إلى المقطع التالي
+    total: function (key) { return cur && cur.key === key ? cur.total : 0; }
   };
 })();

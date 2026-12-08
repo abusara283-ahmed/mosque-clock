@@ -250,7 +250,9 @@
         <label>الولاية / المدينة<select id="presetBasic"><option value="">— كما هي —</option></select></label>
         <label>تصحيح التاريخ الهجري<select data-k="hijriOffset" data-num="1" id="hijriBasic"></select></label>
         <label>اتجاه الشاشة<select data-k="orientation"><option value="auto">تلقائي</option><option value="landscape">أفقي</option><option value="portrait">عمودي</option></select></label>
+        <label>نوع هذه الشاشة <span class="new">١٦٫٩</span><select data-k="screenMode"><option value="clock">ساعة المسجد (الشاشة الرئيسية)</option><option value="content">شاشة المحتوى (ثانوية: آيات وأذكار وفتاوى)</option></select></label>
       </div>
+      <p class="hint">«شاشة المحتوى» لشاشة أخرى في المسجد: تعرض الآيات والتفسير والأذكار والفتاوى طوال الوقت، والساعة والعدّ ومواقيت الأذان في شريط أسفلها. خياراتها في «الأذكار والآيات».</p>
       <h2 style="margin-top:18px">الإقامة بعد الأذان (دقيقة)</h2>
       <div class="grid basic-iq">
         <label>الفجر<input type="number" min="0" max="90" data-k="iqama.fajr"></label>
@@ -581,6 +583,23 @@
         <label class="chk"><input type="checkbox" data-k="dayline">شريط اليوم: الصلوات على خط تتحرك عليه الشمس والقمر</label>
         <label class="chk"><input type="checkbox" data-k="englishNames">سطر إنجليزي تحت أسماء الصلوات (Fajr, Dhuhr…)</label>
       </div>
+    </section>
+
+    <section data-tab="adhkar" id="contentSec">
+      <h2>شاشة المحتوى <span class="new">الإصدار ١٦٫٩</span></h2>
+      <p class="hint" style="margin-top:0">تعمل حين يكون «نوع هذه الشاشة» في «أساسي» هو «شاشة المحتوى». كل نص يبقى بقدر طوله، والطويل يُقسَّم صفحات. وقت الصلاة تظهر الشاشة الهادئة كما في الساعة.</p>
+      <div class="grid">
+        <label>نسبة الآيات مع التفسير<input type="number" min="0" max="100" data-k="contentAyah"></label>
+        <label>نسبة الأذكار<input type="number" min="0" max="100" data-k="contentAdhkar"></label>
+        <label>نسبة الفتاوى<input type="number" min="0" max="100" data-k="contentFatwa"></label>
+      </div>
+      <div class="grid">
+        <label class="chk"><input type="checkbox" data-k="contentAdhkarBoost">بعد الفجر وبعد العصر: تغليب أذكار الصباح والمساء</label>
+        <label class="chk"><input type="checkbox" data-k="contentFriday">يوم الجمعة: سورة الكهف والصلاة على النبي ﷺ</label>
+        <label>وقت الأذان<select data-k="contentAdhan"><option value="alert">شاشة الأذان ثم يستأنف العرض</option><option value="black">سواد ثم يستأنف العرض</option><option value="off">يستمر العرض</option></select></label>
+        <label>مدة شاشة الأذان (ثانية)<input type="number" min="10" max="300" data-k="contentAdhanSeconds"></label>
+      </div>
+      <div class="row"><a class="btn" href="index.html?screen=content" target="_blank">معاينة شاشة المحتوى</a></div>
     </section>
 
     <section data-tab="adhkar" id="postSec">

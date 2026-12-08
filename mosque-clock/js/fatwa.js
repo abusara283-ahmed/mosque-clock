@@ -37,6 +37,15 @@
   }
 
   var fileList = null, builtin = [], builtinFor = null;
+  var builtinLoading = false;
+  function ensureBuiltin() {
+    if (builtinLoading || root.CLOCK_FATWAS_TEXT || typeof document === "undefined" || !document.head) return;
+    builtinLoading = true;
+    var el = document.createElement("script");
+    el.src = "data/fatwas.js"; el.async = true;
+    el.onerror = function () { builtinLoading = false; };
+    document.head.appendChild(el);
+  }
   function loadFile() {
     if (typeof location === "undefined" || !/^https?:$/.test(location.protocol) || !root.fetch) return;
     fetch("data/fatwas.txt", { cache: "no-store" }).then(function (r) { if (!r.ok) throw 0; return r.text(); })
@@ -45,7 +54,8 @@
   function list(S) {
     if (S && S.fatwas && S.fatwas.length) return S.fatwas;
     if (fileList) return fileList;
-    // الإصدار ١٦٫٥: الفتاوى المضمّنة كبيرة (٢٧٣)، فتُحلَّل مرة واحدة
+    // الإصدار ١٦٫٩: الملف المضمّن كبير (٤٨٦٢ مدخلاً) فيُحمَّل عند أول حاجة، ويُحلَّل مرة واحدة
+    if (!root.CLOCK_FATWAS_TEXT) ensureBuiltin();
     if (root.CLOCK_FATWAS_TEXT) {
       if (builtinFor !== root.CLOCK_FATWAS_TEXT) { builtinFor = root.CLOCK_FATWAS_TEXT; builtin = parse(builtinFor).list; }
       if (builtin.length) return builtin;
@@ -63,7 +73,7 @@
     return { f: f, i: i % l.length, n: l.length };
   }
 
-  root.ClockFatwa = { parse: parse, list: list, next: next, loadFile: loadFile };
+  root.ClockFatwa = { parse: parse, list: list, next: next, loadFile: loadFile, ensure: ensureBuiltin };
   if (typeof document !== "undefined") loadFile();
   if (typeof module !== "undefined") module.exports = root.ClockFatwa;
 })(typeof window !== "undefined" ? window : globalThis);
