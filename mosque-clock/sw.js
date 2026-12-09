@@ -4,7 +4,7 @@
  * - البيانات (data/ و api/): من الشبكة أولاً، ومن المخزن عند انقطاعها.
  * غيّر VERSION عند نشر تحديث كبير لإجبار تحديث المخزن.
  */
-var VERSION = "mosque-clock-v16.10";
+var VERSION = "mosque-clock-v17.0";
 var FILES = [
   "./", "index.html", "settings.html", "announcements.html", "manifest.webmanifest",
   "css/style.css",
@@ -28,7 +28,7 @@ var FILES = [
   // الإصدار ١٠
   "js/brightness.js", "js/health.js", "js/fit.js", "js/tvnav.js", "js/preview-gate.js", "js/perf.js", "js/taps.js", "js/update.js", "js/verse.js", "js/frames.js", "css/footer.css", "css/v168.css", "css/v1610.css", "js/timebadge.js", "js/advanced.js", "js/templates.js", "data/adhkar-template.txt", "data/fatwas-template.txt", "js/backup.js", "remote.html",
   // الإصدار ١٣: التحديث عن بُعد وعدة شاشات وسجل الأخطاء والمظهر المريح
-  "js/feed.js", "js/errlog.js", "js/themes.js", "css/themes.css",
+  "js/feed.js", "js/cloud.js", "js/cloud-config.js", "js/errlog.js", "js/themes.js", "css/themes.css",
   // الإصدار ١٤: الخلفيات المعمارية والخطوط الفنية والمناسبات وجدول الشهر والفحص الذاتي واللغات
   "js/v14-core.js", "js/v14.js", "css/v14.css", "month.html",
   "js/skyarc.js", "css/arc.css", // الإصدار ١٦: قوس السماء
