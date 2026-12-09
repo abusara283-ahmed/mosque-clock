@@ -16,7 +16,7 @@
   var FEED_KIND = "mosque-clock-feed";
   // إعدادات خاصة بكل شاشة لا تُستبدل من الملف أو من الشاشة الرئيسية
   var LOCAL = ["sizes", "feedUrl", "feedEveryMinutes", "screenRole", "masterUrl", "screenName", "orientation", "safeMargin",
-    "perfMode", "liteMode", "hideCursorSeconds", "remoteLookAt", "viewDistance", "screenInches", "autoFullscreen", "watchdog"];
+    "perfMode", "liteMode", "hideCursorSeconds", "remoteLookAt", "viewDistance", "screenInches", "autoFullscreen", "watchdog", "cloudOff"];
 
   // الإصدار ١٥: أسرار لا تخرج من الشاشة: لا تُنشر للشاشات التابعة ولا تُكتب في ملف التحديث ولا تُقبل من ملف عن بُعد.
   // (رابط تنبيه المسؤول قد يحمل رمز بوت تيليجرام)

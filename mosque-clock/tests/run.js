@@ -1197,7 +1197,7 @@ console.log("٢٥. الإصدار ١٥٫١: الأداء على صناديق ا�
   var set = rd("settings.html"), gate = rd("js/preview-gate.js"), sw = rd("sw.js");
   ok(/id="liveFrame" src="about:blank" data-gate="index\.html\?preview=1"/.test(set) && /id="quietFrame" src="about:blank" data-gate=/.test(set), "معاينتا الإعدادات لا تُحمَّلان عند فتح الصفحة");
   ok(!/frame\.src = "index\.html/.test(set) && !/qFrame\.src = /.test(set) && /ClockPreviewGate\.set\(frame/.test(set) && /ClockPreviewGate\.set\(qFrame/.test(set), "كل تحميل للمعاينة يمر عبر البوابة");
-  ok(set.indexOf("js/preview-gate.js") > set.indexOf("js/tvnav.js") && sw.indexOf('"js/preview-gate.js"') >= 0 && /mosque-clock-v(15-1|16|16\.[1-9]|16\.1\d)"/.test(sw), "البوابة محمّلة ومحفوظة للعمل بلا إنترنت");
+  ok(set.indexOf("js/preview-gate.js") > set.indexOf("js/tvnav.js") && sw.indexOf('"js/preview-gate.js"') >= 0 && /mosque-clock-v(15-1|16|16\.[1-9]|16\.1\d|1[7-9]\.\d+)"/.test(sw), "البوابة محمّلة ومحفوظة للعمل بلا إنترنت");
   ok(/HIDE_MS = 10000/.test(gate) && /it\.f\.src = BLANK/.test(gate) && /عرض المعاينة/.test(gate) && /root\.classList\.contains\("tv"\)/.test(gate), "التلفاز: زر لعرض المعاينة، وتُفرَّغ بعد ١٠ ثوانٍ خارج الشاشة");
   // البوابة سلوكياً: جهاز ضعيف لا يحمّل حتى الضغط، والتعيين قبل التحميل يُحفظ
   (function () {
@@ -1289,7 +1289,7 @@ console.log("٢٦. الإصدار ١٦: «قوس السماء» بدل كل ال
   ok(/var LAYOUTS = \["arc"\];/.test(look) && /function layoutOf\(\) \{ return "arc"; \}/.test(look), "توزيع واحد: قوس السماء");
   ok(!/data-act="layout"|data-act="clock"|data-act="bg"/.test(idx) && !/classic\.html/.test(idx), "لا أزرار لتبديل التوزيع أو الساعة أو الخلفية، ولا تحويل للكلاسيكي");
   ok(idx.indexOf("css/arc.css") > idx.indexOf("css/v14.css") && idx.indexOf("js/skyarc.js") > 0 && idx.indexOf("js/skyarc.js") < idx.indexOf("js/look.js"), "ملفا القوس محمّلان بالترتيب الصحيح");
-  ok(sw.indexOf('"js/skyarc.js"') > 0 && sw.indexOf('"css/arc.css"') > 0 && /mosque-clock-v16/.test(sw), "ملفا القوس يعملان بلا إنترنت، ومخزن جديد للإصدار");
+  ok(sw.indexOf('"js/skyarc.js"') > 0 && sw.indexOf('"css/arc.css"') > 0 && /mosque-clock-v1[6-9]/.test(sw), "ملفا القوس يعملان بلا إنترنت، ومخزن جديد للإصدار");
   // الأداء: لا تمويه ولا فلاتر ولا حركة دائمة في الشاشة الرئيسية
   var appSrc26 = fs.readFileSync(path.join(__dirname, "..", "js/app.js"), "utf8");
   var cssNoComments = css.replace(/\/\*[\s\S]*?\*\//g, "");
@@ -1357,7 +1357,7 @@ console.log("٢٧. الإصدار ١٦٫٣: وضع السكون والنقر");
   ok(/ArrowRight: \[1, 0\], ArrowLeft: \[-1, 0\], ArrowUp: \[0, -1\], ArrowDown: \[0, 1\]/.test(taps) && /keyCode === 23/.test(taps) && /keyCode === 4/.test(taps), "الريموت: الأسهم و«موافق» (ومفاتيح أندرويد تي في) والرجوع");
   ok(/ClockTaps\.onEnter\(e\)\) \{ e\.stopImmediatePropagation\(\); return; \}/.test(andr), "«موافق» يوقظ السكون قبل أن يفتح قائمة النجمة");
   ok(/if \(params\.get\("preview"\) === "1"\) return;/.test(taps), "معاينة صفحة الإعدادات لا تتأثر بالنقر");
-  ok(idx.indexOf('src="js/taps.js"') > idx.indexOf('src="js/app.js"') && sw.indexOf('"js/taps.js"') > 0 && /mosque-clock-v16\.([3-9]|1\d)/.test(sw), "الملف الجديد محمّل ويعمل بلا إنترنت");
+  ok(idx.indexOf('src="js/taps.js"') > idx.indexOf('src="js/app.js"') && sw.indexOf('"js/taps.js"') > 0 && /mosque-clock-v(16\.([3-9]|1\d)|1[7-9]\.)/.test(sw), "الملف الجديد محمّل ويعمل بلا إنترنت");
   ok(!/=>|\blet\b|\bconst\b|`|\?\.|\?\?/.test(taps.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, "")), "taps.js بلا صيغ جافاسكربت حديثة (يعمل على متصفح التلفاز القديم)");
   ok(/\.tap-t \{[^}]*pointer-events: auto !important/.test(css) && /\.tap-t:focus \{ outline: \.5vmin solid/.test(css), "أجزاء الشاشة قابلة للنقر، وإطار تحديد واضح بالريموت");
   ok(/body\.date-hijri \.greg/.test(css) && /body\.date-greg \.hijri/.test(css) && /sec-same \.clock \.sec:before \{ content: ":"; \}/.test(css), "إخفاء الهجري أو الميلادي، والثواني بحجم الدقائق");
@@ -1441,7 +1441,7 @@ console.log("٢٨. الأذكار والفتاوى من ملف، والقوال�
   ok(!/f\.text\(\)/.test(set) && !/file\.text\(\)/.test(rem), "لا file.text() (غير موجود في المتصفحات القديمة)");
   ok(/id="files"/.test(rem) && /id="tAdk"/.test(rem) && /id="tFat"/.test(rem) && /id="tFile"/.test(rem) && /src="js\/templates\.js"/.test(rem), "صفحة الجوال: تنزيل القالبين ورفعهما");
   ["js/templates.js", "data/adhkar-template.txt", "data/fatwas-template.txt"].forEach(function (f) { ok(sw.indexOf('"' + f + '"') > 0, f + " يعمل بلا إنترنت"); });
-  ok(/mosque-clock-v16\.([4-9]|1\d)/.test(sw), "رقم مخزن العمل دون اتصال ١٦٫٤ فأحدث");
+  ok(/mosque-clock-v(16\.([4-9]|1\d)|1[7-9]\.)/.test(sw), "رقم مخزن العمل دون اتصال ١٦٫٤ فأحدث");
   // أندرويد
   var J = path.join(D, "..", "android/app/src/main/java/om/mosque/clock/");
   var fs1 = fs.readFileSync(J + "FileSaver.java", "utf8"), br = fs.readFileSync(J + "ClockBridge.java", "utf8"), man = fs.readFileSync(path.join(D, "..", "android/app/src/main/AndroidManifest.xml"), "utf8");
@@ -1564,7 +1564,7 @@ console.log("٣٠. الإصدار ١٦٫٥: المقسوم والأذكار بع
   ok(/REQUEST_INSTALL_PACKAGES/.test(fs.readFileSync(J + "AndroidManifest.xml", "utf8")) && /REQUEST_INSTALL_PACKAGES"[^>]*tools:node="remove"/.test(fs.readFileSync(path.join(D, "..", "android/app/src/play/AndroidManifest.xml"), "utf8")), "صلاحية تثبيت التحديثات في النسخة المباشرة فقط (لا في نسخة المتجر)");
   ok(/MY_PACKAGE_REPLACED/.test(fs.readFileSync(J + "AndroidManifest.xml", "utf8")), "الساعة تعود وحدها بعد التحديث");
   var wf = fs.readFileSync(path.join(D, "..", ".github/workflows/android.yml"), "utf8");
-  ok(/MC_VERSION_NAME=16\.([5-9]|1\d)\./.test(wf) && /1([6-9][5-9]|[7-9]\d)0 \+ GITHUB_RUN_NUMBER/.test(wf), "رقم الإصدار ١٦٫٥ فأحدث ورمز إصدار أعلى من ١٦٫٤");
+  ok(/MC_VERSION_NAME=(16\.([5-9]|1\d)|1[7-9]\.\d+)\./.test(wf) && /1([6-9][5-9]|[7-9]\d)0 \+ GITHUB_RUN_NUMBER/.test(wf), "رقم الإصدار ١٦٫٥ فأحدث ورمز إصدار أعلى من ١٦٫٤");
 })();
 
 // ٣١. الإصدار ١٦٫٦
@@ -1690,7 +1690,7 @@ console.log("٣٢. الإصدار ١٦٫٨: العدّ التنازلي للإق
   ["mosqueName", "iqama.fajr", "layout", "background", "khushoo", "adhanSound", "iqamaRedMinutes"].forEach(function (k) { ok(keys.indexOf(k) < 0, k + " يبقى في قسمه"); });
   ok(/advReset/.test(adv) && set.indexOf('src="js/advanced.js"') > 0 && set.indexOf('src="js/advanced.js"') < set.indexOf("SettingsTabs = "), "تبويب «متقدمة» مع زر إعادة الضبط، ويُبنى قبل التبويبات");
   ["css/v168.css", "js/advanced.js"].forEach(function (f) { ok(sw.indexOf('"' + f + '"') > 0, f + " يعمل بلا إنترنت"); });
-  ok(/mosque-clock-v16\.([89]|1\d)/.test(sw), "مخزن جديد للإصدار ١٦٫٨ وما بعده");
+  ok(/mosque-clock-v(16\.([89]|1\d)|1[7-9]\.)/.test(sw), "مخزن جديد للإصدار ١٦٫٨ وما بعده");
   ok(!/=>|\blet\b|\bconst\b|`|\?\.|\?\?/.test(noCmt(adv + rd("js/backgrounds.js"))), "بلا صيغ جافاسكربت حديثة");
 })();
 
@@ -1803,6 +1803,43 @@ console.log("٣٤. الإصدار ١٦٫١٠: مزامنة الوقت وتعوي
   // الحقوق
   ok(/أحمد الهطالي/.test(set) && /92999386/.test(set) && /للتنسيق أو الاستفسار عن استخدام التطبيق تواصل معي/.test(set) && /class="rights-foot"/.test(set) && /class="rights"/.test(set), "الحقوق في «حول التطبيق» وأسفل الإعدادات");
   ok(!/=>|\blet\b|\bconst\b|`|\?\.|\?\?/.test(noCmt(ts + tb + tu)), "بلا صيغ جافاسكربت حديثة");
+})();
+
+// ٣٥. الإصدار ١٧: الربط بلوحة التحكم المركزية
+console.log("٣٥. الإصدار ١٧: لوحة التحكم المركزية");
+(function () {
+  var vm = require("vm"), root = path.join(__dirname, "..");
+  function rd(f) { return fs.readFileSync(path.join(root, f), "utf8"); }
+  var noCmt = function (t) { return t.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, ""); };
+  vm.runInContext(rd("js/feed.js"), W, { filename: "feed.js" });
+  vm.runInContext(rd("js/cloud.js"), W, { filename: "cloud.js" });
+  var C = W.ClockCloud, F = W.ClockFeed, D = W.CLOCK_DEFAULTS;
+  var l = C.announce([], { ann: { title: "درس", text: "بعد العشاء", kind: "lesson", to: "2026-12-31", priority: 9, junk: 1 } }, 7);
+  ok(l.length === 1 && l[0].id === "cloud-7" && l[0].kind === "lesson" && l[0].priority === 3 && l[0].to === "2026-12-31" && !("junk" in l[0]), "إعلان من اللوحة: معرّف من رقم الأمر، والقيم في حدودها");
+  l = C.announce(l, { ann: { id: "7", text: "بعد المغرب" } }, 8);
+  ok(l.length === 1 && l[0].text === "بعد المغرب", "الإعلان بنفس المعرّف يُحدَّث لا يتكرر");
+  l = C.announce(l, { ann: { id: "obit", title: "فلان بن فلان", text: "العزاء في…", kind: "obituary" } }, 9);
+  ok(l.length === 2 && C.unannounce(l, { id: "obit" }).length === 1 && C.unannounce(l, { all: true }).length === 0, "إعلان وفاة، والحذف بالمعرّف أو الكل");
+  var threw = false; try { C.announce([], { ann: { text: "  " } }, 1); } catch (e) { threw = true; }
+  ok(threw, "الإعلان الفارغ يُرفض");
+  ok(C.activeAnns([{ id: "a", to: "2026-01-01" }, { id: "b" }], new Date(2026, 5, 1)).length === 1, "الإعلانات المنتهية تُحذف من الجهاز");
+  var S = W.ClockConfig.merge(D, { sizes: { landscape: { clock: 1.4 } }, screenName: "القاعة", alertUrl: "https://secret" });
+  var n = C.settingsFrom(S, "settings", { patch: { iqama: { fajr: 30 }, mosqueName: "جامع النور", sizes: { landscape: { clock: 9 } }, screenName: "x", alertUrl: "https://evil", cloudOff: true } }, F, W.ClockConfig.merge, D);
+  ok(n.iqama.fajr === 30 && n.iqama.dhuhr === S.iqama.dhuhr && n.mosqueName === "جامع النور", "أمر الإعدادات يُدمج جزئياً فوق الحالية");
+  ok(n.sizes.landscape.clock === 1.4 && n.screenName === "القاعة" && n.alertUrl === "https://secret" && n.cloudOff !== true, "أحجام الشاشة واسمها والأسرار وإيقاف الربط لا تتغيّر من اللوحة");
+  var b = C.settingsFrom(S, "brightness", { patch: { nightDim: 5, autoBright: true, mosqueName: "لا" } }, F, W.ClockConfig.merge, D);
+  ok(b.nightDim === 0.7 && b.mosqueName === S.mosqueName, "أمر السطوع محصور في مفاتيح السطوع وحدودها");
+  threw = false; try { C.settingsFrom(S, "settings", { patch: { latitude: 999 } }, F, W.ClockConfig.merge, D); } catch (e) { threw = true; }
+  ok(threw, "قيمة موقع غير صحيحة تُرفض");
+  var idx = rd("index.html"), set = rd("settings.html"), sw = rd("sw.js"), cl = rd("js/cloud.js"), ann = rd("js/announcements.js");
+  ok(idx.indexOf("js/cloud.js") > idx.indexOf("js/app.js") && idx.indexOf("js/cloud-config.js") < idx.indexOf("js/cloud.js") && idx.indexOf("js/update.js") < idx.indexOf("js/cloud.js"), "الربط محمّل في الساعة بعد التطبيق");
+  ok(sw.indexOf('"js/cloud.js"') >= 0 && sw.indexOf('"js/cloud-config.js"') >= 0, "ملفات الربط محفوظة للعمل بلا إنترنت");
+  ok(/id="cloudSec"/.test(set) && /id="cloudCode"/.test(set) && /data-k="cloudOff"/.test(set) && /C\.sync\(false\)/.test(set), "الإعدادات: رمز الربط والحالة والإيقاف، ولا تُنفَّذ الأوامر من صفحة الإعدادات");
+  ok(/setCloud/.test(ann) && /layer\(r, cloud\)/.test(ann), "إعلانات اللوحة طبقة مستقلة لا يمحوها ملف التحديث");
+  ok(/done\.indexOf\(c\.id\) >= 0/.test(cl) && /addEventListener\("online"/.test(cl) && /p_acks: acks/.test(cl), "الأمر لا يُنفَّذ مرتين، والتبليغ في الاتصال نفسه، وعند عودة الشبكة فوراً");
+  ok(D.cloudOff === false && F.LOCAL.indexOf("cloudOff") >= 0, "الربط مفعّل افتراضياً وخاص بكل شاشة");
+  ok(/mosque-clock-v17\./.test(sw), "مخزن جديد للإصدار ١٧");
+  ok(!/=>|\blet\b|\bconst\b|`|\?\.|\?\?/.test(noCmt(cl)), "بلا صيغ جافاسكربت حديثة");
 })();
 
 console.log("\n" + notes.join("\n"));

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d2a22">
+  <title>لوحة تحكم ساعات المساجد</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <img src="icon.svg" alt="" class="logo">
+    <div class="ttl"><b>لوحة المساجد</b><small id="who"></small></div>
+    <button id="refresh" class="icon" title="تحديث" aria-label="تحديث" hidden>⟳</button>
+    <button id="logout" class="icon txt" title="خروج" hidden>خروج</button>
+  </header>
+
+  <!-- الدخول -->
+  <main id="login" class="page" hidden>
+    <section class="card narrow">
+      <h1>تسجيل الدخول</h1>
+      <p class="hint">للمدير والمشرفين. الحساب الجديد ينتظر موافقة المدير قبل أن يرى أي مسجد.</p>
+      <form id="loginForm">
+        <label>البريد الإلكتروني<input type="email" id="lEmail" required autocomplete="username" dir="ltr"></label>
+        <label>كلمة المرور<input type="password" id="lPass" required minlength="8" autocomplete="current-password" dir="ltr"></label>
+        <label id="lNameRow" hidden>الاسم<input id="lName" autocomplete="name"></label>
+        <button type="submit" id="lGo" class="primary">دخول</button>
+        <button type="button" id="lToggle" class="link">ليس لديك حساب؟ إنشاء حساب</button>
+        <button type="button" id="lForgot" class="link">نسيت كلمة المرور</button>
+      </form>
+      <p id="lMsg" class="msg"></p>
+    </section>
+  </main>
+
+  <main id="pending" class="page" hidden>
+    <section class="card narrow">
+      <h1>بانتظار الموافقة</h1>
+      <p>سُجّل حسابك. يعيّنك المدير مشرفاً على مسجدك من قسم «الحسابات»، ثم تظهر لك شاشاته هنا.</p>
+      <button type="button" class="primary" onclick="location.reload()">تحقق مرة أخرى</button>
+    </section>
+  </main>
+
+  <main id="app" class="page" hidden>
+    <nav class="tabs" id="tabs">
+      <button data-tab="screens" class="on">الشاشات</button>
+      <button data-tab="send">إرسال</button>
+      <button data-tab="queue">الأوامر</button>
+      <button data-tab="mosques" data-admin>المساجد</button>
+      <button data-tab="people" data-admin>الحسابات</button>
+      <button data-tab="audit" data-admin>السجل</button>
+    </nav>
+
+    <!-- الشاشات -->
+    <section data-pane="screens">
+      <div class="stats" id="stats"></div>
+      <div class="row">
+        <button type="button" id="pairOpen" class="primary">＋ ربط شاشة</button>
+        <input id="filter" placeholder="بحث باسم المسجد أو الشاشة" class="grow">
+      </div>
+      <div id="screens"></div>
+    </section>
+
+    <!-- الإرسال -->
+    <section data-pane="send" hidden>
+      <div class="card">
+        <h2>١. إلى أي الشاشات؟</h2>
+        <div class="row">
+          <button type="button" class="lite" id="selAll">كل الشاشات</button>
+          <button type="button" class="lite" id="selNone">لا شيء</button>
+        </div>
+        <div id="targets" class="targets"></div>
+        <p class="hint" id="targetCount"></p>
+      </div>
+      <div class="card">
+        <h2>٢. ماذا نرسل؟</h2>
+        <div class="kinds" id="kinds">
+          <button type="button" data-kind="announce" class="on">إعلان</button>
+          <button type="button" data-kind="obituary">إعلان وفاة</button>
+          <button type="button" data-kind="remove_announcement">حذف إعلانات</button>
+          <button type="button" data-kind="settings" data-admin>الإعدادات</button>
+          <button type="button" data-kind="brightness" data-admin>السطوع</button>
+          <button type="button" data-kind="time">الوقت</button>
+          <button type="button" data-kind="screen">الشاشة</button>
+          <button type="button" data-kind="update_app" data-admin>تحديث التطبيق</button>
+        </div>
+
+        <form id="f-announce" class="kform">
+          <label>العنوان<input name="title" maxlength="200" placeholder="درس، تنبيه، محاضرة…"></label>
+          <label>النص<textarea name="text" rows="4" maxlength="2000" required></textarea></label>
+          <div class="grid">
+            <label>النوع<select name="kind">
+              <option value="info">إعلان</option><option value="lesson">درس</option><option value="alert">تنبيه</option>
+              <option value="dua">دعاء</option><option value="hadith">حديث</option><option value="condolence">تعزية</option><option value="urgent">عاجل</option>
+            </select></label>
+            <label>مكان الظهور<select name="show">
+              <option value="auto">حسب إعداد الشاشة</option><option value="screen">شاشة كاملة</option><option value="ticker">الشريط فقط</option><option value="both">الاثنان</option>
+            </select></label>
+            <label>من تاريخ<input type="date" name="from"></label>
+            <label>إلى تاريخ<input type="date" name="to"></label>
+            <label>الأهمية<select name="priority"><option value="1">عادي</option><option value="2">مهم</option><option value="3">مهم جداً</option></select></label>
+          </div>
+        </form>
+
+        <form id="f-obituary" class="kform" hidden>
+          <label>اسم المتوفى<input name="title" maxlength="200" required placeholder="انتقل إلى رحمة الله تعالى…"></label>
+          <label>تفاصيل العزاء<textarea name="text" rows="3" maxlength="2000" placeholder="العزاء في… من بعد صلاة… لمدة ٣ أيام"></textarea></label>
+          <div class="grid">
+            <label>يُعرض حتى<input type="date" name="to"></label>
+          </div>
+          <p class="hint">يظهر بنمط هادئ: «إنا لله وإنا إليه راجعون» بلا زخرفة ولا حركة.</p>
+        </form>
+
+        <form id="f-remove_announcement" class="kform" hidden>
+          <label>الإعلان<select name="id" id="annPick"><option value="">كل إعلانات اللوحة</option></select></label>
+          <p class="hint">يحذف ما أُرسل من اللوحة فقط، ولا يمس إعلانات الشاشة نفسها.</p>
+        </form>
+
+        <form id="f-settings" class="kform" hidden>
+          <p class="hint">املأ ما تريد تغييره فقط، والباقي يبقى كما هو في كل شاشة. أحجام الشاشة واتجاهها لا تتغيّر.</p>
+          <div class="grid">
+            <label>اسم المسجد<input name="mosqueName" maxlength="120"></label>
+            <label>تصحيح التاريخ الهجري (يوم)<select name="hijriOffset"><option value="">—</option><option>-2</option><option>-1</option><option>0</option><option>1</option><option>2</option></select></label>
+          </div>
+          <h3>الإقامة (دقائق بعد الأذان)</h3>
+          <div class="grid g5">
+            <label>الفجر<input type="number" min="0" max="90" name="iq.fajr"></label>
+            <label>الظهر<input type="number" min="0" max="90" name="iq.dhuhr"></label>
+            <label>العصر<input type="number" min="0" max="90" name="iq.asr"></label>
+            <label>المغرب<input type="number" min="0" max="90" name="iq.maghrib"></label>
+            <label>العشاء<input type="number" min="0" max="90" name="iq.isha"></label>
+          </div>
+          <div class="grid">
+            <label>عرض الإعلانات<select name="annMode"><option value="">—</option><option value="screen">شاشة كاملة دورية</option><option value="ticker">شريط متحرك</option><option value="both">الاثنان</option></select></label>
+            <label>سكون الليل<select name="nightRest"><option value="">—</option><option value="true">مفعّل</option><option value="false">موقوف</option></select></label>
+          </div>
+          <details>
+            <summary>متقدم: إعدادات بصيغة JSON</summary>
+            <textarea name="json" rows="6" dir="ltr" placeholder='{"adhanScreenMinutes": 3}'></textarea>
+          </details>
+        </form>
+
+        <form id="f-brightness" class="kform" hidden>
+          <label class="chk"><input type="checkbox" name="autoBright" checked> سطوع تلقائي (خفوت بعد العشاء وأعلى وقت الظهيرة)</label>
+          <label>أقصى خفوت ليلاً: <b id="ndv">35%</b><input type="range" name="nightDim" min="0" max="0.7" step="0.05" value="0.35"></label>
+          <label>سطوع شاشة السكون: <b id="rdv">55%</b><input type="range" name="restDim" min="0.2" max="1" step="0.05" value="0.55"></label>
+          <label class="chk"><input type="checkbox" name="dimDuringPrayer" checked> تعتيم الشاشة أثناء الصلاة</label>
+        </form>
+
+        <form id="f-time" class="kform" hidden>
+          <div class="radios">
+            <label class="chk"><input type="radio" name="t" value="sync" checked> مزامنة من الإنترنت عند الاتصال (الأدق)</label>
+            <label class="chk"><input type="radio" name="t" value="adjust"> تصحيح يدوي بالثواني</label>
+          </div>
+          <label>الثواني (موجب يقدّم الساعة، سالب يؤخّرها)<input type="number" name="seconds" step="0.1" min="-3600" max="3600" dir="ltr" placeholder="مثل -3"></label>
+          <p class="hint">التصحيح اليدوي يُنفَّذ لحظة اتصال الشاشة. يُفضَّل «مزامنة» لأن الشاشة تكون متصلة أصلاً حين تستلم الأمر.</p>
+        </form>
+
+        <form id="f-screen" class="kform" hidden>
+          <div class="radios">
+            <label class="chk"><input type="radio" name="mode" value="iqama" checked> معاينة شاشة الإقامة</label>
+            <label class="chk"><input type="radio" name="mode" value="rest"> شاشة السكون مؤقتاً</label>
+            <label class="chk"><input type="radio" name="mode" value="wake"> إيقاظ الشاشة من السكون</label>
+            <label class="chk" data-admin><input type="radio" name="mode" value="reload"> إعادة تشغيل الواجهة</label>
+          </div>
+          <label>مدة السكون (ثانية)<input type="number" name="seconds" min="10" max="3600" value="60"></label>
+        </form>
+
+        <form id="f-update_app" class="kform" hidden>
+          <p class="hint">تبحث الشاشة عن آخر إصدار منشور وتثبّته (بصمت إن كان التطبيق «مالك الجهاز»).</p>
+          <label>رابط ملف تحديث خاص (اختياري)<input name="url" dir="ltr" placeholder="https://…/update.json"></label>
+        </form>
+
+        <div class="grid">
+          <label>يلغى الأمر إن لم تتصل الشاشة خلال<select id="expires">
+            <option value="">لا يلغى (ينتظر أول اتصال)</option><option value="6">٦ ساعات</option><option value="24">يوم</option><option value="72">٣ أيام</option><option value="168">أسبوع</option>
+          </select></label>
+        </div>
+        <button type="button" id="sendBtn" class="primary big">إرسال</button>
+        <p id="sendMsg" class="msg"></p>
+      </div>
+    </section>
+
+    <!-- طابور الأوامر -->
+    <section data-pane="queue" hidden>
+      <div class="row">
+        <select id="qStatus"><option value="">كل الحالات</option><option value="open">بانتظار الشاشة</option><option value="executed">نُفِّذ</option><option value="failed">فشل</option></select>
+      </div>
+      <div id="queue"></div>
+    </section>
+
+    <!-- المساجد -->
+    <section data-pane="mosques" hidden>
+      <form class="card row" id="mosqueForm">
+        <input name="name" placeholder="اسم المسجد" required class="grow">
+        <input name="city" placeholder="الولاية">
+        <button class="primary">إضافة مسجد</button>
+      </form>
+      <div id="mosques"></div>
+    </section>
+
+    <!-- الحسابات -->
+    <section data-pane="people" hidden>
+      <p class="hint">يسجّل المشرف حسابه من هذه الصفحة نفسها، ثم يظهر هنا لتعيينه مشرفاً على مسجد أو أكثر. المشرف يرسل الإعلانات ومزامنة الوقت وأوامر الشاشة لمساجده فقط، ولا يغيّر الإعدادات.</p>
+      <div id="people"></div>
+    </section>
+
+    <!-- السجل -->
+    <section data-pane="audit" hidden>
+      <div id="audit"></div>
+    </section>
+  </main>
+
+  <!-- نافذة الربط -->
+  <dialog id="pairDlg">
+    <form method="dialog" id="pairForm">
+      <h2>ربط شاشة</h2>
+      <p class="hint">في الشاشة: الإعدادات ← «التحكم عن بُعد» ← لوحة التحكم المركزية، وتظهر ستة أرقام (تحتاج الشاشة إنترنت لحظتها).</p>
+      <label>رمز الربط<input id="pCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required dir="ltr" class="code"></label>
+      <label>المسجد<select id="pMosque" required></select></label>
+      <label>اسم الشاشة (اختياري)<input id="pLabel" placeholder="القاعة، مصلى النساء…"></label>
+      <p id="pMsg" class="msg"></p>
+      <div class="row end">
+        <button value="cancel" formnovalidate class="lite">إلغاء</button>
+        <button id="pGo" value="ok" class="primary">ربط</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="devDlg"><div id="devBody"></div></dialog>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

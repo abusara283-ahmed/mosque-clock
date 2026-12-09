@@ -977,6 +977,21 @@
       <p class="hint">الأصوات المضمّنة الأخرى نغمات أصلية مولّدة (رخصة حرة CC0) في مجلد <code>audio</code>. لا يُضمَّن تسجيل أذان بصوت مؤذن لأن حقوق التسجيلات لأصحابها؛ ارفع تسجيل مؤذن مسجدكم ليُحفظ هنا. الملف المرفوع خاص بهذا الجهاز ولا يُرسل من الجوال.</p>
       <p class="hint">المتصفح لا يشغّل الصوت قبل أول لمسة للشاشة. على جهاز المسجد شغّل Chrome بالخيار <b style="direction:ltr;display:inline-block">--autoplay-policy=no-user-gesture-required</b> ليعمل الصوت تلقائياً.</p>
     </section>
+    <section data-tab="remote" id="cloudSec">
+      <h2>لوحة التحكم المركزية <span class="new">الإصدار ١٧</span></h2>
+      <p class="hint" style="margin-top:0">يدير المسؤول كل المساجد من جواله: الإعلانات وإعلان الوفاة والإعدادات والسطوع وتصحيح الوقت وتحديث التطبيق. تُحفظ الأوامر في الخادم وتنفّذها الشاشة عند أول اتصال بالإنترنت ولو بعد أيام، ثم تعمل بلا إنترنت كالمعتاد.</p>
+      <div id="cloudBox" style="background:rgba(0,0,0,.05);padding:12px;border-radius:12px;line-height:1.9">
+        <div id="cloudCodeRow" hidden>رمز الربط: <b id="cloudCode" style="direction:ltr;display:inline-block;font-size:34px;letter-spacing:.3em;font-family:monospace"></b><br><small>اكتبه في لوحة التحكم ← «ربط شاشة» واختر المسجد. يبقى صالحاً ٣٠ يوماً.</small></div>
+        <div id="cloudStatus">…</div>
+      </div>
+      <div class="row">
+        <button type="button" id="cloudNow">اتصال الآن</button>
+        <button type="button" class="lite" id="cloudReset">فك الربط وإنشاء هوية جديدة</button>
+      </div>
+      <div class="grid">
+        <label class="chk"><input type="checkbox" data-k="cloudOff">إيقاف الربط بلوحة التحكم في هذه الشاشة</label>
+      </div>
+    </section>
     <section data-tab="remote" id="feedSec">
       <h2>التحديث عن بُعد <span class="new">الإصدار ١٣</span></h2>
       <p class="hint" style="margin-top:0">ضع رابط ملف على الإنترنت (GitHub أو Gist أو Netlify أو خادم المسجد) فيه الإعدادات أو جدول المواقيت أو الإعلانات، فتقرؤه الشاشة كل فترة وتطبّقه دون إعادة تثبيت. يقبل ملف التحديث، والنسخة الاحتياطية، وجدول CSV. آخر نسخة ناجحة تبقى مطبّقة إن انقطع الإنترنت. أحجام الشاشة واتجاهها لا تتغيّر.</p>
@@ -1114,6 +1129,38 @@
   <script src="js/seasons.js"></script>
   <script src="js/v14.js"></script>
   <script src="js/update.js"></script>
+  <script src="js/cloud-config.js"></script>
+  <script src="js/cloud.js"></script>
+  <script>
+  // الإصدار ١٧: حالة الربط بلوحة التحكم المركزية
+  (function () {
+    var C = window.ClockCloud; if (!C) return;
+    var $ = function (id) { return document.getElementById(id); };
+    function esc(x) { return String(x == null ? "" : x).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
+    function ago(t) { if (!t) return "لم يتصل بعد"; var m = Math.round((Date.now() - t) / 60000); return m < 1 ? "الآن" : m < 60 ? "قبل " + m + " دقيقة" : m < 1440 ? "قبل " + Math.round(m / 60) + " ساعة" : "قبل " + Math.round(m / 1440) + " يوم"; }
+    function show() {
+      var st = C.state(), off = (window.ClockConfig && ClockConfig.load().cloudOff) === true, lines = [];
+      $("cloudCodeRow").hidden = !(st.code && !st.paired && !off);
+      $("cloudCode").textContent = st.code || "";
+      if (!C.configured()) lines.push("خادم اللوحة غير مُعدّ في هذه النسخة من التطبيق.");
+      else if (off) lines.push("الربط موقوف في هذه الشاشة.");
+      else if (st.paired) lines.push("✓ مربوطة بمسجد: <b>" + esc(st.mosque) + "</b>" + (st.label ? " • " + esc(st.label) : ""));
+      else if (st.code) lines.push("غير مربوطة بعد.");
+      else lines.push("اتصل بالإنترنت ثم اضغط «اتصال الآن» لعرض رمز الربط.");
+      lines.push("آخر اتصال ناجح: " + ago(st.ok));
+      if (st.err && (!st.ok || st.errAt > st.ok)) lines.push("<span style='color:#a33a2a'>آخر محاولة: " + esc(st.err) + "</span>");
+      if (st.serverDelta != null && Math.abs(st.serverDelta) > 2000) lines.push("ساعة الجهاز تختلف عن الخادم " + Math.round(st.serverDelta / 1000) + " ث");
+      $("cloudStatus").innerHTML = lines.join("<br>");
+    }
+    C.onChange(show); show();
+    $("cloudNow").addEventListener("click", function () { $("cloudStatus").textContent = "جارٍ الاتصال…"; C.sync(false).then(show); });
+    $("cloudReset").addEventListener("click", function () {
+      if (!confirm("فك ربط هذه الشاشة؟ ستحتاج رمز ربط جديداً من اللوحة.")) return;
+      C.reset(); show(); C.sync(false).then(show);
+    });
+    if (C.enabled() && navigator.onLine !== false) setTimeout(function () { C.sync(false).then(show); }, 1500);
+  })();
+  </script>
   <script src="js/timesync.js"></script>
   <script src="js/timebadge.js"></script>
   <script src="js/time-ui.js"></script>

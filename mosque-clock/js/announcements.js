@@ -8,17 +8,20 @@
  */
 (function () {
   var KEY = "mosqueClock.ann.v1";
-  var list = [], base = [], extra = null, extraReplace = false, listeners = [];
+  var list = [], base = [], extra = null, extraReplace = false, cloud = [], listeners = [];
 
   function local() {
     try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; }
   }
   // الإصدار ١٣: إعلانات من ملف التحديث أو من الشاشة الرئيسية (extra) تُضاف لإعلانات الشاشة أو تحلّ محلها
+  function layer(under, over) {
+    var ids = {}; over.forEach(function (a) { if (a && a.id) ids[a.id] = 1; });
+    return under.filter(function (a) { return !(a && a.id && ids[a.id]); }).concat(over);
+  }
   function combine() {
-    if (!extra) return base;
-    if (extraReplace) return extra;
-    var ids = {}; extra.forEach(function (a) { if (a && a.id) ids[a.id] = 1; });
-    return base.filter(function (a) { return !(a && a.id && ids[a.id]); }).concat(extra);
+    var r = !extra ? base : extraReplace ? extra : layer(base, extra);
+    // الإصدار ١٧: إعلانات لوحة التحكم المركزية طبقة مستقلة فوق كل شيء (لا يمحوها ملف التحديث ولا الجوال)
+    return cloud.length ? layer(r, cloud) : r;
   }
   function set(arr) {
     if (arr !== undefined) base = Array.isArray(arr) ? arr : [];
@@ -68,6 +71,7 @@
     all: function () { return list; },
     own: function () { return base; },
     setExtra: function (arr, replace) { extra = Array.isArray(arr) ? arr : null; extraReplace = !!replace; set(); },
+    setCloud: function (arr) { cloud = Array.isArray(arr) ? arr : []; set(); },
     onChange: function (f) { listeners.push(f); },
     saveLocal: function (arr) { try { localStorage.setItem(KEY, JSON.stringify(arr)); return true; } catch (e) { return false; } },
     local: local
