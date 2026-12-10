@@ -614,6 +614,39 @@ console.log("١٦. الإصدار ٨٫١: الشريط المتحرك للإعل
   ok(idx.indexOf("js/ticker.js") >= 0 && idx.indexOf("js/ticker.js") < idx.indexOf("js/announcements.js") && sw.indexOf('"js/ticker.js"') >= 0, "الشريط محمّل قبل الإعلانات ومحفوظ للعمل بلا إنترنت");
 })();
 
+// ١٧. تصحيح التاريخ الهجري بمرساة: شهر ٣٠ يوماً وإن كان في أم القرى ٢٩
+console.log("١٧. تصحيح التاريخ الهجري");
+(function () {
+  var CS = W.ClockSeasons, today = new Date(2026, 11, 10, 9, 0);
+  function H(d, adj) { var h = CS.hijri(d, adj); return h.d + "/" + h.m + "/" + h.y; }
+  function day(n) { var x = new Date(today); x.setDate(x.getDate() + n); return x; }
+  ok(H(today, 0) === "1/7/1448" && H(day(-1), 0) === "29/6/1448", "أم القرى: ١ رجب ١٤٤٨ وجمادى الآخرة ٢٩ يوماً");
+  ok(H(today, -1) === "29/6/1448", "الإزاحة الثابتة -١ (السلوك القديم) لا تصل إلى ٣٠");
+  var S1 = { hijriOffset: 0, hijriAnchor: CS.nudge(today, { hijriOffset: 0 }, -1) };
+  ok(S1.hijriAnchor && S1.hijriAnchor.d === 30 && S1.hijriAnchor.m === 6, "إنقاص يوم من ١ رجب يعطي ٣٠ جمادى الآخرة");
+  ok(H(today, S1) === "30/6/1448" && H(day(-1), S1) === "29/6/1448" && H(day(1), S1) === "1/7/1448" && H(day(-29), S1) === "1/6/1448", "الشهر الممدد: ١ جمادى الآخرة ← ٣٠ ثم ١ رجب غداً");
+  ok(CS.hijriText(today, S1) === "30 جمادى الآخرة 1448", "نص التاريخ");
+  var S2 = { hijriAnchor: CS.nudge(today, S1, -1) };
+  ok(H(today, S2) === "29/6/1448" && H(day(1), S2) === "1/7/1448", "إنقاص يوم آخر يعطي ٢٩");
+  ok(H(today, { hijriAnchor: CS.nudge(today, S2, 1) }) === "30/6/1448", "الزيادة تعيد ٣٠");
+  ok(H(today, { hijriAnchor: CS.nudge(today, S1, 1) }) === "1/7/1448", "الزيادة من ٣٠ تعطي ١ من الشهر التالي");
+  // التسلسل سليم لسنة كاملة قبل المرساة وبعدها، ولكل مرساة ممكنة حول اليوم
+  [S1, S2, { hijriAnchor: CS.nudge(today, { hijriOffset: 0 }, 1) }, { hijriAnchor: { g: "2026-12-10", y: 1448, m: 7, d: 1 } }].forEach(function (adj, k) {
+    var bad = 0, prev = CS.hijri(day(-200), adj);
+    for (var i = -199; i <= 400; i++) {
+      var h = CS.hijri(day(i), adj);
+      var okStep = (h.y === prev.y && h.m === prev.m && h.d === prev.d + 1) ||
+        (h.d === 1 && prev.d >= 29 && prev.d <= 30 && (h.m === prev.m + 1 && h.y === prev.y || h.m === 1 && prev.m === 12 && h.y === prev.y + 1));
+      if (!okStep) bad++;
+      prev = h;
+    }
+    ok(bad === 0, "تسلسل الأيام والشهور (٢٩ أو ٣٠) سليم مع المرساة " + k + " (أخطاء: " + bad + ")");
+  });
+  var m = CS.messages(day(13), { hijriAnchor: S1.hijriAnchor }); // ١٣ رجب محلياً ← غداً ١٤ من الأيام البيض
+  ok(m.some(function (x) { return x.indexOf("(14 رجب)") >= 0; }), "تذكيرات المواسم تتبع التاريخ المصحح");
+  ok(W.CLOCK_DEFAULTS.hijriAnchor === null, "إعداد افتراضي hijriAnchor");
+})();
+
 console.log("\n" + notes.join("\n"));
 console.log("\nالنتيجة: " + pass + " ناجح، " + fail + " فاشل");
 process.exit(fail ? 1 : 0);

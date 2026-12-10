@@ -52,7 +52,7 @@
   }
 
   function isRamadan(d, S) {
-    var h = root.ClockSeasons && root.ClockSeasons.hijri(d, S.hijriOffset || 0);
+    var h = root.ClockSeasons && root.ClockSeasons.hijri(d, S);
     return !!(h && h.m === 9);
   }
 

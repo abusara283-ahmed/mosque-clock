@@ -157,7 +157,7 @@
   }
 
   function inRamadan(d) {
-    var h = window.ClockSeasons && ClockSeasons.hijri(d, S.hijriOffset);
+    var h = window.ClockSeasons && ClockSeasons.hijri(d, S);
     return !!(h && h.m === 9);
   }
 
@@ -166,7 +166,7 @@
   function renderSeason(d) {
     var el = $("season");
     if (!S.showSeasons || !window.ClockSeasons) { el.hidden = true; return; }
-    if (seasonFor !== dayKey(d)) { seasonFor = dayKey(d); seasonList = ClockSeasons.messages(d, { hijriOffset: S.hijriOffset }); }
+    if (seasonFor !== dayKey(d)) { seasonFor = dayKey(d); seasonList = ClockSeasons.messages(d, { hijriOffset: S.hijriOffset, hijriAnchor: S.hijriAnchor }); }
     if (!seasonList.length) { el.hidden = true; return; }
     var txt = digits(seasonList[Math.floor(Date.now() / 12000) % seasonList.length]);
     el.hidden = false;
@@ -176,17 +176,15 @@
   // ——— التاريخ ———
   var dateFor = null;
   function renderDates(d) {
-    if (dateFor === dayKey(d)) return;
-    dateFor = dayKey(d);
+    var dk = dayKey(d) + "|" + S.hijriOffset + "|" + JSON.stringify(S.hijriAnchor || null);
+    if (dateFor === dk) return;
+    dateFor = dk;
     var wd = new Intl.DateTimeFormat("ar-u-nu-latn", { weekday: "long" }).format(d);
     var g = new Intl.DateTimeFormat("ar-u-nu-latn", { day: "numeric", month: "long", year: "numeric" }).format(d);
     var h = "";
-    try {
-      h = new Intl.DateTimeFormat("ar-u-ca-islamic-umalqura-nu-latn", { day: "numeric", month: "long", year: "numeric" })
-        .format(new Date(d.getTime() + S.hijriOffset * 86400000));
-    } catch (e) {}
+    try { h = window.ClockSeasons ? ClockSeasons.hijriText(d, S) : ""; } catch (e) {}
     $("weekday").textContent = wd;
-    $("hijri").textContent = h ? digits(h.replace(/\s*هـ?$/, "")) + " هـ" : "";
+    $("hijri").textContent = h ? digits(h) + " هـ" : "";
     $("greg").textContent = digits(g) + " م";
   }
 
@@ -434,10 +432,10 @@
   var eventsToday = [], eventsKey = "", curNs = 0;
   function computeEvents(d, sch) {
     if (!window.ClockEvents) return;
-    var k = dayKey(d) + "|" + JSON.stringify(S.events || []) + S.taraweeh + S.qiyamTime + S.eidPrayerTime + S.hijriOffset;
+    var k = dayKey(d) + "|" + JSON.stringify(S.events || []) + S.taraweeh + S.qiyamTime + S.eidPrayerTime + S.hijriOffset + JSON.stringify(S.hijriAnchor || null);
     if (k === eventsKey) return;
     eventsKey = k;
-    var hj = window.ClockSeasons && ClockSeasons.hijri(d, S.hijriOffset);
+    var hj = window.ClockSeasons && ClockSeasons.hijri(d, S);
     eventsToday = ClockEvents.forDay(d, { sch: sch, hijri: hj, S: S });
   }
   function renderEvent(ns) {
@@ -580,7 +578,7 @@
       ClockDial.update(ns / 60, t, nx.prev.at / 60, nx.next.tomorrow ? "fajr" : nx.next.key);
     }
     if ($("arch") && window.ClockMihrab) {
-      var hj = window.ClockSeasons && ClockSeasons.hijri(d, S.hijriOffset);
+      var hj = window.ClockSeasons && ClockSeasons.hijri(d, S);
       ClockMihrab.update($("arch"), d, S, hj && hj.d);
     }
     // رمضان: الإفطار والإمساك
