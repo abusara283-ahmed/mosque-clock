@@ -70,6 +70,8 @@ public class ClockBridge {
             o.put("detected", DeviceInfo.detectMode(a));
             o.put("tv", DeviceInfo.isTv(a));
             o.put("sw", DeviceInfo.smallestWidthDp(a));
+            // الإصدار ١٧٫١: تكبير الخط من إعدادات الهاتف، تحترمه صفحة الإعدادات وحدها (الـ WebView مثبّت على ١٠٠٪ لشاشة الساعة)
+            o.put("fontScale", (double) a.getResources().getConfiguration().fontScale);
             o.put("inches", DeviceInfo.diagonalInches(a));
             int wv = DeviceInfo.webViewMajor(a);
             o.put("webview", wv);

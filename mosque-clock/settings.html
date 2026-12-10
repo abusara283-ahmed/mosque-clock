@@ -3,28 +3,29 @@
 <head>
   <meta charset="utf-8">
   <script src="js/android-app.js"></script>
+  <script src="js/settings-textsize.js"></script>
   <script src="js/tvnav.js"></script>
   <script src="js/preview-gate.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>إعدادات ساعة المسجد</title>
   <style>@font-face { font-family: "Kufi"; src: url("fonts/kufi-arabic.woff2") format("woff2"); font-weight: 100 900; }    .adv-group { margin: 14px 0 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; }
-    .adv-group h3 { margin: 0 0 8px; font-size: 14px; color: var(--acc); }
+    .adv-group h3 { margin: 0 0 8px; font-size: calc(16px * var(--tz, 1)); color: var(--acc); }
   </style>
   <style>
-    :root { --bg: #f4f1ea; --card: #fff; --line: #e2dccd; --text: #1f2a26; --muted: #6f7a74; --acc: #0b5a4b; --gold: #a57a22; }
+    :root { --bg: #f4f1ea; --card: #fff; --line: #e2dccd; --text: #1f2a26; --muted: #454f4a; --acc: #0b5a4b; --gold: #6e4e0c; }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
-    body { margin: 0; background: var(--bg); color: var(--text); font-family: "Kufi", Tahoma, sans-serif; font-size: 15px; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: "Kufi", Tahoma, sans-serif; font-size: calc(17px * var(--tz, 1)); }
     header { position: sticky; top: 0; z-index: 2; background: var(--acc); color: #fff; padding: 14px 20px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-    header h1 { font-size: 18px; margin: 0; flex: 1; }
+    header h1 { font-size: calc(20px * var(--tz-h, 1)); margin: 0; flex: 1; }
     header .hm { width: 38px; height: 38px; flex: none; color: #fff; --brand-gold: #f0c987; } /* الإصدار ١٦٫٥: شعار «مواقيت» */
-    .about .rights { display: block; margin-top: 10px; font-size: 15px; line-height: 1.8; color: #2f3a6b; }
+    .about .rights { display: block; margin-top: 10px; font-size: calc(17px * var(--tz, 1)); line-height: 1.8; color: #2f3a6b; }
     .about .rights b.rn { display: inline; font-size: inherit; }
     .about .rights a, .rights-foot a { color: inherit; font-weight: 700; }
-    .rights-foot { text-align: center; font-size: 13px; line-height: 1.8; color: #6f7a74; padding: 14px 16px 90px; }
+    .rights-foot { text-align: center; font-size: calc(15px * var(--tz, 1)); line-height: 1.8; color: var(--muted); padding: 14px 16px 90px; }
     .about { display: flex; align-items: center; gap: 18px; justify-content: center; text-align: center; color: #2f3a6b; }
     .about .am { width: 110px; height: 110px; flex: none; color: #2f3a6b; --brand-gold: #c8955c; }
-    .about b { display: block; font-size: 30px; font-weight: 800; line-height: 1.4; }
+    .about b { display: block; font-size: calc(30px * var(--tz, 1)); font-weight: 800; line-height: 1.4; }
     .about small { display: block; letter-spacing: .3em; font-weight: 700; direction: ltr; }
     button, .btn { font: inherit; border: 0; border-radius: 8px; padding: 8px 14px; cursor: pointer; background: #fff; color: var(--acc); text-decoration: none; }
     button.ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.5); }
@@ -39,30 +40,46 @@
     .home-grid[hidden] { display: none; }
     .home-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 150px; padding: 18px 10px; border-radius: 16px; border: 1px solid var(--line, #d9e2dc); background: #fff; color: #0e4a3d; font: inherit; cursor: pointer; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
     .home-tile .ic { width: 54px; height: 54px; stroke-width: 1.5; color: #0e7a5f; }
-    .home-tile b { font-size: 18px; }
-    .home-tile small { color: #5b6b63; font-size: 13px; line-height: 1.5; }
+    .home-tile b { font-size: calc(18px * var(--tz, 1)); }
+    .home-tile small { color: var(--muted); font-size: calc(15px * var(--tz, 1)); line-height: 1.5; }
     .has-upd { position: relative; } .has-upd::after { content: ""; position: absolute; top: 8px; left: 8px; width: 12px; height: 12px; border-radius: 50%; background: #c2412d; }
-    @media (max-width: 520px) { .home-grid { grid-template-columns: 1fr 1fr; gap: 10px; } .home-tile { min-height: 118px; padding: 12px 6px; } .home-tile .ic { width: 40px; height: 40px; } .home-tile b { font-size: 16px; } .home-tile small { font-size: 12px; } }
+    @media (max-width: 520px) { .home-grid { grid-template-columns: 1fr 1fr; gap: 10px; } .home-tile { min-height: 118px; padding: 12px 6px; } .home-tile .ic { width: 40px; height: 40px; } .home-tile b { font-size: calc(18px * var(--tz, 1)); } .home-tile small { font-size: calc(14px * var(--tz, 1)); } }
     .home-tile:hover, .home-tile:focus { border-color: #c8955c; outline: 3px solid #f8e3a6; }
     .basic-iq { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
     .tabs button[aria-selected="true"] { background: #f8e3a6; color: #0a2e24; border-color: #f8e3a6; }
     main > section.tab-off { display: none; }
     #tvCursorBtn[aria-pressed="true"] { background: #f8e3a6; color: #0a2e24; }
     section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
-    section h2 { font-size: 15px; margin: 0 0 12px; color: var(--gold); }
+    section h2 { font-size: calc(17px * var(--tz, 1)); margin: 0 0 12px; color: var(--gold); }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px 16px; }
     .grid > * { min-width: 0; } .grid select, .grid input { max-width: 100%; } /* ١٦٫٤: خيار طويل في قائمة لا يوسّع الصفحة على شاشة 960 */
-    label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+    label { display: grid; gap: 6px; font-size: calc(16px * var(--tz, 1)); font-weight: 700; color: var(--text); }
     input, select, textarea { font: inherit; color: var(--text); padding: 7px 9px; border: 1px solid var(--line); border-radius: 7px; background: #fff; width: 100%; }
     textarea { min-height: 80px; }
-    label.chk { display: flex; align-items: center; gap: 8px; color: var(--text); }
+    label.chk { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 500; line-height: 1.7; }
     label.chk input { width: auto; }
+    /* الإصدار ١٧٫١: وضوح نصوص الإعدادات: القيم بوزن عادي تحت أسماء الخيارات العريضة، وأهداف لمس أكبر */
+    label > input, label > select, label > textarea, label .seg, label .logo-row { font-weight: 500; }
+    input, select { min-height: calc(40px * var(--tz, 1)); }
+    input[type="checkbox"], input[type="radio"], label.chk input[type="checkbox"], label.chk input[type="radio"] { min-height: 0; width: calc(20px * var(--tz, 1)); height: calc(20px * var(--tz, 1)); flex: none; }
+    input[type="range"] { min-height: 0; }
+    .hint { line-height: 1.8; }
+    html.tz-big main { max-width: 1200px; }
+    /* الرأس وشريط الأقسام يكبران قليلاً فقط، ولا يثبت الرأس أعلى الشاشة عند التكبير كي يبقى مكان للخيارات */
+    header, .tabs { font-size: calc(17px * var(--tz-h, 1)); }
+    html.tz-big header { position: static; padding: 10px 20px; }
+    @media (max-width: 640px) { header { position: static; } } /* على الجوال: الرأس لا يحجز ثلث الشاشة، ويبقى شريط الأقسام ثابتاً */
+    html.tz-big header button, html.tz-big header .btn { padding: 6px 14px; }
+    /* عند التكبير: عمود واحد بدل عمودين ضيقين، فلا ينكسر النص كلمةً في كل سطر */
+    @media (max-width: 1100px) { html.tz-big .look { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) { html.tz-big .grid { grid-template-columns: 1fr !important; } }
+    @media (max-width: 700px) { html.tz-big .sizes label { display: flex; flex-wrap: wrap; } html.tz-big .sizes label input { flex: 1 1 60%; } }
     .preview { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; text-align: center; }
     .preview div { background: var(--bg); border-radius: 8px; padding: 8px 4px; }
-    .preview b { display: block; font-size: 18px; direction: ltr; }
+    .preview b { display: block; font-size: calc(18px * var(--tz, 1)); direction: ltr; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
     .row button { background: var(--acc); color: #fff; }
-    .hint { font-size: 12px; color: var(--muted); margin: 8px 0 0; line-height: 1.7; }
+    .hint { font-size: calc(14px * var(--tz, 1)); color: var(--muted); margin: 8px 0 0; line-height: 1.7; }
     #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--text); color: #fff; padding: 10px 18px; border-radius: 8px; opacity: 0; transition: opacity .3s; }
     #toast.show { opacity: 1; }
     @media (max-width: 600px) { .preview { grid-template-columns: repeat(3, 1fr); } }
@@ -73,25 +90,25 @@
     .live iframe { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0; pointer-events: none; }
     .live.portrait { aspect-ratio: 9 / 16; max-height: 70vh; margin: 0 auto; }
     .live.portrait iframe { width: 1080px; height: 1920px; }
-    .pv-gate { position: absolute; inset: 0; margin: auto; width: max-content; height: max-content; padding: 14px 26px; font-size: 18px; font-weight: 700;
+    .pv-gate { position: absolute; inset: 0; margin: auto; width: max-content; height: max-content; padding: 14px 26px; font-size: calc(18px * var(--tz, 1)); font-weight: 700;
       background: #e3bd6b; color: #0a0f1c; border: 0; border-radius: 12px; cursor: pointer; }
     .pv-gate[hidden] { display: none; }
-    .live-bar { display: flex; gap: 8px; align-items: center; margin-top: 8px; font-size: 12px; color: var(--muted); }
-    .live-bar button { background: var(--bg); color: var(--text); padding: 5px 10px; font-size: 12px; }
+    .live-bar { display: flex; gap: 8px; align-items: center; margin-top: 8px; font-size: calc(14px * var(--tz, 1)); color: var(--muted); }
+    .live-bar button { background: var(--bg); color: var(--text); padding: 5px 10px; font-size: calc(14px * var(--tz, 1)); }
     .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
     .presets button { background: linear-gradient(135deg, #0b5a4b, #12392f); color: #fff; padding: 9px 16px; font-weight: 700; }
     .presets .mine { background: #fff; color: var(--acc); border: 1px solid var(--line); display: inline-flex; gap: 8px; align-items: center; }
     .presets .mine i { font-style: normal; color: #a33a2a; padding: 0 2px; }
     .bgs { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; margin: 8px 0 4px; }
-    .bgs button { position: relative; aspect-ratio: 16 / 10; border-radius: 8px; padding: 0; overflow: hidden; border: 2px solid transparent; background: #0b1426 center / cover; color: #fff; font-size: 11px; display: flex; align-items: flex-end; }
+    .bgs button { position: relative; aspect-ratio: 16 / 10; border-radius: 8px; padding: 0; overflow: hidden; border: 2px solid transparent; background: #0b1426 center / cover; color: #fff; font-size: calc(13px * var(--tz, 1)); display: flex; align-items: flex-end; }
     .bgs button span { width: 100%; background: linear-gradient(transparent, rgba(0,0,0,.75)); padding: 14px 4px 4px; text-align: center; }
     .bgs button.on { border-color: #e3bd6b; box-shadow: 0 0 0 2px #e3bd6b; }
-    .bgs button i { position: absolute; top: 3px; left: 3px; font-style: normal; background: rgba(163,58,42,.9); border-radius: 50%; width: 20px; height: 20px; line-height: 20px; font-size: 12px; }
-    .bgs .add { background: var(--bg); color: var(--acc); border: 2px dashed var(--line); align-items: center; justify-content: center; font-size: 13px; }
+    .bgs button i { position: absolute; top: 3px; left: 3px; font-style: normal; background: rgba(163,58,42,.9); border-radius: 50%; width: 20px; height: 20px; line-height: 20px; font-size: calc(14px * var(--tz, 1)); }
+    .bgs .add { background: var(--bg); color: var(--acc); border: 2px dashed var(--line); align-items: center; justify-content: center; font-size: calc(15px * var(--tz, 1)); }
     input[type=range] { padding: 0; }
     .seg { display: flex; gap: 6px; flex-wrap: wrap; }
     .sizes { display: grid; gap: 6px 14px; grid-template-columns: 1fr 1fr; margin-top: 8px; }
-    .sizes label { display: grid; grid-template-columns: 7.5em minmax(0, 1fr) 3.4em; align-items: center; gap: 8px; margin: 0; }
+    .sizes label { display: grid; grid-template-columns: minmax(6em, 9em) minmax(0, 1fr) 3.4em; align-items: center; gap: 8px; margin: 0; }
     .sizes output { font-weight: 700; text-align: center; direction: ltr; }
     .sizes input[type=range] { width: 100%; }
     @media (max-width: 700px) { .sizes { grid-template-columns: 1fr; } }
@@ -101,20 +118,20 @@
     .size-presets button { background: #fff; color: var(--acc); border: 1px solid var(--acc); }
     .seg button { background: var(--bg); color: var(--text); border: 1px solid var(--line); }
     .evlist { display: grid; gap: 8px; margin-top: 12px; }
-    .evlist:empty::before { content: "لا توجد مناسبات قادمة."; color: var(--muted); font-size: 13px; }
+    .evlist:empty::before { content: "لا توجد مناسبات قادمة."; color: var(--muted); font-size: calc(15px * var(--tz, 1)); }
     .ev { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg); }
-    .ev b { color: var(--acc); } .ev span { flex: 1; font-size: 13px; color: var(--muted); }
+    .ev b { color: var(--acc); } .ev span { flex: 1; font-size: calc(15px * var(--tz, 1)); color: var(--muted); }
     .ev.funeral { border-color: #9aa3ad; } .ev.funeral b { color: #2d333a; }
     .ev button { background: #fff; color: #a33a2a; border: 1px solid var(--line); padding: 4px 10px; }
     .seg button.on { background: var(--acc); color: #fff; border-color: var(--acc); }
     /* الإصدار ٧ */
-    .new { font-size: 11px; background: #a57a22; color: #fff; border-radius: 99px; padding: 1px 8px; vertical-align: middle; margin-right: 6px; }
-    .ptable { border-collapse: collapse; width: 100%; font-size: 13px; }
+    .new { font-size: calc(13px * var(--tz, 1)); background: #a57a22; color: #fff; border-radius: 99px; padding: 1px 8px; vertical-align: middle; margin-right: 6px; }
+    .ptable { border-collapse: collapse; width: 100%; font-size: calc(15px * var(--tz, 1)); }
     .ptable th, .ptable td { padding: 7px 4px; text-align: center; border-bottom: 1px solid var(--line); }
     .ptable tbody th { text-align: right; color: var(--text); font-weight: 600; }
     .ptable input { width: 18px; height: 18px; }
     .docks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .docks button { display: flex; flex-direction: column; align-items: center; gap: 8px; background: var(--bg); color: var(--text); border: 2px solid var(--line); padding: 10px; font-size: 13px; }
+    .docks button { display: flex; flex-direction: column; align-items: center; gap: 8px; background: var(--bg); color: var(--text); border: 2px solid var(--line); padding: 10px; font-size: calc(15px * var(--tz, 1)); }
     .docks button.on { border-color: var(--acc); background: #e8f1ee; }
     .docks .m { position: relative; width: 96px; height: 54px; border-radius: 6px; background: #0b1426; overflow: hidden; display: block; }
     .docks .m s { position: absolute; background: #e3bd6b; }
@@ -126,17 +143,17 @@
     .tafs button { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; text-align: right; background: var(--bg); color: var(--text); border: 2px solid var(--line); padding: 10px 12px; }
     .tafs button i { grid-row: 1 / 3; align-self: center; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--line); font-style: normal; text-align: center; line-height: 22px; font-weight: 700; color: #fff; }
     .tafs button.on { border-color: var(--acc); } .tafs button.on i { background: var(--acc); border-color: var(--acc); }
-    .tafs b { font-size: 14px; } .tafs small { color: var(--muted); font-size: 12px; }
+    .tafs b { font-size: calc(16px * var(--tz, 1)); } .tafs small { color: var(--muted); font-size: calc(14px * var(--tz, 1)); }
     .adk { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .adk textarea { min-height: 220px; font-size: 13px; line-height: 1.7; }
+    .adk textarea { min-height: 220px; font-size: calc(15px * var(--tz, 1)); line-height: 1.7; }
     @media (max-width: 760px) { .adk, .docks { grid-template-columns: 1fr; } }
     .fatlist { display: grid; gap: 6px; max-height: 260px; overflow: auto; }
-    .fatlist div { padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-size: 13px; }
+    .fatlist div { padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-size: calc(15px * var(--tz, 1)); }
     /* الإصدار ١٦٫٤: معاينة الملف المرفوع ونافذة رمز QR للقوالب */
     .imp-prev { margin-top: 10px; padding: 12px 14px; border: 2px solid var(--acc); border-radius: 10px; background: var(--bg); }
-    .imp-prev h3 { margin: 0 0 6px; font-size: 16px; }
+    .imp-prev h3 { margin: 0 0 6px; font-size: calc(18px * var(--tz, 1)); }
     .imp-prev .sum { font-weight: 700; }
-    .imp-prev ul { margin: 6px 0; padding-right: 18px; max-height: 180px; overflow: auto; font-size: 13px; }
+    .imp-prev ul { margin: 6px 0; padding-right: 18px; max-height: 180px; overflow: auto; font-size: calc(15px * var(--tz, 1)); }
     .imp-prev li.err { color: #b3261e; }
     .imp-prev li small { display: block; opacity: .75; direction: rtl; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .imp-prev .row { margin-top: 8px; }
@@ -145,42 +162,42 @@
     #tplQr .box { background: #fff; color: #222; border-radius: 14px; padding: 18px 22px; max-width: 420px; width: 92%; text-align: center; }
     #tplQr .code { width: 240px; height: 240px; margin: 8px auto; }
     #tplQr .code svg { width: 100%; height: 100%; }
-    #tplQr .url { direction: ltr; font-size: 13px; word-break: break-all; opacity: .8; }
+    #tplQr .url { direction: ltr; font-size: calc(15px * var(--tz, 1)); word-break: break-all; opacity: .8; }
     .fatlist b { color: var(--acc); }
     .logo-row { display: flex; gap: 8px; align-items: center; }
     .logo-row img { width: 48px; height: 48px; object-fit: contain; background: #0b1426; border-radius: 8px; }
     .logo-row img:not([src]), .logo-row img[src=""] { visibility: hidden; }
     .logo-row button { background: var(--acc); color: #fff; } .logo-row button.lite { background: var(--bg); color: #a33a2a; border: 1px solid var(--line); }
     /* الإصدار ٨ */
-    .v8 { font-size: 11px; background: #0b5a4b; color: #fff; border-radius: 99px; padding: 1px 8px; vertical-align: middle; margin-right: 6px; }
+    .v8 { font-size: calc(13px * var(--tz, 1)); background: #0b5a4b; color: #fff; border-radius: 99px; padding: 1px 8px; vertical-align: middle; margin-right: 6px; }
     .plat { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; margin-top: 12px; }
-    .plat > div { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: var(--bg); font-size: 13px; line-height: 1.8; }
+    .plat > div { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: var(--bg); font-size: calc(15px * var(--tz, 1)); line-height: 1.8; }
     .plat > div.here { border: 2px solid var(--acc); background: #e8f1ee; }
-    .plat b { color: var(--acc); font-size: 14px; display: block; margin-bottom: 4px; }
-    .plat code, .hint code { direction: ltr; display: inline-block; background: #fff; border: 1px solid var(--line); border-radius: 5px; padding: 0 6px; font-size: 12px; }
-    .status { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); font-size: 14px; }
+    .plat b { color: var(--acc); font-size: calc(16px * var(--tz, 1)); display: block; margin-bottom: 4px; }
+    .plat code, .hint code { direction: ltr; display: inline-block; background: #fff; border: 1px solid var(--line); border-radius: 5px; padding: 0 6px; font-size: calc(14px * var(--tz, 1)); }
+    .status { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); font-size: calc(16px * var(--tz, 1)); }
     .status i { width: 12px; height: 12px; border-radius: 50%; background: #b9b2a2; flex: none; }
     .status.on i { background: #1f9d6b; box-shadow: 0 0 0 4px rgba(31,157,107,.2); } .status.off i { background: #c2412d; }
-    .chain { counter-reset: c; display: grid; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 13px; }
+    .chain { counter-reset: c; display: grid; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; font-size: calc(15px * var(--tz, 1)); }
     .chain li { counter-increment: c; display: flex; gap: 10px; align-items: baseline; }
-    .chain li::before { content: counter(c); flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--acc); color: #fff; text-align: center; line-height: 22px; font-size: 12px; }
+    .chain li::before { content: counter(c); flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--acc); color: #fff; text-align: center; line-height: 22px; font-size: calc(14px * var(--tz, 1)); }
     .ptable.iqt select, .ptable.iqt input { padding: 5px 6px; min-width: 0; height: 44px; }
     .iqt td { padding: 6px 3px; } .ptable.iqt input[type=number] { width: 76px; } .ptable.iqt input.tm { width: 86px; direction: ltr; }
     .iqt .dis { opacity: .35; }
-    .wk { border-collapse: collapse; width: 100%; font-size: 13px; margin-top: 10px; }
+    .wk { border-collapse: collapse; width: 100%; font-size: calc(15px * var(--tz, 1)); margin-top: 10px; }
     .wk th, .wk td { border-bottom: 1px solid var(--line); padding: 6px 4px; text-align: center; }
-    .wk td b { display: block; font-size: 15px; direction: ltr; color: var(--acc); } .wk td small { color: var(--muted); direction: ltr; display: block; }
+    .wk td b { display: block; font-size: calc(17px * var(--tz, 1)); direction: ltr; color: var(--acc); } .wk td small { color: var(--muted); direction: ltr; display: block; }
     .wk tr.today { background: #f3ead6; }
-    .vr { border-collapse: collapse; width: 100%; font-size: 13px; margin-top: 10px; }
+    .vr { border-collapse: collapse; width: 100%; font-size: calc(15px * var(--tz, 1)); margin-top: 10px; }
     .vr th, .vr td { border-bottom: 1px solid var(--line); padding: 6px 4px; text-align: center; }
     .vr td.good { color: #1f7a54; font-weight: 700; } .vr td.warn { color: #a5641a; font-weight: 700; } .vr td.bad { color: #a33a2a; font-weight: 700; }
     .verdict { margin-top: 10px; padding: 10px 14px; border-radius: 10px; font-weight: 700; }
     .verdict.good { background: #e3f3ea; color: #1f6b4a; } .verdict.warn { background: #fbf0dc; color: #8a5a12; }
-    .upl { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+    .upl { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: calc(15px * var(--tz, 1)); color: var(--muted); }
     .upl button { background: var(--acc); color: #fff; padding: 6px 12px; } .upl button.lite { background: #fff; color: #a33a2a; border: 1px solid var(--line); }
     @media (max-width: 700px) { .iqt thead { display: none; } .iqt tr { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 8px 0; border-bottom: 1px solid var(--line); } .iqt td { border: 0; } }
     .tk-demo { display: flex; align-items: center; gap: 10px; margin-top: 12px; background: #12392f; color: #f8e3a6; border-radius: 10px; padding: 10px 14px; font-weight: 700; overflow: hidden; }
-    .tk-tag { border: 1.5px solid currentColor; border-radius: 99px; padding: 1px 10px; font-size: 12px; white-space: nowrap; }
+    .tk-tag { border: 1.5px solid currentColor; border-radius: 99px; padding: 1px 10px; font-size: calc(14px * var(--tz, 1)); white-space: nowrap; }
     .tk-win { flex: 1; overflow: hidden; white-space: nowrap; direction: rtl; -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
     .tk-run { display: inline-block; animation: tkDemo var(--d, 14s) linear infinite; }
     .tk-run.ltr { animation-direction: reverse; }
@@ -194,6 +211,7 @@
     <button id="save">حفظ</button>
     <a class="btn" href="index.html">عرض الساعة</a>
     <button class="ghost" id="reset">استعادة الافتراضي</button>
+    <button class="ghost" id="textSizeBtn" type="button" title="يكبّر نصوص الإعدادات في هذا الجهاز فقط">حجم الخط: تلقائي</button>
     <button class="ghost" id="tvCursorBtn" type="button" aria-pressed="false" title="الأسهم تحرّك مؤشراً و«موافق» للنقر (أو اضغط «موافق» مطوّلاً)">🖱 وضع الفأرة</button>
   </header>
   <nav class="tabs" id="tabs" role="tablist" aria-label="أقسام الإعدادات">
@@ -525,7 +543,7 @@
           <div class="live-bar">معاينة حية لشاشة الإقامة<span style="flex:1"></span><button type="button" id="qPhase">معاينة العدّ</button><button type="button" id="qOrient">عرض عمودي</button></div>
         </div>
         <div>
-          <h2 style="margin-top:0;font-size:15px">العدّ التنازلي للإقامة <span class="new">١٦٫٨</span></h2>
+          <h2 style="margin-top:0;font-size:calc(17px * var(--tz, 1))">العدّ التنازلي للإقامة <span class="new">١٦٫٨</span></h2>
           <p class="hint" style="margin-top:0">بعد الأذان مباشرة يظهر العدّ التنازلي كبيراً واضحاً حتى الإقامة.</p>
           <div class="grid" style="grid-template-columns:1fr 1fr">
             <label>يصبح العدّ أحمر قبل الإقامة بـ (دقيقة، ٠ = بلا)<input type="number" min="0" max="10" data-k="iqamaRedMinutes"></label>
@@ -544,7 +562,7 @@
           </div>
           <label class="chk" style="margin-top:8px"><input type="checkbox" data-k="quietFooter">تذييل مواقيت الأذان (تتميّز الصلاة الحالية وحدها)</label>
           <label class="chk"><input type="checkbox" data-k="quietSunrise">إظهار الشروق في التذييل</label>
-          <h2 style="margin-top:14px;font-size:15px">التنبيهات حول الصلاة</h2>
+          <h2 style="margin-top:14px;font-size:calc(17px * var(--tz, 1))">التنبيهات حول الصلاة</h2>
           <label class="chk"><input type="checkbox" data-k="iqamaPreAlert">تنبيه صوتي خفيف قبل الإقامة بدقيقة</label>
           <label>صوت التنبيه<select data-k="iqamaPreSound"><option value="soon">نغمة قصيرة هادئة</option><option value="soft">لحن خشبي ناعم</option></select></label>
           <label class="chk"><input type="checkbox" data-k="muteDuringPrayer">كتم التنبيهات أثناء الصلاة (وفي تطبيق أندرويد: أصوات إشعارات الجهاز)</label>
@@ -660,7 +678,7 @@
         <label>تبدأ (فارغ = بعد أذكار العصر، أو ساعة مثل 16:30)<input data-k="eveningStart" placeholder="16:30" style="direction:ltr"></label>
         <label>مدة الشاشة الكاملة (دقيقة)<input type="number" min="1" data-k="eveningMinutes"></label>
       </div>
-      <h2 style="margin-top:14px;font-size:15px">بعد أي صلاة تُعرض؟ <span class="new">الإصدار ١٦٫٥</span></h2>
+      <h2 style="margin-top:14px;font-size:calc(17px * var(--tz, 1))">بعد أي صلاة تُعرض؟ <span class="new">الإصدار ١٦٫٥</span></h2>
       <div class="grid">
         <label class="chk"><input type="checkbox" data-k="morningAfter.fajr">أذكار الصباح بعد الفجر</label>
         <label class="chk"><input type="checkbox" data-k="morningAfter.dhuhr">أذكار الصباح بعد الظهر</label>
@@ -776,7 +794,7 @@
       <p class="hint" style="margin-top:0">الشاشة نفسها تعمل خادماً صغيراً على شبكة الواي فاي: يمسح الإمام الرمز من «القائمة ← التحكم من الجوال» ويعدّل الإعلانات ومواعيد الإقامة وموضوع الخطبة بالرمز السري، فتظهر على الشاشة خلال ١٠ ثوانٍ. لا يلزم إنترنت ولا حاسوب.</p>
       <div class="grid">
         <label class="chk"><input type="checkbox" id="appRemoteOn">تفعيل التحكم من الجوال</label>
-        <label>الرمز السري<span class="logo-row"><b id="appRemotePin" style="direction:ltr;font-size:22px;letter-spacing:.15em"></b><button type="button" id="appRemoteNew" class="lite">رمز جديد</button></span></label>
+        <label>الرمز السري<span class="logo-row"><b id="appRemotePin" style="direction:ltr;font-size:calc(22px * var(--tz, 1));letter-spacing:.15em"></b><button type="button" id="appRemoteNew" class="lite">رمز جديد</button></span></label>
       </div>
       <p class="hint" id="appRemoteUrl"></p>
     </section>
@@ -981,7 +999,7 @@
       <h2>لوحة التحكم المركزية <span class="new">الإصدار ١٧</span></h2>
       <p class="hint" style="margin-top:0">يدير المسؤول كل المساجد من جواله: الإعلانات وإعلان الوفاة والإعدادات والسطوع وتصحيح الوقت وتحديث التطبيق. تُحفظ الأوامر في الخادم وتنفّذها الشاشة عند أول اتصال بالإنترنت ولو بعد أيام، ثم تعمل بلا إنترنت كالمعتاد.</p>
       <div id="cloudBox" style="background:rgba(0,0,0,.05);padding:12px;border-radius:12px;line-height:1.9">
-        <div id="cloudCodeRow" hidden>رمز الربط: <b id="cloudCode" style="direction:ltr;display:inline-block;font-size:34px;letter-spacing:.3em;font-family:monospace"></b><br><small>اكتبه في لوحة التحكم ← «ربط شاشة» واختر المسجد. يبقى صالحاً ٣٠ يوماً.</small></div>
+        <div id="cloudCodeRow" hidden>رمز الربط: <b id="cloudCode" style="direction:ltr;display:inline-block;font-size:calc(34px * var(--tz, 1));letter-spacing:.3em;font-family:monospace"></b><br><small>اكتبه في لوحة التحكم ← «ربط شاشة» واختر المسجد. يبقى صالحاً ٣٠ يوماً.</small></div>
         <div id="cloudStatus">…</div>
       </div>
       <div class="row">
@@ -1018,18 +1036,18 @@
     <section data-tab="system" id="timeSec">
       <h2>حالة الوقت <span class="new">الإصدار ١٦٫١٠</span></h2>
       <p class="hint" style="margin-top:0">تضبط الشاشة وقتها تلقائياً من الإنترنت عند التشغيل وعند عودة الشبكة ثم كل ساعة، وتقيس سرعة انحراف ساعة الجهاز فتعوّضه وهي بلا إنترنت. وبلا إنترنت: من جوال الإمام (لوحة الإمام ← الوقت) أو بالضبط اليدوي هنا.</p>
-      <pre id="tsInfo" style="font-family:inherit;direction:rtl;text-align:right;white-space:pre-wrap;background:rgba(0,0,0,.05);padding:10px;border-radius:10px;font-size:14px;line-height:1.9">…</pre>
+      <pre id="tsInfo" style="font-family:inherit;direction:rtl;text-align:right;white-space:pre-wrap;background:rgba(0,0,0,.05);padding:10px;border-radius:10px;font-size:calc(16px * var(--tz, 1));line-height:1.9">…</pre>
       <div class="row">
         <button type="button" id="tsSync">مزامنة الآن</button>
       </div>
-      <h3 style="margin:10px 0 4px;font-size:15px">ضبط يدوي</h3>
+      <h3 style="margin:10px 0 4px;font-size:calc(17px * var(--tz, 1))">ضبط يدوي</h3>
       <div class="row">
         <button type="button" class="lite" data-ts="1000"><span dir="ltr">+1</span> ث</button>
         <button type="button" class="lite" data-ts="100"><span dir="ltr">+0.1</span> ث</button>
         <button type="button" class="lite" data-ts="-100"><span dir="ltr">−0.1</span> ث</button>
         <button type="button" class="lite" data-ts="-1000"><span dir="ltr">−1</span> ث</button>
       </div>
-      <h3 style="margin:10px 0 4px;font-size:15px">تصحيح مجدول عند منتصف الليل (خاص بهذه الشاشة)</h3>
+      <h3 style="margin:10px 0 4px;font-size:calc(17px * var(--tz, 1))">تصحيح مجدول عند منتصف الليل (خاص بهذه الشاشة)</h3>
       <div class="grid">
         <label>المقدار بالثواني (موجب يقدّم الساعة، سالب يؤخّرها)<input id="tsNightSec" type="number" step="0.1" min="-60" max="60" style="direction:ltr" placeholder="0"></label>
         <label>كل<select id="tsNightPeriod"><option value="day">يوم</option><option value="week">أسبوع (ليلة الجمعة)</option><option value="month">شهر (أول الشهر)</option></select></label>
@@ -1058,13 +1076,13 @@
       <p class="hint">الأسهل: ثبّت تطبيق <b>ntfy</b> المجاني على جوال المسؤول، واشترك في اسم خاص صعب التخمين مثل masjid-alhay-4821، واكتب هنا الرابط https://ntfy.sh/masjid-alhay-4821. أو تيليجرام: https://api.telegram.org/bot‹الرمز›/sendMessage?chat_id=‹الرقم›&amp;text={text}</p>
       <p class="hint">🔒 الإصدار ١٥: هذا الرابط سرّي، فلا يُقرأ عبر الشبكة، ولا يُنشر للشاشات التابعة، ولا يُكتب في ملف التحديث. من الجوال تجده فارغاً: اتركه فارغاً ليبقى المحفوظ في الشاشة، أو اكتب رابطاً جديداً ليحلّ محله.</p>
       <div class="row"><button type="button" id="alertTest">إرسال رسالة تجربة</button></div>
-      <pre id="selfReport" style="direction:rtl;text-align:right;white-space:pre-wrap;background:rgba(0,0,0,.05);padding:10px;border-radius:10px;font-size:13px;line-height:1.8">لم يُجرَ فحص على هذا الجهاز بعد (يجري على شاشة الساعة نفسها).</pre>
+      <pre id="selfReport" style="direction:rtl;text-align:right;white-space:pre-wrap;background:rgba(0,0,0,.05);padding:10px;border-radius:10px;font-size:calc(15px * var(--tz, 1));line-height:1.8">لم يُجرَ فحص على هذا الجهاز بعد (يجري على شاشة الساعة نفسها).</pre>
     </section>
 
     <section data-tab="system" id="logSec">
       <h2>سجل الأخطاء والأحداث <span class="new">الإصدار ١٣</span></h2>
       <p class="hint" style="margin-top:0">آخر ٣٠٠ حدث على هذا الجهاز: الأخطاء، وإعادة التشغيل التلقائية، وانقطاع الشبكة، والتحديثات الواصلة، وانحراف الساعة، وانتهاء الجدول الرسمي. أرسله للدعم إن ظهرت مشكلة.</p>
-      <pre id="logBox" style="direction:rtl;text-align:right;white-space:pre-wrap;max-height:260px;overflow:auto;background:rgba(0,0,0,.05);padding:10px;border-radius:10px;font-size:13px;line-height:1.7"></pre>
+      <pre id="logBox" style="direction:rtl;text-align:right;white-space:pre-wrap;max-height:260px;overflow:auto;background:rgba(0,0,0,.05);padding:10px;border-radius:10px;font-size:calc(15px * var(--tz, 1));line-height:1.7"></pre>
       <div class="row">
         <button type="button" id="logRefresh" class="lite">تحديث</button>
         <button type="button" id="logDownload">تنزيل السجل</button>
@@ -2151,7 +2169,7 @@
     // الإصدار ١٦٫٥: تفتح الإعدادات على صفحة «الأقسام» بأيقونات كبيرة، ويبقى شريط الأقسام أعلى الصفحة للتنقل السريع
     (function () {
       var tabs = document.getElementById("tabs"), head = document.querySelector("header"), home = document.getElementById("homeGrid"), KEY = "mosqueClock.settingsTab";
-      function stick() { tabs.style.top = head.offsetHeight + "px"; }
+      function stick() { tabs.style.top = (getComputedStyle(head).position === "sticky" ? head.offsetHeight : 0) + "px"; }
       function known(t) { return t === "home" || !!document.querySelector('main > section[data-tab="' + t + '"]'); }
       function show(t, focus) {
         if (!known(t)) t = "home";
