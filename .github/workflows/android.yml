@@ -38,7 +38,7 @@ jobs:
       - name: Version (1800 + run number, always increasing for Google Play)
         run: |
           echo "MC_VERSION_CODE=$((1800 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
-          echo "MC_VERSION_NAME=17.0.$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
+          echo "MC_VERSION_NAME=17.1.$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
 
       - uses: actions/setup-node@v4
         with:
