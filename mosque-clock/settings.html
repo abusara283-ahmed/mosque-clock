@@ -958,6 +958,8 @@
         <label>أوله يوافق (ميلادي)<input type="date" id="hjDate" style="direction:ltr"></label>
       </div>
       <div class="row"><button type="button" id="hjPin">تثبيت أول الشهر</button><button type="button" id="hjClear" class="lite">حذف كل التثبيتات</button></div>
+      <p class="hint" style="margin-bottom:4px">تعديل سريع لهذا الشهر: يحرّك أول الشهر الحالي يوماً، فيصل الشهر السابق إلى ٣٠ عند الحاجة (مثلاً ١ رجب ← ٣٠ جمادى الآخرة)، ثم تتبع الشهور التالية الحساب.</p>
+      <div class="row"><button type="button" id="hjMinus" class="lite">− يوم (اليوم الهجري يتأخر)</button><button type="button" id="hjPlus" class="lite">+ يوم (اليوم الهجري يتقدّم)</button></div>
       <div id="hjList" class="hint"></div>
     </section>
 
@@ -1670,6 +1672,21 @@
         S.hijriAnchors = CS.pruneAnchors(list, new Date());
         hijriUI(); toast("ثُبّت أول " + CS.MONTHS[m - 1] + "، اضغط حفظ");
       };
+      // الإصدار ١٧٫١ (من إصلاح main): − يوم / + يوم يثبّتان أول الشهر الحالي بفارق يوم، فيصح «٣٠» في الشهر السابق
+      function hjShift(dir) {
+        read();
+        var t = new Date(); t.setHours(12, 0, 0, 0);
+        var h = CS.hijri(t, S); if (!h) return;
+        var start = new Date(t.getFullYear(), t.getMonth(), t.getDate() - (h.d - 1) - dir, 12);
+        var a = { g: ymd(start), m: h.m, y: h.y };
+        if (Math.abs(CS.anchorShift(a, S)) > 2 && !confirm("التاريخ سيبعد عن الحساب أكثر من يومين. هل أنت متأكد؟")) return;
+        var list = (S.hijriAnchors || []).filter(function (x) { return !(x.m === a.m && x.y === a.y); });
+        list.push(a);
+        S.hijriAnchors = CS.pruneAnchors(list, new Date());
+        hijriUI(); toast("اليوم: " + AR(CS.format(CS.hijri(t, S))) + " هـ، اضغط حفظ");
+      }
+      $h("hjMinus").onclick = function () { hjShift(-1); };
+      $h("hjPlus").onclick = function () { hjShift(1); };
       $h("hjClear").onclick = function () { if (!confirm("حذف كل تثبيتات أول الشهر؟")) return; S.hijriAnchors = []; hijriUI(); toast("حُذفت، اضغط حفظ"); };
       $h("hjList").onclick = function (e) { var i = e.target.dataset && e.target.dataset.hjdel; if (i == null) return; S.hijriAnchors.splice(+i, 1); hijriUI(); toast("حُذف، اضغط حفظ"); };
       document.querySelector('[data-k="hijriOffset"]').addEventListener("change", function () { read(); hijriUI(); });

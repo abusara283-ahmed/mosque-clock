@@ -1036,6 +1036,16 @@ console.log("٢٤. الإصدار ١٥: الهجري والرؤية والمنط
   var base = CS.hijri(D(2026, 11, 30));
   [-2, -1, 0, 1, 2].forEach(function (o) { ok(jdn(CS.hijri(D(2026, 11, 30), o)) - jdn(base) === o, "تصحيح الهجري " + o); });
   ok(jdn(CS.hijri(D(2026, 11, 30), 5)) - jdn(base) === 2 && jdn(CS.hijri(D(2026, 11, 30), { hijriOffset: -9 })) - jdn(base) === -2, "التصحيح محصور بين −٢ و+٢");
+  // ١ب. الإصدار ١٧٫١: «− يوم» في ١ رجب ١٤٤٨ (جمادى الآخرة ٢٩ في أم القرى) يعطي ٣٠ جمادى الآخرة، ثم ١ رجب غداً
+  (function () {
+    var t = D(2026, 12, 10), h = CS.hijri(t, 0);
+    var st = new Date(t.getFullYear(), t.getMonth(), t.getDate() - (h.d - 1) + 1, 12);
+    var g = st.getFullYear() + "-" + String(st.getMonth() + 1).padStart(2, "0") + "-" + String(st.getDate()).padStart(2, "0");
+    var cfg = { hijriOffset: 0, hijriAnchors: [{ g: g, m: h.m, y: h.y }] };
+    var a = CS.hijri(t, cfg), b = CS.hijri(D(2026, 12, 11), cfg);
+    ok(h.d === 1 && h.m === 7 && a.d === 30 && a.m === 6 && b.d === 1 && b.m === 7, "− يوم في أول الشهر يصل إلى ٣٠ من الشهر السابق");
+    ok(/id="hjMinus"/.test(rd("settings.html")) && /id="hjPlus"/.test(rd("settings.html")), "زرا − يوم و+ يوم في الإعدادات");
+  })();
   // ٢. التثبيت: أول رمضان ١٤٤٧ بعد الحساب بيوم ثم قبله بيوم، والتسلسل لا يكرر يوماً ولا يسقطه
   function seqOk(cfg, from, n) {
     var prev = null, bad = 0;
