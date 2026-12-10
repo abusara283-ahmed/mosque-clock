@@ -42,7 +42,7 @@
   // ——— الخلفيات ———
   var bgUpdated = 0, bgWanted = null;
   function bgContext(c) {
-    var hj = window.ClockSeasons && ClockSeasons.hijri(c.d, c.S.hijriOffset);
+    var hj = window.ClockSeasons && ClockSeasons.hijri(c.d, c.S);
     return { hijri: hj, friday: c.friday, min: Math.floor(c.ns / 60), t: c.t, period: ClockSchedule.period(Math.floor(c.ns / 60), c.t) };
   }
   function renderBg(c) {
@@ -54,7 +54,7 @@
     }
     if (Date.now() - bgUpdated > 10000) {
       bgUpdated = Date.now();
-      var hj = window.ClockSeasons && ClockSeasons.hijri(c.d, S.hijriOffset);
+      var hj = window.ClockSeasons && ClockSeasons.hijri(c.d, S);
       ClockBackgrounds.update(bgEl, ClockSky.sun(c.d, S.latitude, S.longitude, S.timezone), hj && hj.d);
     }
   }

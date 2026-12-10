@@ -35,6 +35,7 @@ window.CLOCK_DEFAULTS = {
 
   // ——— التاريخ ———
   hijriOffset: 0,         // تصحيح التاريخ الهجري بالأيام (+1 / -1)
+  hijriAnchor: null,      // تاريخ اليوم الهجري كما أُعلن محلياً { g:"2026-12-10", y:1448, m:6, d:30 } — يتقدّم على hijriOffset
   use24h: false,          // نظام 24 ساعة
   arabicDigits: true,     // أرقام عربية مشرقية (٠١٢٣)
 

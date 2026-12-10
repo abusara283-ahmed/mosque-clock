@@ -519,7 +519,15 @@
         <label>اتجاه الشاشة
           <select data-k="orientation"><option value="auto">تلقائي</option><option value="landscape">أفقي</option><option value="portrait">عمودي</option></select>
         </label>
-        <label>تصحيح التاريخ الهجري (يوم)<input type="number" data-k="hijriOffset"></label>
+        <div class="hijriFix" style="grid-column:1/-1">
+          <div>التاريخ الهجري اليوم: <b id="hijriNow">—</b> <small id="hijriSrc" style="opacity:.7"></small></div>
+          <div class="row" style="margin-top:6px">
+            <button type="button" class="btn" id="hijriMinus">− يوم</button>
+            <button type="button" class="btn" id="hijriPlus">+ يوم</button>
+            <button type="button" class="btn" id="hijriReset">العودة إلى أم القرى</button>
+          </div>
+          <small style="opacity:.7">اضبط تاريخ اليوم كما أُعلن عندكم. إنقاص يوم من «١ رجب» يعطي «٣٠ جمادى الآخرة» ولو كان الشهر في أم القرى ٢٩ يوماً، ثم تكمل الشهور التالية تلقائياً.</small>
+        </div>
         <label>مدة الشريحة (ثانية)<input type="number" data-k="slideSeconds"></label>
         <label class="chk"><input type="checkbox" data-k="use24h">نظام ٢٤ ساعة</label>
         <label class="chk"><input type="checkbox" data-k="showWeather">إظهار الطقس (يحتاج إنترنت)</label>
@@ -600,6 +608,7 @@
   <script src="js/autostart-ui.js"></script>
   <script src="js/backgrounds.js"></script>
   <script src="js/events.js"></script>
+  <script src="js/seasons.js"></script>
   <script src="js/quran.js"></script>
   <script src="js/adhkar-data.js"></script>
   <script src="js/fatwa.js"></script>
@@ -660,6 +669,26 @@
     upInfo();
     var fields = document.querySelectorAll("[data-k]");
 
+    // ——— تصحيح التاريخ الهجري بمرساة (يسمح بشهر ٣٠ يوماً) ———
+    function hijriUI() {
+      document.getElementById("hijriNow").textContent = ClockSeasons.hijriText(new Date(), S) + " هـ";
+      document.getElementById("hijriSrc").textContent = S.hijriAnchor ? "(مضبوط يدوياً)" : S.hijriOffset ? "(أم القرى " + (S.hijriOffset > 0 ? "+" : "") + S.hijriOffset + ")" : "(أم القرى)";
+    }
+    function hijriStep(step) {
+      read();
+      S.hijriAnchor = ClockSeasons.nudge(new Date(), S, step);
+      S.hijriOffset = 0;
+      hijriUI(); if (typeof postLive === "function") postLive();
+      toast("التاريخ الهجري: " + ClockSeasons.hijriText(new Date(), S) + " — اضغط حفظ");
+    }
+    document.getElementById("hijriMinus").onclick = function () { hijriStep(-1); };
+    document.getElementById("hijriPlus").onclick = function () { hijriStep(1); };
+    document.getElementById("hijriReset").onclick = function () {
+      read(); S.hijriAnchor = null; S.hijriOffset = 0; hijriUI();
+      if (typeof postLive === "function") postLive();
+      toast("عاد التاريخ إلى تقويم أم القرى — اضغط حفظ");
+    };
+
     function get(o, path) { return path.split(".").reduce(function (a, k) { return a == null ? a : a[k]; }, o); }
     function set(o, path, v) { var ks = path.split("."), last = ks.pop(); ks.reduce(function (a, k) { return a[k] = a[k] || {}; }, o)[last] = v; }
 
@@ -671,6 +700,7 @@
         else el.value = v;
       });
       methodUI();
+      hijriUI();
       preview();
       if (typeof lookUI === "function") lookUI();
     }
