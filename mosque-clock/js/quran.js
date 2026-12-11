@@ -173,6 +173,46 @@
     }
     return pages.map(function (p) { return p.trim(); }).filter(Boolean);
   }
+  // ——— الإصدار ١٧٫٣: تقسيم بالكلمات (للتفسير والفتاوى) ———
+  // صفحات متقاربة من ٣٥ إلى ٤٥ كلمة تقريباً، والقطع عند نهاية جملة إن وُجدت قريباً.
+  // يُقطع النص الأصلي نفسه دون حذف أو إضافة أو تلخيص: ضمّ الصفحات بمسافة يعيد النص كما هو.
+  function paginateWords(text, lo, hi) {
+    text = String(text || "").trim();
+    lo = lo || 35; hi = hi || 45;
+    var toks = text.match(/\S+\s*/g) || [], N = toks.length;
+    if (N <= Math.round(hi * 1.2)) return text ? [text] : []; // حتى ٥٤ كلمة صفحة واحدة يصغر خطها قليلاً
+    var n = Math.max(2, Math.round(N / ((lo + hi) / 2)));
+    if (N / n > hi) n = Math.ceil(N / hi);
+    var cuts = [0], i;
+    function score(j) { // j = عدد الكلمات قبل القطع
+      var w = toks[j - 1].replace(/\s+$/, "");
+      if (/\n/.test(toks[j - 1])) return 4;
+      if (/[.؟?!؛;:»)]$/.test(w)) return 3;
+      if (/[،,]$/.test(w)) return 2;
+      return 0;
+    }
+    for (i = 1; i < n; i++) {
+      var prev = cuts[cuts.length - 1], left = n - i; // صفحات باقية بعد هذا القطع
+      var ideal = Math.round(prev + (N - prev) / (left + 1));
+      var best = ideal, bestS = -1, span = Math.min(7, Math.floor((ideal - prev) * 0.2));
+      for (var j = ideal - span; j <= Math.min(ideal + span, N - 1); j++) {
+        if (j <= prev) continue;
+        var s = score(j) * 10 - Math.abs(j - ideal);
+        if (s > bestS) { bestS = s; best = j; }
+      }
+      cuts.push(best);
+    }
+    cuts.push(N);
+    var pages = [];
+    for (i = 0; i < cuts.length - 1; i++) { var pg = toks.slice(cuts[i], cuts[i + 1]).join("").trim(); if (pg) pages.push(pg); }
+    return pages;
+  }
+  function wordCount(text) { return (String(text || "").match(/\S+/g) || []).length; }
+  // مدة صفحة حسب عدد كلماتها وسرعة القراءة في الإعدادات (حرف/ثانية؛ الكلمة العربية نحو ٥٫٥ حروف بمسافتها)
+  function readSecondsWords(text, S) {
+    var cps = Math.max(5, +((S && S.readSpeed) || 14)), wps = cps / 5.5;
+    return Math.max(10, Math.min(90, Math.round(wordCount(text) / wps) + 5));
+  }
   // مدة قراءة صفحة بالثواني
   function readSeconds(text, S) {
     var cps = Math.max(5, +((S && S.readSpeed) || 14));
@@ -213,7 +253,7 @@
   root.ClockQuran = {
     TAFSIRS: TAFSIRS, SURAHS: SURAHS, ensureQuran: ensureQuran, ensureTafsirs: ensureTafsirs, ready: function () { return !!index(); }, tafsirsReady: tafsirsReady,
     tafsir: tafsir, verse: verse, surahName: surahName, gi: gi, locate: locate, passageAt: passageAt, nextPassage: nextPassage,
-    parseRef: parseRef, paginate: paginate, readSeconds: readSeconds, parseAdhkar: parseAdhkar, dhikrText: dhikrText,
+    parseRef: parseRef, paginate: paginate, paginateWords: paginateWords, wordCount: wordCount, readSecondsWords: readSecondsWords, readSeconds: readSeconds, parseAdhkar: parseAdhkar, dhikrText: dhikrText,
     forPrayer: forPrayer, ayahMark: ayahMark, arNum: arNum, khatma: khatma, resetKhatma: function () { try { localStorage.removeItem(KEY); } catch (e) {} },
     KEY: KEY, hash: hash, kahfPassage: kahfPassage, loadScript: loadScript
   };

@@ -222,3 +222,84 @@ body.lite .ticker .msg.scroll.ltr .run { animation-direction: reverse !important
 /* الإصدار ١٠: ص/م يسار الساعة في شريط الوقت أثناء الأذكار والآيات أيضاً (إلا إن اختير «يمين الأرقام») */
 body:not([data-ampm="right"]) .dk-ap { order: -1; margin-right: .15em; }
 .dk-ap:empty { display: none; }
+
+/* ——— الإصدار ١٧٫٣: التاريخ في الرأس، وشريط سفلي أكبر وأوضح، وصفحات تفسير قصيرة، والمظهر الفاتح ——— */
+/* ١. اليوم والتاريخان في رأس الشاشة بجانب عنوان القسم (يسار الرأس، مع مسافة لزر النجمة) */
+.rd-head { min-width: 0; }
+.rd-kind, .rd-sub { flex: none; }
+.rd-date { margin-inline-start: auto; flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; font-size: 3vh; font-weight: 700; color: var(--text); opacity: .95;
+  padding-inline-end: calc(9vmin - 2vw); }
+.rd-date:empty { display: none; }
+.rd-date .dp-wd { color: var(--gold2); }
+.rd-date .dp-sep { color: var(--gold); }
+html body .reader .dock .dk-date { display: none !important; }
+body.portrait .rd-head { flex-wrap: wrap; row-gap: .8vmin; }
+body.portrait .rd-date { font-size: 3.4vmin; padding-inline-end: calc(7.4vmin - 4vmin + 2vw); }
+
+/* ٢. الشريط السفلي: أكبر بنحو الثلث، والإقامة واضحة */
+html body .reader:not([data-dock="side"]) .dock { padding: 1.8vh 2.6vw 2vh; gap: 0 1.8vw; grid-template-rows: auto;
+  background: linear-gradient(180deg, #0a1020, #04070f); box-shadow: 0 -2px 0 var(--line), 0 -2vh 5vh rgba(0,0,0,.35); }
+html body .reader[data-dock="top"] .dock { box-shadow: 0 2px 0 var(--line), 0 2vh 5vh rgba(0,0,0,.35); }
+body:not(.portrait) .reader:not([data-dock="side"]) .dk-time, body:not(.portrait) .reader:not([data-dock="side"]) .dk-next,
+body:not(.portrait) .reader:not([data-dock="side"]) .dk-prayers { grid-row: 1 !important; }
+body:not(.portrait) .reader:not([data-dock="side"]) .dk-prayers { grid-column: 3; }
+.dk-time { font-size: 10.4vh; }
+.dk-sec { font-size: .3em; }
+.dk-next { padding: 1.2vh 2.4vh; gap: .4vh; background: linear-gradient(115deg, rgba(227,189,107,.24), rgba(227,189,107,.07)); box-shadow: inset 0 0 0 2px var(--gold); }
+.dk-nl { font-size: 2.4vh; color: #e9e2cf; font-weight: 700; }
+.dk-next b { font-size: 4.4vh; }
+.dk-left { font-size: 5vh; }
+.dk-prayers { gap: 1vh; }
+.dk-p { min-width: 0; padding: 1vh .3vh .9vh; gap: .6vh; background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+.dk-p .n { font-size: 3vh; font-weight: 800; color: #f3ecda; }
+.dk-p .a { font-size: 4.4vh; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; max-width: 100%; }
+.dk-p .a small, .dk-p .i small { font-size: .62em; font-weight: 700; line-height: 1; vertical-align: .12em; }
+.dk-p .i { font-size: 2.5vh; font-weight: 700; color: #f1d58e; white-space: nowrap; overflow: hidden; max-width: 100%; }
+.dk-p .i:not(:empty)::before { content: none; }
+.dk-p .i em { font-style: normal; font-weight: 600; color: #d9cfb6; font-size: .86em; }
+.dk-p.minor { opacity: .72; } .dk-p.minor .a { font-size: 3.8vh; }
+.dk-p.done > * { opacity: .6; }
+.dk-p.next { box-shadow: 0 .8vh 3vh rgba(227,189,107,.35); }
+.dk-p.next .n, .dk-p.next .a { color: #0a0f1c; }
+.dk-p.next .i, .dk-p.next .i em { color: #2a2008; }
+/* جانبي */
+.reader[data-dock="side"] .dk-time { font-size: 12vh; }
+.reader[data-dock="side"] .dk-p .n { font-size: 3vh; }
+.reader[data-dock="side"] .dk-p .a { font-size: 3.8vh; }
+.reader[data-dock="side"] .dk-p .i { font-size: 2.3vh; }
+/* عمودي: الصف الثاني (التاريخ) خرج إلى الرأس، فالصلوات في الصف الثاني بخط أكبر */
+body.portrait .dock, body.portrait .reader[data-dock="side"] .dock { gap: 2vmin 4vmin; padding: 3vmin 3vmin 3.4vmin; }
+body.portrait .dk-time, body.portrait .reader[data-dock="side"] .dk-time { font-size: 12.5vmin; }
+body.portrait .dk-next { min-width: 0; flex-direction: column; justify-self: end; gap: .3vmin; padding: 1.2vmin 3.4vmin; }
+body.portrait .dk-next b { font-size: 5.4vmin; } body.portrait .dk-left { font-size: 6.4vmin; } body.portrait .dk-nl { font-size: 2.6vmin; }
+body.portrait .dk-prayers, body.portrait .reader[data-dock="side"] .dk-prayers { grid-row: 2 !important; gap: 1.2vmin; }
+body.portrait .dk-p .n, body.portrait .reader[data-dock="side"] .dk-p .n { font-size: 4vmin; }
+body.portrait .reader[data-dock="side"] .dk-p .a, body.portrait .dk-p .a { font-size: 4.7vmin; }
+body.portrait .dk-p.minor .a { font-size: 4vmin; }
+body.portrait .dk-p { min-width: 0; padding-left: 0; padding-right: 0; }
+body.portrait .dk-p .i, body.portrait .reader[data-dock="side"] .dk-p .i { font-size: 3.2vmin; }
+body.portrait .dk-p .i em { display: none; }
+
+/* ٣. صفحات التفسير والفتوى: رقم الصفحة «١ من ٣» ظاهر، وتباعد أسطر أوسع */
+.rd-page { display: inline-block; margin-inline-start: 1.2vh; padding: 0 1.2vh; border-radius: 99px; background: rgba(10,15,28,.85); color: var(--gold2); font-size: .9em; }
+.rd-ptext { line-height: 2.1; }
+.rd-main.q-text { line-height: 1.9; }
+
+/* ٤. المظهر الفاتح العاجي لشاشة القراءة (الشريط السفلي يبقى داكناً) */
+html body .reader[data-look="light"] { background: #fbf6e9 !important; }
+.reader[data-look="light"] .rd-stage { color: #2a2216; }
+html body .reader[data-look="light"]:not([data-dock="side"]) .dock { box-shadow: 0 -2px 0 rgba(168,116,26,.55), 0 -1vh 2.4vh rgba(60,40,10,.18); }
+.reader[data-look="light"] .rd-stage { --gold: #a8741a; --gold2: #8a5a0f; --text: #2a2216; --muted: #6b5d48; --line: rgba(168,116,26,.45); }
+.reader[data-look="light"] .rd-glow { opacity: .1; filter: saturate(.6) brightness(.7); }
+.reader[data-look="light"] .rd-card { background: linear-gradient(180deg, #fffdf6, #fbf3df); box-shadow: inset 0 0 0 1.5px var(--line), 0 2vh 5vh rgba(120,90,40,.16); }
+.reader[data-look="light"] .rd-main, .reader[data-look="light"] .rd-main.quran { color: #1f190f; text-shadow: none; }
+.reader[data-look="light"] .rd-basmala { color: #7a4f0c; }
+.reader[data-look="light"] .rd-panel { background: #fffdf7; box-shadow: inset 0 0 0 1px rgba(120,90,40,.2), 0 1vh 3vh rgba(120,90,40,.1); }
+.reader[data-look="light"] .rd-ptext { color: #2a2216; }
+.reader[data-look="light"] .rd-plabel { color: #fffaf0; background: linear-gradient(100deg, #9a6814, #7d520c); }
+.reader[data-look="light"] .rd-page { background: rgba(255,250,240,.25); color: #fff; }
+.reader[data-look="light"] .rd-title .lbl { color: #fffaf0; }
+.reader[data-look="light"] .rd-prog { background: rgba(120,90,40,.15); }
+.reader[data-look="light"] .rd-dots i { background: #8c7a5c; }
+.reader[data-look="light"] .rd-date { opacity: 1; }
+body.reading .star-btn { color: inherit; }

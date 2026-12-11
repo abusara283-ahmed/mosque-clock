@@ -368,6 +368,30 @@ console.log("١٣. المصحف والتفاسير والأذكار والفتا
   ok(pages.length > 3 && pages.every(function (x) { return x.length <= 400 * 1.15 + 5; }), "تقسيم تفسير آية الكرسي (السعدي) إلى " + pages.length + " صفحات");
   ok(pages.join(" ").replace(/\s+/g, "") === long.replace(/\s+/g, ""), "لا يضيع حرف عند التقسيم");
   ok(QR.paginate("نص قصير", 400).length === 1, "النص القصير صفحة واحدة");
+  // الإصدار ١٧٫٣: التقسيم بالكلمات (٣٥–٤٥ كلمة) لكل التفاسير والفتاوى: لا تُغيَّر كلمة ولا تُحذف
+  (function () {
+    function norm(x) { return String(x).replace(/\s+/g, " ").trim(); }
+    var texts = [];
+    ids.forEach(function (id) { var T = W["CLOCK_TAFSIR"] && W.CLOCK_TAFSIR[id]; if (T && T.t) for (var g = 0; g < T.t.length; g += 3) if (T.t[g]) texts.push(T.t[g]); });
+    run("data/fatwas.js");
+    var FW = W.ClockFatwa && W.ClockFatwa.parse ? W.ClockFatwa.parse(W.CLOCK_FATWAS_TEXT).list : [];
+    FW.forEach(function (f) { if (f.a) texts.push(f.a); });
+    var lost = 0, tooBig = 0, tooSmall = 0, multi = 0, maxW = 0;
+    texts.forEach(function (t) {
+      var pg = QR.paginateWords(t);
+      if (norm(pg.join(" ")) !== norm(t)) lost++;
+      if (pg.length > 1) {
+        multi++;
+        pg.forEach(function (x) { var n = QR.wordCount(x); maxW = Math.max(maxW, n); if (n > 54) tooBig++; if (n < 22) tooSmall++; });
+      }
+    });
+    ok(texts.length > 3000 && FW.length > 5, "نصوص فحص التقسيم: " + texts.length + " نصاً منها " + FW.length + " فتوى");
+    ok(lost === 0, "التقسيم بالكلمات لا يغيّر حرفاً ولا يحذف كلمة (" + lost + " مخالفة)");
+    ok(multi > 100 && tooBig === 0 && tooSmall === 0, "صفحات النصوص الطويلة بين ٢٢ و٥٤ كلمة (ومعظمها ٣٠–٤٥) (أكبرها " + maxW + "، فوق الحد " + tooBig + "، دونه " + tooSmall + ")");
+    ok(QR.paginateWords("نص قصير").length === 1 && QR.paginateWords("").length === 0, "النص القصير صفحة واحدة");
+    var s40 = QR.readSecondsWords(new Array(41).join("كلمة "), { readSpeed: 14 }), s40slow = QR.readSecondsWords(new Array(41).join("كلمة "), { readSpeed: 8 });
+    ok(s40 >= 15 && s40 <= 30 && s40slow > s40, "مدة الصفحة حسب عدد الكلمات وسرعة القراءة (" + s40 + " ث، والأبطأ " + s40slow + " ث)");
+  })();
   // الأذكار
   var A = QR.parseAdhkar(W.CLOCK_ADHKAR.after);
   var mu = A.filter(function (d) { return d.q && d.q.s === 112; })[0];

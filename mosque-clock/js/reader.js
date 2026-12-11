@@ -23,7 +23,7 @@
     el.innerHTML =
       '<div class="rd-glow" aria-hidden="true"></div>' +
       '<section class="rd-stage">' +
-        '<div class="rd-head"><span class="rd-star" aria-hidden="true">' + star() + '</span><span class="rd-kind" id="rdKind"></span><span class="rd-sub" id="rdSub"></span></div>' +
+        '<div class="rd-head"><span class="rd-star" aria-hidden="true">' + star() + '</span><span class="rd-kind" id="rdKind"></span><span class="rd-sub" id="rdSub"></span><span class="rd-date date-pair" id="rdDate"></span></div>' +
         '<div class="rd-body" id="rdBody">' +
           '<div class="rd-card" id="rdCard">' + corners() +
             '<div class="rd-title" id="rdTitle"></div>' +
@@ -73,18 +73,6 @@
     return out;
   }
 
-  var measure = { chars: 420 };
-  function measurePanel() { // سعة صفحة التفسير بالحروف حسب حجم اللوحة الفعلي
-    var p = $("rdPanel"), t = $("rdPText"), r = $("reader");
-    var was = p.hidden, hadCls = r.classList.contains("has-panel");
-    p.hidden = false; r.classList.add("has-panel");
-    if ($("rdMain").textContent.length < 5) $("rdMain").textContent = "بسم الله الرحمن الرحيم\nالحمد لله رب العالمين"; // ارتفاع تقريبي للبطاقة
-    var w = t.clientWidth, h = t.clientHeight, fs = parseFloat(getComputedStyle(t).fontSize) || 24;
-    p.hidden = was; if (!hadCls) r.classList.remove("has-panel");
-    if (w > 50 && h > 40) measure.chars = Math.max(140, Math.min(1400, Math.floor((w / (fs * .43)) * (h / (fs * 1.95)) * 1.08)));
-    return measure.chars;
-  }
-
   function ayahFrames(seed, advance, oneTafsir) {
     var ps = QR.nextPassage(S, seed, advance);
     if (!ps) return [];
@@ -97,25 +85,26 @@
     var taf = ps.tafsirs;
     if ((oneTafsir || S.tafsirRotate === "alternate") && taf.length > 1) taf = [taf[QR.hash(String(seed)) % taf.length]];
     if (!taf.length) frames.push({ card: card, dur: Math.max(25, Math.round(verseLen / 6)) });
-    var cap = measurePanel();
+    // الإصدار ١٧٫٣: التفسير الطويل صفحات من ٣٥ إلى ٤٥ كلمة تقريباً (النص نفسه بلا أي تغيير)، ومدة كل صفحة حسب عدد كلماتها
     taf.forEach(function (t) {
-      var pages = QR.paginate(t.text, cap);
+      var pages = QR.paginateWords(t.text);
       pages.forEach(function (pg, k) {
-        frames.push({ card: card, panel: { label: t.name, text: pg, src: pages.length > 1 ? QR.arNum(k + 1) + " / " + QR.arNum(pages.length) : "" }, dur: QR.readSeconds(pg, S) + (frames.length ? 0 : Math.round(verseLen / 12)) });
+        frames.push({ card: card, panel: { label: t.name, text: pg, page: pageOf(k, pages.length), src: "" }, dur: QR.readSecondsWords(pg, S) + (frames.length ? 0 : Math.round(verseLen / 12)) });
       });
     });
     return frames;
   }
 
   function fatwaFrames(f) {
-    var cap = measurePanel();
-    var pages = QR.paginate(f.a, cap), out = [];
+    var pages = QR.paginateWords(f.a), out = [];
     var card = { title: f.title || "", main: f.q, ref: "", label: "السؤال", fatwa: true };
     pages.forEach(function (pg, k) {
-      out.push({ card: card, panel: { label: "الجواب", text: pg, src: (k === pages.length - 1 && f.src ? f.src : "") + (pages.length > 1 ? (k === pages.length - 1 && f.src ? " • " : "") + QR.arNum(k + 1) + " / " + QR.arNum(pages.length) : "") }, dur: QR.readSeconds(pg, S) + (k ? 0 : QR.readSeconds(f.q, S) - 4) });
+      out.push({ card: card, panel: { label: "الجواب", text: pg, page: pageOf(k, pages.length), src: k === pages.length - 1 && f.src ? f.src : "" }, dur: QR.readSecondsWords(pg, S) + (k ? 0 : Math.max(0, QR.readSecondsWords(f.q, S) - 4)) });
     });
     return out;
   }
+  // «١ من ٣» (فارغ إن كانت صفحة واحدة)
+  function pageOf(k, n) { return n > 1 ? QR.arNum(k + 1) + " من " + QR.arNum(n) : ""; }
 
   // ——— الإصدار ١٦٫٩: «شاشة المحتوى» ———
   // سورة الكهف يوم الجمعة: مقاطع متتالية من السورة بلا تفسير، بمؤشر خاص يُكمل من حيث توقف
@@ -211,7 +200,7 @@
     p.hidden = !f.panel;
     $("reader").classList.toggle("has-panel", !!f.panel);
     if (f.panel) {
-      $("rdPLabel").textContent = f.panel.label;
+      $("rdPLabel").innerHTML = esc(f.panel.label) + (f.panel.page ? '<span class="rd-page">' + f.panel.page + "</span>" : "");
       $("rdPText").textContent = f.panel.text;
       $("rdPSrc").textContent = f.panel.src || "";
       p.classList.remove("in"); void p.offsetWidth; p.classList.add("in");
@@ -220,7 +209,8 @@
     var portrait = innerHeight > innerWidth, u = portrait ? innerWidth / 100 * 1.25 : innerHeight / 100;
     if (f.panel) {
       fit(main, (c.quran ? 6.2 : 4.6) * u, 2.1 * u);
-      fit($("rdPText"), 3.7 * u, 1.9 * u);
+      // الإصدار ١٧٫٣: الصفحة قصيرة (٣٥–٤٥ كلمة) فيكبر خطها حتى يملأ الإطار، ولا يقل عن حدّ أدنى مقروء
+      fit($("rdPText"), 5.6 * u, 2.6 * u);
     } else {
       fit(main, (c.quran ? 7.4 : 6.4) * u, 2.4 * u);
     }
@@ -231,37 +221,60 @@
   }
   function esc(t) { return String(t).replace(/[&<>"]/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]; }); }
 
-  var dockKey = "";
+  var dockKey = "", dockFitAt = 0;
+  // الإصدار ١٧٫٣: وقت الصلاة والإقامة لا يُقصّ في الخانة الضيقة (ساعة من رقمين، ٢٤ ساعة، لغة أخرى): يصغر خطه عند الحاجة فقط
+  function dockCells() { return Array.prototype.slice.call(document.querySelectorAll("#dkPrayers .a, #dkPrayers .i")); }
+  function fitDock() {
+    dockFitAt = Date.now();
+    var cells = dockCells();
+    cells.forEach(function (el) { el.style.fontSize = ""; });
+    cells.forEach(function (el) {
+      var w = el.clientWidth;
+      if (w > 4 && el.scrollWidth > w + 1) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * Math.max(0.7, (w - 1) / el.scrollWidth)).toFixed(2) + "px";
+    });
+  }
   function renderDock(d) {
     if (!d) return;
     if ($("dkHm").textContent !== d.hm) $("dkHm").textContent = d.hm;
     $("dkSec").textContent = d.sec; $("dkAp").textContent = d.ap;
     $("dkSec").style.display = d.sec ? "" : "none"; // الإصدار ١٢: الثواني حسب اختيار المستخدم
     // الإصدار ١٢: التاريخان الهجري والميلادي متلازمان في سطر واحد دائماً
-    var dk = $("dkDate");
+    var dk = $("rdDate"); // الإصدار ١٧٫٣: اليوم والتاريخان في رأس الشاشة بجانب عنوان القسم (لا في الشريط السفلي)
     if (d.dateHtml) {
       var fitNow = Date.now() - (+dk.dataset.fit || 0) > 20000; // إعادة القياس دورياً (بعد تحميل الخطوط أو تغيّر الاتجاه)
-      if (dk.dataset.k !== d.dateHtml) { dk.dataset.k = d.dateHtml; dk.innerHTML = d.dateHtml; dk.className = "dk-date date-pair"; fitNow = true; }
-      if (fitNow && window.ClockQuiet) { dk.dataset.fit = Date.now() - (dk.dataset.refit ? 0 : 18000); dk.dataset.refit = dk.dataset.refit ? "1" : "0"; ClockQuiet.fitLine(dk, 0.6); }
+      if (dk.dataset.k !== d.dateHtml) { dk.dataset.k = d.dateHtml; dk.innerHTML = d.dateHtml; dk.className = "rd-date date-pair"; fitNow = true; }
+      if (fitNow && window.ClockQuiet) { dk.dataset.fit = Date.now() - (dk.dataset.refit ? 0 : 18000); dk.dataset.refit = dk.dataset.refit ? "1" : "0"; ClockQuiet.fitLine(dk, 0.7); }
     } else if (dk.textContent !== d.date) dk.textContent = d.date;
     $("dkNL").textContent = d.nextLabel; $("dkNN").textContent = d.nextName; $("dkNLeft").textContent = d.nextLeft;
     var k = d.prayers.map(function (p) { return p.name + p.adhan + p.iq + p.cls; }).join("|");
     if (k !== dockKey) {
       dockKey = k;
       $("dkPrayers").innerHTML = d.prayers.map(function (p) {
-        return '<div class="dk-p ' + p.cls + '"><span class="n">' + p.name + '</span><span class="a num">' + p.adhan + "</span>" + (p.iq ? '<span class="i num">' + p.iq + "</span>" : '<span class="i"></span>') + "</div>";
+        return '<div class="dk-p ' + p.cls + '"><span class="n">' + p.name + '</span><span class="a num">' + ap(p.adhan) + "</span>" + (p.iq ? '<span class="i num"><em>إقامة </em>' + ap(p.iq) + "</span>" : '<span class="i"></span>') + "</div>";
       }).join("");
-    }
+      fitDock();
+    } else if (Date.now() - dockFitAt > 30000) fitDock(); // بعد اكتمال الخط أو تغيّر المقاس
     $("dkFill").style.width = (d.day * 100).toFixed(2) + "%";
     $("dkOrb").style.right = (d.day * 100).toFixed(2) + "%";
     $("dkOrb").classList.toggle("moon", !!d.night);
   }
 
+  // الإصدار ١٧٫٣: «ص/م» أصغر من الأرقام كي يتسع الوقت بخط أكبر (العربية فقط؛ غيرها يبقى كما هو)
+  function ap(t) { t = esc(t); var m = /^(.*\d) ([^\d\s\u2066-\u2069]+)$/.exec(t); return m ? m[1] + " <small>" + m[2] + "</small>" : t; }
+  // الإصدار ١٧٫٣: مظهر شاشة القراءة: داكن (الافتراضي) أو فاتح عاجي أو تلقائي (فاتح نهاراً). الشريط السفلي يبقى داكناً
+  function lookFor(dock) {
+    var v = S && S.readerLook;
+    if (v === "light") return "light";
+    if (v === "auto") return dock && dock.night ? "dark" : "light";
+    return "dark";
+  }
   function show(view, dock) {
     build();
     var r = $("reader");
     if (!visible) { r.hidden = false; visible = true; document.body.classList.add("reading"); r.classList.remove("enter"); void r.offsetWidth; r.classList.add("enter"); }
     r.dataset.dock = (S.dockPos === "top" || S.dockPos === "side") ? S.dockPos : "bottom";
+    var look = lookFor(dock);
+    if (r.dataset.look !== look) r.dataset.look = look;
     renderDock(dock);
     if (!cur || cur.key !== view.key) { cur = session(view); shownFrame = -1; $("rdMain").dataset.key = ""; }
     var i = frameAt(cur, view.since);
