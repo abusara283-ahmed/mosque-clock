@@ -23,8 +23,8 @@ import org.json.JSONObject;
  * - تنبيهات الأذان والإقامة (إذن الإشعارات والمنبّهات الدقيقة).
  */
 public class ClockBridge {
-    /** أقل إصدار WebView تعمل عليه الواجهة كما صُممت (inset و gap و aspect-ratio) */
-    static final int MIN_WEBVIEW = 87;
+    /** أقل إصدار WebView تعمل عليه الواجهة. الإصدار ١٧٫٢: صار ٦٦ بعد طبقة التوافق js/legacy.js (جُرّبت على Chromium 66) */
+    static final int MIN_WEBVIEW = 66;
     private final MainActivity a;
     ClockBridge(MainActivity a) { this.a = a; }
 

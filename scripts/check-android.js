@@ -49,7 +49,8 @@ ok(/java-version: 21/.test(wf) && /tests\/run\.js/.test(wf), "البناء ال�
 var cap = JSON.parse(read("capacitor.config.json"));
 ok(cap.appId === "om.mosque.clock" && cap.webDir === "www", "معرّف التطبيق ومجلد الصفحات");
 ok(cap.server.appStartPath === "/start.html" /* Capacitor يلصق المسار بـ https://localhost مباشرة */ && cap.server.errorPath === "error.html" && exists("mosque-clock/start.html") && exists("mosque-clock/error.html"), "صفحة البداية (اختيار الوضع) وصفحة الخطأ");
-ok(cap.android.minWebViewVersion >= 80, "تنبيه واضح إن كان محرّك WebView قديماً");
+ok(cap.android.minWebViewVersion === 66 && /MIN_WEBVIEW = 66;/.test(read("android/app/src/main/java/om/mosque/clock/ClockBridge.java")), "الإصدار ١٧٫٢: الحد الأدنى لمحرّك WebView هو ٦٦ في الإعدادات والجسر معاً");
+["index.html", "settings.html", "start.html", "error.html", "m.html"].forEach(function (f) { ok(/<script src="js\/legacy\.js"><\/script>[^\n]*\n<\/head>/.test(read("mosque-clock/" + f)), "طبقة التوافق آخر <head> في " + f); });
 
 // ——— الجسر: كل ما تستدعيه الصفحات موجود في ClockBridge ومعلَّم @JavascriptInterface ———
 var jdir = "android/app/src/main/java/om/mosque/clock/";
@@ -78,7 +79,7 @@ ok(/SECRET = \{ "alertUrl" \}/.test(rsrv) && /json\(out, 200, publicSettingsJson
 ok(/remoteSettings\(\) \{ return rs\(\)\.settingsJson\(\); \}/.test(bridge), "الشاشة نفسها تقرأ الإعدادات كاملة عبر الجسر");
 ok(/\+\+f\[0\] >= 5/.test(rsrv) && /globalCount >= 30/.test(rsrv) && /json\(out, 429/.test(rsrv) && /MessageDigest\.isEqual/.test(rsrv), "حدّ لمحاولات الرمز السري (٥ أخطاء = إيقاف يتضاعف) ومقارنة ثابتة الزمن");
 ok(/"1"\.equals\(h\.get\("_loop"\)\)/.test(rsrv), "الإعداد الأول بلا رمز من الجهاز نفسه فقط، لا من الشبكة");
-ok(/MC_VERSION_CODE=\$\(\(1800 \+ GITHUB_RUN_NUMBER\)\)/.test(wf) && /MC_VERSION_NAME=17\.1\./.test(wf), "رقم الإصدار ١٧٫١ (يزيد دائماً عن ١٧٫٠)");
+ok(/MC_VERSION_CODE=\$\(\(1800 \+ GITHUB_RUN_NUMBER\)\)/.test(wf) && /MC_VERSION_NAME=17\.2\./.test(wf), "رقم الإصدار ١٧٫٢ (يزيد دائماً عن ١٧٫١)");
 var upd = read("android/app/src/main/java/om/mosque/clock/Updater.java");
 ok(/startsWith\("https:\/\/"\)/.test(upd) && /PackageInstaller/.test(upd) && /ACTION_MANAGE_UNKNOWN_APP_SOURCES/.test(upd) && /androidx\.core\.content\.FileProvider/.test(upd), "التحديث عن بعد: https فقط، وتثبيت صامت لمالك الجهاز أو بشاشة التثبيت");
 ok(/screenBrightness/.test(main) && /BRIGHTNESS_OVERRIDE_NONE/.test(main), "السطوع التلقائي يضبط سطوع النافذة ويعيده للنظام");

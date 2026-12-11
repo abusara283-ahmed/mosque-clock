@@ -69,6 +69,8 @@
   applyOrientation(); addEventListener("resize", applyOrientation);
   function applyStatic() {
     $("mosqueName").textContent = S.mosqueName;
+    // الإصدار ١٧٫٢: الاسم الطويل يصغر في المقسوم فيبقى للساعة مكان
+    document.body.classList.toggle("name-long", String(S.mosqueName || "").trim().length > 22);
     $("cityName").textContent = S.cityName;
     $("slide").style.display = S.showSlides ? "" : "none";
     document.body.classList.toggle("bilingual", !!S.englishNames);

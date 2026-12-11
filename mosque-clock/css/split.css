@@ -185,3 +185,11 @@ html body.mihrab[data-layout="arc"] .p.is-cur > :not(.tag) { opacity: 1; }
   html body.mihrab.lay-split.portrait.date-row[data-layout="arc"] .split-side .dates .hijri,
   html body.mihrab.lay-split.portrait.date-row[data-layout="arc"] .split-side .dates .greg { font-size: 2.05vh; }
 }
+
+/* ——— الإصدار ١٧٫٢: الساعة لا تتجاوز مكانها في المقسوم الأفقي ———
+ * كانت الساعة بحجم ثابت (10.6vw)، فإذا طال اسم المسجد إلى ثلاثة أسطر ركبت على شريط يوم الجمعة والتاريخ.
+ * صار صندوقها يأخذ ما بقي من ارتفاع العمود فقط، وحجم الأرقام لا يتجاوز ارتفاع الصندوق. */
+html body.mihrab.lay-split:not(.portrait)[data-layout="arc"] .split-side .clock-box { container-type: size; flex: 1 1 0; min-height: 6vh; overflow: hidden; }
+html body.mihrab.lay-split:not(.portrait)[data-layout="arc"] .split-side .clock { font-size: calc(min(10.6vw, 92cqh) * var(--clock-scale, 1)); }
+html body.mihrab.lay-split:not(.portrait)[data-layout="arc"] .split-side .clock-box.sec-same .clock { font-size: calc(min(7.85vw, 92cqh) * var(--clock-scale, 1)); }
+html body.mihrab.lay-split.name-long:not(.portrait)[data-layout="arc"] .split-side .mosque-name { font-size: 4.6vh; line-height: 1.2; }

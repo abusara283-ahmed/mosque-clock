@@ -130,7 +130,7 @@ body.mihrab[data-layout="side"] #board { grid-template-columns: minmax(0, 40fr) 
 #archBox > .clock-box[data-style="analog"], #archBox > .clock-box[data-style="ring"] { top: 36%; height: 38%; left: 14%; right: 14%; }
 
 /* ٢) الساعة في المنتصف */
-body.mihrab[data-layout="center"] #board { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+body.mihrab[data-layout="center"] #board { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto auto;
   grid-template-areas: "top" "clock" "hero" "prayers" "band"; gap: 1.6vh; padding: 2.6vh 3.4vw 2.2vh; }
 body.mihrab[data-layout="center"] .clock-box .clock { font-size: calc(min(70cqh, 24cqw) * var(--clock-scale, 1)); }
 body.mihrab[data-layout="center"] .hero, body.mihrab[data-layout="bar"] .hero { justify-self: center; display: flex; align-items: center; gap: 2.4vw; padding: 1vh 3vw; border-radius: 99px; }
@@ -178,9 +178,9 @@ body.mihrab[data-layout="cards"] .hero-name { font-size: 6.4vh; }
 body.mihrab[data-layout="cards"] .hero-count { font-size: 8vh; }
 
 /* ——— الوضع العمودي ——— */
-body.mihrab.portrait[data-layout="side"] #board { grid-template-columns: 1fr; grid-template-rows: minmax(24vh, 1fr) auto auto auto auto;
+body.mihrab.portrait[data-layout="side"] #board { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(24vh, 1fr) auto auto auto auto;
   grid-template-areas: "win" "top" "hero" "prayers" "band"; padding: 2.4vh 4vw 2vh; gap: 1.6vh; }
-body.mihrab.portrait:not([data-layout="side"]) #board { grid-template-columns: 1fr; grid-template-rows: auto minmax(18vh, 1fr) auto auto auto;
+body.mihrab.portrait:not([data-layout="side"]) #board { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(18vh, 1fr) auto auto auto;
   grid-template-areas: "top" "clock" "hero" "prayers" "band"; padding: 2.4vh 4vw 2vh; gap: 1.6vh; }
 body.mihrab.portrait .prayers { flex: none; }
 body.mihrab.portrait[data-layout="side"] .prayers { grid-auto-rows: 7.4vmin; gap: .7vmin; }

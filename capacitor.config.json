@@ -3,7 +3,7 @@
   "appName": "ساعة المسجد",
   "webDir": "www",
   "android": {
-    "minWebViewVersion": 87,
+    "minWebViewVersion": 66,
     "allowMixedContent": true,
     "captureInput": false,
     "backgroundColor": "#071712"
