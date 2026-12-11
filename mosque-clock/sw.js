@@ -4,7 +4,7 @@
  * - البيانات (data/ و api/): من الشبكة أولاً، ومن المخزن عند انقطاعها.
  * غيّر VERSION عند نشر تحديث كبير لإجبار تحديث المخزن.
  */
-var VERSION = "mosque-clock-v17.2";
+var VERSION = "mosque-clock-v17.3";
 var FILES = [
   "./", "index.html", "settings.html", "announcements.html", "manifest.webmanifest",
   "css/style.css",

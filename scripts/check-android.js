@@ -79,7 +79,7 @@ ok(/SECRET = \{ "alertUrl" \}/.test(rsrv) && /json\(out, 200, publicSettingsJson
 ok(/remoteSettings\(\) \{ return rs\(\)\.settingsJson\(\); \}/.test(bridge), "الشاشة نفسها تقرأ الإعدادات كاملة عبر الجسر");
 ok(/\+\+f\[0\] >= 5/.test(rsrv) && /globalCount >= 30/.test(rsrv) && /json\(out, 429/.test(rsrv) && /MessageDigest\.isEqual/.test(rsrv), "حدّ لمحاولات الرمز السري (٥ أخطاء = إيقاف يتضاعف) ومقارنة ثابتة الزمن");
 ok(/"1"\.equals\(h\.get\("_loop"\)\)/.test(rsrv), "الإعداد الأول بلا رمز من الجهاز نفسه فقط، لا من الشبكة");
-ok(/MC_VERSION_CODE=\$\(\(1800 \+ GITHUB_RUN_NUMBER\)\)/.test(wf) && /MC_VERSION_NAME=17\.2\./.test(wf), "رقم الإصدار ١٧٫٢ (يزيد دائماً عن ١٧٫١)");
+ok(/MC_VERSION_CODE=\$\(\(1800 \+ GITHUB_RUN_NUMBER\)\)/.test(wf) && /MC_VERSION_NAME=17\.3\./.test(wf), "رقم الإصدار ١٧٫٣ (يزيد دائماً عن ١٧٫٢)");
 var upd = read("android/app/src/main/java/om/mosque/clock/Updater.java");
 ok(/startsWith\("https:\/\/"\)/.test(upd) && /PackageInstaller/.test(upd) && /ACTION_MANAGE_UNKNOWN_APP_SOURCES/.test(upd) && /androidx\.core\.content\.FileProvider/.test(upd), "التحديث عن بعد: https فقط، وتثبيت صامت لمالك الجهاز أو بشاشة التثبيت");
 ok(/screenBrightness/.test(main) && /BRIGHTNESS_OVERRIDE_NONE/.test(main), "السطوع التلقائي يضبط سطوع النافذة ويعيده للنظام");

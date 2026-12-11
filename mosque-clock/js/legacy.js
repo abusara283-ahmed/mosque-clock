@@ -408,3 +408,77 @@
     }).observe(DE, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "hidden", "data-layout", "data-style", "data-dock", "data-kind", "style"] });
   }
 })(window, document);
+
+/*
+ * الإصدار ١٧٫٣: رقم الآية داخل زخرفة نهايتها (۝) على المحرّكات القديمة.
+ * خط المصحف يرسم «۝٢» شكلاً واحداً والرقم في داخله، لكن محرّك النصوص في WebView القديم (66) لا يجمعهما،
+ * فتظهر الزخرفة فارغة والرقم بجانبها. نقيس ذلك مرة: إن كان «۝١٢٣» أعرض كثيراً من «۝» وحدها فالجمع لا يعمل،
+ * فنفصل الرقم في عنصر ونضعه فوق مركز الزخرفة. في المحرّكات التي تجمعهما لا يتغير شيء.
+ */
+(function (W, D) {
+  "use strict";
+  var RE = /۝([٠-٩۰-۹0-9]+)/g, on = false, busy = false;
+  function width(t) {
+    var s = D.createElement("span");
+    s.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap;font:40px QuranFont;top:-999px";
+    s.textContent = t; D.body.appendChild(s);
+    var w = s.getBoundingClientRect().width; D.body.removeChild(s); return w;
+  }
+  function broken() {
+    var force = W.location.search.match(/[?&]ayahsplit=([01])/);
+    if (force) return force[1] === "1";
+    var a = width("۝"), b = width("۝١٢٣");
+    return a > 0 && b > a * 1.25;
+  }
+  function wrap(node) {
+    var t = node.nodeValue; RE.lastIndex = 0;
+    if (t.indexOf("۝") < 0 || !RE.test(t)) return;
+    var p = node.parentNode; if (!p || (p.className && /\bam-[xn]\b/.test(p.className))) return;
+    var f = D.createDocumentFragment(), last = 0, m; RE.lastIndex = 0;
+    while ((m = RE.exec(t))) {
+      if (m.index > last) f.appendChild(D.createTextNode(t.slice(last, m.index)));
+      var x = D.createElement("span"); x.className = "am-x"; x.appendChild(D.createTextNode("۝"));
+      var n = D.createElement("span"); n.className = "am-n am-n" + Math.min(3, m[1].length); n.textContent = m[1];
+      x.appendChild(n); f.appendChild(x); last = m.index + m[0].length;
+    }
+    if (last < t.length) f.appendChild(D.createTextNode(t.slice(last)));
+    p.replaceChild(f, node);
+  }
+  function scan(root) {
+    if (!root) return;
+    if (root.nodeType === 3) { wrap(root); return; }
+    if (root.nodeType !== 1 || /^(SCRIPT|STYLE|TEXTAREA|INPUT|TITLE)$/.test(root.tagName) || root.isContentEditable) return;
+    if ((root.textContent || "").indexOf("۝") < 0) return;
+    var w = D.createTreeWalker(root, 4, null, false), list = [], n;
+    while ((n = w.nextNode())) if (n.nodeValue.indexOf("۝") >= 0) list.push(n);
+    list.forEach(function (x) { var p = x.parentNode; if (p && !/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName)) wrap(x); });
+  }
+  function start() {
+    if (on || !D.body) return; on = true;
+    D.documentElement.classList.add("ayah-split");
+    var st = D.createElement("style");
+    st.textContent = ".am-x{position:relative;display:inline-block;text-indent:0;white-space:nowrap;line-height:normal;vertical-align:baseline}" +
+      ".am-x .am-n{position:absolute;left:0;right:0;top:58%;display:block;text-align:center;font-size:.68em;line-height:1;margin-top:-.25em;letter-spacing:0}" +
+      ".am-x .am-n2{font-size:.56em;margin-top:-.25em}.am-x .am-n3{font-size:.42em;margin-top:-.25em}";
+    D.head.appendChild(st);
+    busy = true; scan(D.body); busy = false;
+    new MutationObserver(function (list) {
+      if (busy) return; busy = true;
+      try {
+        for (var i = 0; i < list.length; i++) {
+          var m = list[i];
+          if (m.type === "characterData") scan(m.target);
+          else for (var j = 0; j < m.addedNodes.length; j++) scan(m.addedNodes[j]);
+        }
+      } catch (e) {}
+      busy = false;
+    }).observe(D.body, { childList: true, subtree: true, characterData: true });
+  }
+  function check() {
+    try { if (broken()) start(); } catch (e) {}
+  }
+  function go() {
+    if (D.fonts && D.fonts.load) D.fonts.load("40px QuranFont", "۝١").then(check, check); else setTimeout(check, 1500);
+  }
+  if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", go); else go();
+})(window, document);
