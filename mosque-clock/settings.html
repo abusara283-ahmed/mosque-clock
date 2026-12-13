@@ -5,6 +5,7 @@
   <script src="js/android-app.js"></script>
   <script src="js/settings-textsize.js"></script>
   <script src="js/tvnav.js"></script>
+  <script src="js/picker.js"></script> <!-- الإصدار ١٧٫٥: نافذة اختيار بدل القوائم المنسدلة -->
   <script src="js/preview-gate.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>إعدادات ساعة المسجد</title>
@@ -48,6 +49,18 @@
     .basic-iq { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
     .tabs button[aria-selected="true"] { background: #f8e3a6; color: #0a2e24; border-color: #f8e3a6; }
     main > section.tab-off { display: none; }
+    /* الإصدار ١٧٫٥: شريط القسم الثابت أعلى الصفحة */
+    .sec-bar { position: sticky; z-index: 2; display: flex; align-items: center; gap: 14px; background: #0e4a3d; color: #fff; padding: 8px 14px; min-height: 64px; }
+    .sec-home { display: inline-flex; align-items: center; gap: 10px; flex: none; min-height: 52px; padding: 8px 22px; border-radius: 12px; font-weight: 800; font-size: calc(18px * var(--tz-h, 1)); background: #f8e3a6; color: #0a2e24; border: 2px solid #f8e3a6; }
+    .sec-home .ic { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .sec-home:hover, .sec-home:focus { background: #fff; }
+    .sec-name { flex: 1; min-width: 0; font-size: calc(19px * var(--tz-h, 1)); display: flex; align-items: center; gap: 10px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .sec-name .ic { width: 28px; height: 28px; fill: none; stroke: #f8e3a6; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+    body.on-home .sec-home { display: none; }
+    .sec-foot { display: flex; justify-content: center; padding: 4px 0 10px; }
+    .sec-foot button { min-height: 56px; padding: 10px 28px; font-weight: 800; background: var(--acc); color: #fff; border-radius: 12px; display: inline-flex; gap: 10px; align-items: center; }
+    .sec-foot .ic { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    body.on-home .sec-foot { display: none; }
     #tvCursorBtn[aria-pressed="true"] { background: #f8e3a6; color: #0a2e24; }
     section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
     section h2 { font-size: calc(17px * var(--tz, 1)); margin: 0 0 12px; color: var(--gold); }
@@ -66,7 +79,7 @@
     .hint { line-height: 1.8; }
     html.tz-big main { max-width: 1200px; }
     /* الرأس وشريط الأقسام يكبران قليلاً فقط، ولا يثبت الرأس أعلى الشاشة عند التكبير كي يبقى مكان للخيارات */
-    header, .tabs { font-size: calc(17px * var(--tz-h, 1)); }
+    header, .tabs, .sec-bar { font-size: calc(17px * var(--tz-h, 1)); }
     html.tz-big header { position: static; padding: 10px 20px; }
     @media (max-width: 640px) { header { position: static; } } /* على الجوال: الرأس لا يحجز ثلث الشاشة، ويبقى شريط الأقسام ثابتاً */
     html.tz-big header button, html.tz-big header .btn { padding: 6px 14px; }
@@ -215,7 +228,13 @@
     <button class="ghost" id="textSizeBtn" type="button" title="يكبّر نصوص الإعدادات في هذا الجهاز فقط">حجم الخط: تلقائي</button>
     <button class="ghost" id="tvCursorBtn" type="button" aria-pressed="false" title="الأسهم تحرّك مؤشراً و«موافق» للنقر (أو اضغط «موافق» مطوّلاً)">🖱 وضع الفأرة</button>
   </header>
-  <nav class="tabs" id="tabs" role="tablist" aria-label="أقسام الإعدادات">
+  <!-- الإصدار ١٧٫٥: شريط القسم: زر «الرئيسية» ثابت للرجوع إلى الأقسام واسم القسم المفتوح (بدل شريط التبويبات) -->
+  <div class="sec-bar" id="secBar">
+    <button type="button" class="sec-home" id="secHome"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>الرئيسية</span></button>
+    <b class="sec-name" id="secName">الأقسام</b>
+  </div>
+  <!-- قائمة الأقسام (مخفية): مصدر أسماء الأقسام وأيقوناتها فقط -->
+  <nav class="tabs" id="tabs" role="tablist" aria-label="أقسام الإعدادات" hidden aria-hidden="true">
     <button type="button" role="tab" data-t="home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>الأقسام</span></button>
     <button type="button" role="tab" data-t="basic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>أساسي</span></button>
     <button type="button" role="tab" data-t="prayer"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V12c0-4 3.5-6.5 8-9 4.5 2.5 8 5 8 9v9"/><path d="M2 21h20"/><path d="M10 21v-5a2 2 0 0 1 4 0v5"/></svg><span>أوقات الصلاة</span></button>
@@ -270,7 +289,8 @@
       <p class="hint" style="margin-top:0">يكفي هذا لتشغيل الساعة في المسجد. اضغط «حفظ» أعلى الصفحة بعد التعديل. باقي الخيارات في «الإعدادات المتقدمة» أسفل هذه الصفحة.</p>
       <div class="grid">
         <label>اسم المسجد<input data-k="mosqueName"></label>
-        <label>الولاية / المدينة<select id="presetBasic"><option value="">— كما هي —</option></select></label>
+        <label>المحافظة <span class="new">١٧٫٥</span><select id="govBasic"></select></label>
+        <label>الولاية<select id="presetBasic"></select></label>
         <label>تصحيح التاريخ الهجري<select data-k="hijriOffset" data-num="1" id="hijriBasic"></select></label>
         <label>اتجاه الشاشة<select data-k="orientation"><option value="auto">تلقائي</option><option value="landscape">أفقي</option><option value="portrait">عمودي</option></select></label>
         <label>نوع هذه الشاشة <span class="new">١٦٫٩</span><select data-k="screenMode"><option value="clock">ساعة المسجد (الشاشة الرئيسية)</option><option value="content">شاشة المحتوى (ثانوية: آيات وأذكار وفتاوى)</option></select></label>
@@ -830,9 +850,8 @@
       <h2>المسجد والموقع</h2>
       <div class="grid">
         <label>اسم المسجد<input data-k="mosqueName"></label>
-        <label>الولاية / المدينة
-          <select id="preset"><option value="">— اختر —</option></select>
-        </label>
+        <label>المحافظة<select id="gov"></select></label>
+        <label>الولاية<select id="preset"></select></label>
         <label>اسم المدينة<input data-k="cityName"></label>
         <label>خط العرض<input type="number" step="0.0001" data-k="latitude"></label>
         <label>خط الطول<input type="number" step="0.0001" data-k="longitude"></label>
@@ -1377,26 +1396,51 @@
       return r;
     }
 
-    var sel = document.getElementById("preset");
-    var groups = {};
-    PRESETS.forEach(function (p, i) {
-      var gname = p[3] || "مدن";
-      if (!groups[gname]) { groups[gname] = document.createElement("optgroup"); groups[gname].label = "محافظة " + gname; sel.appendChild(groups[gname]); }
-      var o = document.createElement("option"); o.value = i; o.textContent = p[0]; groups[gname].appendChild(o);
-    });
+    // الإصدار ١٧٫٥: اختيار الموقع على خطوتين: المحافظة أولاً، ثم ولاياتها فقط (كل ولايات السلطنة الـ٦٣).
+    // اختيار الولاية يضبط اسم المدينة والإحداثيات، فيتغير اسم الولاية تحت الساعة تلقائياً (ما لم يُكتب اسم يدوياً في «شاشة المحتوى»).
+    var sel = document.getElementById("preset"), selB = document.getElementById("presetBasic");
+    var govA = document.getElementById("gov"), govB = document.getElementById("govBasic");
+    var GOVS = [];
+    PRESETS.forEach(function (p) { var g = p[3] || "مدن"; if (GOVS.indexOf(g) < 0) GOVS.push(g); });
+    function govOf(name) { for (var i = 0; i < PRESETS.length; i++) if (PRESETS[i][0] === name) return PRESETS[i][3] || "مدن"; return ""; }
+    function fillGov(g) {
+      g.innerHTML = '<option value="">— اختر المحافظة —</option>';
+      GOVS.forEach(function (n) { var o = document.createElement("option"); o.value = n; o.textContent = "محافظة " + n; g.appendChild(o); });
+    }
+    function fillWil(w, gname) {
+      w.innerHTML = "";
+      var o0 = document.createElement("option"); o0.value = ""; o0.textContent = gname ? "— اختر الولاية —" : "— اختر المحافظة أولاً —"; w.appendChild(o0);
+      PRESETS.forEach(function (p, i) { if ((p[3] || "مدن") !== gname) return; var o = document.createElement("option"); o.value = i; o.textContent = p[0]; w.appendChild(o); });
+      w.disabled = !gname;
+    }
+    [govA, govB].forEach(fillGov);
+    // يُظهر المحافظة والولاية المحفوظتين (أو المحافظة وحدها إن كُتب اسم مدينة يدوياً)
+    function syncLoc() {
+      var name = (document.querySelector('[data-k="cityName"]') || {}).value || S.cityName || "", g = govOf(name);
+      [[govA, sel], [govB, selB]].forEach(function (pair) {
+        if (!pair[0] || !pair[1]) return;
+        if (g) pair[0].value = g;
+        fillWil(pair[1], pair[0].value);
+        var idx = ""; PRESETS.forEach(function (p, i) { if (p[0] === name && (p[3] || "مدن") === pair[0].value) idx = String(i); });
+        pair[1].value = idx;
+      });
+    }
+    function pickGov(g, w, other, otherW) {
+      fillWil(w, g.value);
+      if (other) { other.value = g.value; fillWil(otherW, g.value); }
+      if (g.value) toast("محافظة " + g.value + ": اختر الولاية الآن", 2600);
+    }
+    if (govA) govA.onchange = function () { pickGov(govA, sel, govB, selB); };
+    if (govB) govB.onchange = function () { pickGov(govB, selB, govA, sel); };
     sel.onchange = function () {
       var p = PRESETS[sel.value]; if (!p) return;
       read(); S.cityName = p[0]; S.latitude = p[1]; S.longitude = p[2]; S.timezone = 4; fill();
     };
+    if (selB) selB.onchange = function () { if (selB.value === "") return; sel.value = selB.value; sel.onchange(); toast("الولاية: " + PRESETS[selB.value][0] + " • اضغط حفظ"); };
     // الإصدار ١٦: خيارات التصحيح الهجري نفسها في «أساسي»
     var hjB = document.getElementById("hijriBasic"), hjA = document.querySelector('#hijriSec [data-k="hijriOffset"]');
     if (hjB && hjA) hjB.innerHTML = hjA.innerHTML;
     // الإصدار ١٦: قائمة الولايات نفسها في «أساسي»
-    var selB = document.getElementById("presetBasic");
-    if (selB) {
-      [].forEach.call(sel.children, function (g, i) { if (i) selB.appendChild(g.cloneNode(true)); });
-      selB.onchange = function () { if (selB.value === "") return; sel.value = selB.value; sel.onchange(); toast("المدينة: " + PRESETS[selB.value][0] + " • اضغط حفظ"); };
-    }
 
 
     // ——— المظهر: القوالب، الخلفيات، المعاينة الحية ———
@@ -2192,7 +2236,7 @@
       if (/^#[0-9a-f]{6}$/i.test(S.accentColor || "")) $e("accentPick").value = S.accentColor;
     }
     var fill7 = fill;
-    fill = function () { fill7(); tafsUI(); adkFill(); fatUI(); logoUI(); khatmaUI(); v7UI(); };
+    fill = function () { fill7(); tafsUI(); adkFill(); fatUI(); logoUI(); khatmaUI(); v7UI(); syncLoc(); };
     var read7 = read;
     read = function () { read7(); adkRead(); };
 
@@ -2203,30 +2247,50 @@
   <script src="js/advanced.js"></script>
   <script>
     // الإصدار ١١٫١: الإعدادات في تبويبات (تناسب الريموت: يمين/يسار بين التبويبات، أعلى/أسفل داخل التبويب)
-    // الإصدار ١٦٫٥: تفتح الإعدادات على صفحة «الأقسام» بأيقونات كبيرة، ويبقى شريط الأقسام أعلى الصفحة للتنقل السريع
+    // الإصدار ١٦٫٥: تفتح الإعدادات على صفحة «الأقسام» بأيقونات كبيرة
+    // الإصدار ١٧٫٥: لا شريط تبويبات: صفحة «الأقسام» فقط، وداخل كل قسم زر «الرئيسية» ثابت أعلاه (وآخر أسفله) للرجوع.
+    // الرجوع (Esc أو زر الرجوع في الريموت) من داخل قسم يعود إلى الأقسام. ويُحفظ آخر قسم فُتح فتعود إليه الإعدادات.
     (function () {
-      var tabs = document.getElementById("tabs"), head = document.querySelector("header"), home = document.getElementById("homeGrid"), KEY = "mosqueClock.settingsTab";
-      function stick() { tabs.style.top = (getComputedStyle(head).position === "sticky" ? head.offsetHeight : 0) + "px"; }
+      var tabs = document.getElementById("tabs"), bar = document.getElementById("secBar"), head = document.querySelector("header"), home = document.getElementById("homeGrid"), KEY = "mosqueClock.settingsTab";
+      var name = document.getElementById("secName"), cur = "home";
+      var foot = document.createElement("div"); foot.className = "sec-foot";
+      foot.innerHTML = '<button type="button" id="secHomeFoot"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>الرجوع إلى الأقسام</button>';
+      document.querySelector("main").appendChild(foot);
+      function stick() { bar.style.top = (getComputedStyle(head).position === "sticky" ? head.offsetHeight : 0) + "px"; }
       function known(t) { return t === "home" || !!document.querySelector('main > section[data-tab="' + t + '"]'); }
       function show(t, focus) {
         if (!known(t)) t = "home";
+        cur = t;
         home.hidden = t !== "home";
+        document.body.classList.toggle("on-home", t === "home");
         [].forEach.call(document.querySelectorAll("main > section[data-tab]"), function (s) { s.classList.toggle("tab-off", s.dataset.tab !== t); });
-        [].forEach.call(tabs.children, function (b) { b.setAttribute("aria-selected", b.dataset.t === t ? "true" : "false"); b.tabIndex = 0; });
-        try { sessionStorage.setItem(KEY, t); } catch (e) {}
+        [].forEach.call(tabs.children, function (b) { b.setAttribute("aria-selected", b.dataset.t === t ? "true" : "false"); });
+        var tile = home.querySelector('[data-go="' + t + '"]'), b = tabs.querySelector('[data-t="' + t + '"]');
+        name.innerHTML = t === "home" ? "أقسام الإعدادات" : ((b && b.querySelector("svg") ? b.querySelector("svg").outerHTML : "") + "<span>" + (tile && tile.querySelector("b") ? tile.querySelector("b").textContent : (b ? b.textContent.trim() : "")) + "</span>");
+        try { localStorage.setItem(KEY, t); sessionStorage.setItem(KEY, t); } catch (e) {}
         window.scrollTo(0, 0);
         dispatchEvent(new Event("resize")); // المعاينة الحية تعيد حساب مقاسها
-        var b = tabs.querySelector('[data-t="' + t + '"]');
-        if (b && b.scrollIntoView && tabs.scrollWidth > tabs.clientWidth) { var r = b.getBoundingClientRect(), n = tabs.getBoundingClientRect(); if (r.left < n.left || r.right > n.right) tabs.scrollLeft += (r.left + r.right) / 2 - (n.left + n.right) / 2; }
-        if (focus && b) b.focus();
+        if (focus) {
+          var f = t === "home" ? (home.querySelector('[data-go="' + focus + '"]') || home.querySelector(".home-tile")) : document.getElementById("secHome");
+          if (f) f.focus({ preventScroll: true });
+        }
       }
-      tabs.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) show(b.dataset.t); });
-      // التنقل بالريموت: الوصول إلى تبويب يفتحه مباشرة
-      tabs.addEventListener("focusin", function (e) { var b = e.target.closest("button"); if (b && b.getAttribute("aria-selected") !== "true") show(b.dataset.t); });
+      function goHome() { var from = cur; show("home", from); }
+      document.getElementById("secHome").addEventListener("click", goHome);
+      foot.querySelector("button").addEventListener("click", goHome);
       home.addEventListener("click", function (e) { var b = e.target.closest("[data-go]"); if (b) show(b.dataset.go, true); });
       var hb = document.getElementById("homeBtn");
-      if (hb) hb.addEventListener("click", function () { show("home", true); });
-      var t = "home"; try { t = sessionStorage.getItem(KEY) || "home"; } catch (e) {}
+      if (hb) hb.addEventListener("click", goHome);
+      // الرجوع: يغلق نافذة الاختيار ووضع الفأرة أولاً (في tvnav.js)، ثم يعود من القسم إلى الأقسام
+      function backToHome() { if (cur !== "home") { goHome(); return true; } return false; }
+      if (window.TvNav) { var tb = TvNav.back; TvNav.back = function () { return tb() || backToHome(); }; }
+      addEventListener("keydown", function (e) {
+        if (e.defaultPrevented || !(e.key === "Escape" || e.key === "GoBack" || e.key === "BrowserBack")) return;
+        var a = document.activeElement;
+        if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.type !== "checkbox" && a.type !== "radio" && a.type !== "range") { a.blur(); e.preventDefault(); return; }
+        if (backToHome()) e.preventDefault();
+      });
+      var t = "home"; try { t = localStorage.getItem(KEY) || sessionStorage.getItem(KEY) || "home"; } catch (e) {}
       addEventListener("resize", stick); stick();
       show(t);
       window.SettingsTabs = { show: show };

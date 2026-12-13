@@ -14,7 +14,7 @@ async function settings(b, init, W, H) {
   await p.goto(base + 'settings.html'); await p.waitForTimeout(1500);
   // الإصدار ١٦٫٥: الأذكار والفتاوى في قسمين منفصلين؛ نفتح القسم قبل كل خطوة
   p.tab = async t => { await p.evaluate(t => SettingsTabs.show(t), t); await p.waitForTimeout(250); };
-  await p.click('#tabs [data-t="fatwa"]'); await p.waitForTimeout(400);
+  await p.evaluate(() => SettingsTabs.show("fatwa")); await p.waitForTimeout(400);
   return p;
 }
 async function dl(p, sel) {
@@ -53,7 +53,7 @@ const toast = p => p.textContent('#toast');
   const nf = path.join(tmp, 'plain.txt'); fs.writeFileSync(nf, 'اللهم صل على محمد | ١٠\nسبحان الله');
   await p.setInputFiles('#adkFile', nf); await p.waitForTimeout(500);
   ok(await p.isVisible('#adkFb'), 'ملف بلا عناوين: تسأل المعاينة لأي قسم');
-  await p.selectOption('#adkFb', 'evening'); await p.waitForTimeout(300);
+  await p.evaluate(() => { var s = document.getElementById('adkFb'); s.value = 'evening'; s.dispatchEvent(new Event('change', { bubbles: true })); }); await p.waitForTimeout(300); // ١٧٫٥: القائمة مخفية خلف زر الاختيار
   ok(/المساء: ٢/.test(await p.textContent('#adkPrev')), 'بعد اختيار القسم: يُقرأ الملف');
   await p.click('#adkPrev [data-a="append"]'); await p.waitForTimeout(300);
   ok(/اللهم صل على محمد \| ١٠$/m.test(await p.inputValue('#adkEvening')) && (await p.inputValue('#adkEvening')).split('\n').length === 17, 'الإضافة تضع الذكرين بعد أذكار المساء الحالية');
@@ -72,7 +72,7 @@ const toast = p => p.textContent('#toast');
   f = await dl(p, '#fatwaCurBtn');
   ok(/س: ما حكم صلاة الجماعة؟/.test(f.text) && /المصدر: تجربة/.test(f.text), 'تنزيل الفتاوى الحالية بالقالب نفسه');
   // أزرار التنزيل الأخرى تعمل كذلك (النسخة الاحتياطية)
-  await p.click('#tabs [data-t="system"]'); await p.waitForTimeout(300);
+  await p.evaluate(() => SettingsTabs.show("system")); await p.waitForTimeout(300);
   const bk = await p.$('#exportCfg');
   if (bk) { const d2 = await dl(p, '#exportCfg'); ok(/\.json$/.test(d2.name) && JSON.parse(d2.text).settings, 'زر النسخة الاحتياطية ينزّل ملفاً صالحاً'); }
   ok(!p.errs.length, 'لا أخطاء في الصفحة' + (p.errs.length ? ': ' + p.errs.join(' | ') : ''));

@@ -26,6 +26,8 @@
         '<div class="rd-head"><span class="rd-star" aria-hidden="true">' + star() + '</span><span class="rd-kind" id="rdKind"></span><span class="rd-sub" id="rdSub"></span><span class="rd-mosque" id="rdMosque" hidden></span><span class="rd-date date-pair" id="rdDate"></span></div>' +
         '<div class="rd-body" id="rdBody">' +
           '<div class="rd-card" id="rdCard">' + corners() +
+            // الإصدار ١٧٫٥: في «شاشة المحتوى» ينتقل عنوان القسم من الرأس إلى كبسولة داخل الإطار (الزاوية العليا اليمنى)
+            '<div class="rd-cap" id="rdCap"><span class="rd-cap-star" aria-hidden="true">' + star() + '</span><span class="rd-cap-kind" id="rdCapKind"></span><span class="rd-cap-sub" id="rdCapSub"></span></div>' +
             '<div class="rd-title" id="rdTitle"></div>' +
             '<div class="rd-basmala" id="rdBasmala" hidden></div>' +
             '<div class="rd-main" id="rdMain"></div>' +
@@ -243,7 +245,7 @@
     if (d.dateHtml) {
       var fitNow = Date.now() - (+dk.dataset.fit || 0) > 20000; // إعادة القياس دورياً (بعد تحميل الخطوط أو تغيّر الاتجاه)
       if (dk.dataset.k !== d.dateHtml) { dk.dataset.k = d.dateHtml; dk.innerHTML = d.dateHtml; dk.className = "rd-date date-pair"; fitNow = true; }
-      if (fitNow && window.ClockQuiet) { dk.dataset.fit = Date.now() - (dk.dataset.refit ? 0 : 18000); dk.dataset.refit = dk.dataset.refit ? "1" : "0"; ClockQuiet.fitLine(dk, 0.7); }
+      if (fitNow) { dk.dataset.fit = Date.now() - (dk.dataset.refit ? 0 : 18000); dk.dataset.refit = dk.dataset.refit ? "1" : "0"; fitDate(dk, 0.6); }
     } else if (dk.textContent !== d.date) dk.textContent = d.date;
     $("dkNL").textContent = d.nextLabel; $("dkNN").textContent = d.nextName; $("dkNLeft").textContent = d.nextLeft;
     var k = d.prayers.map(function (p) { return p.name + p.adhan + p.iq + p.cls; }).join("|");
@@ -281,24 +283,32 @@
       el.style.fontSize = (base * s).toFixed(2) + "px";
     }
   }
-  function fitMosque(el) {
-    el.style.fontSize = ""; el.style.maxWidth = ""; el.style.visibility = ""; el.style.left = "";
-    var head = el.parentNode, portrait = document.body.classList.contains("portrait");
-    if (!portrait) { // المساحة الخالية بين عنوان القسم (يميناً) والتاريخ (يساراً)، والاسم في منتصف الشاشة ما أمكن
-      var h = head.getBoundingClientRect(), cx = h.left + h.width / 2, gap = h.height * 0.7;
-      var right = h.right, left = h.left;
-      [$("rdKind"), $("rdSub")].forEach(function (x) { var r = rectOf(x); if (r && r.width && x.textContent && r.left < right) right = r.left; });
-      var d = $("rdDate"), dr = rectOf(d);
-      if (dr && d.textContent) left = Math.max(left, dr.right - (parseFloat(getComputedStyle(d).paddingRight) || 0));
-      var room = Math.max(0, right - left - 2 * gap);
-      el.style.maxWidth = room.toFixed(0) + "px";
-      shrinkToFit(el, 0.55);
-      var tw = el.offsetWidth, c = Math.max(left + gap + tw / 2, Math.min(right - gap - tw / 2, cx));
-      el.style.left = (c - h.left).toFixed(0) + "px";
-      if (room < 40) el.style.visibility = "hidden"; // لا مكان إطلاقاً
-      return;
+  // الإصدار ١٧٫٥: رأس «شاشة المحتوى» سطر واحد: اسم المسجد يميناً، واليوم والتاريخان من الوسط إلى اليسار.
+  // يصغر خط الاسم إن طال (حتى ٥٥٪) ثم التاريخ (حتى ٧٠٪). في العمودي إن لم يتسعا معاً ينتقل التاريخ إلى سطر ثانٍ.
+  // يصغّر سطر التاريخ حتى يتسع (الحشو الجانبي لا يصغر مع الخط، فتكفي بضع خطوات بعد التقدير الأول)
+  function fitDate(d, min) {
+    if (window.ClockQuiet) ClockQuiet.fitLine(d, min);
+    var base = parseFloat(d.style.fontSize) || parseFloat(getComputedStyle(d).fontSize) || 16, full = base;
+    d.style.fontSize = ""; full = parseFloat(getComputedStyle(d).fontSize) || base; d.style.fontSize = base + "px";
+    for (var n = 0; n < 6 && d.clientWidth > 4 && d.scrollWidth > d.clientWidth + 1 && base > full * min; n++) {
+      base = Math.max(full * min, base * 0.96); d.style.fontSize = base.toFixed(2) + "px";
     }
-    shrinkToFit(el, 0.5);
+  }
+  function fitMosque(el) {
+    var head = el.parentNode, d = $("rdDate"), portrait = document.body.classList.contains("portrait");
+    head.classList.remove("rd-wrap");
+    el.style.fontSize = ""; el.style.maxWidth = ""; el.style.visibility = ""; el.style.left = "";
+    d.style.fontSize = "";
+    var cs = getComputedStyle(head), w = head.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+    var gap = parseFloat(cs.columnGap || cs.gap) || 0;
+    // كلٌّ في نصفه. العمودي: إن احتاج أحدهما تصغيراً أكثر من ٢٠٪ فالسطران أوضح من بعيد.
+    // الأفقي يبقى سطراً واحداً، إلا إن لم يتسع حتى بأقصى تصغير (شاشة ضيقة مع الشريط الجانبي)
+    var half = w / 2 - gap, dw = d.clientWidth || half, kM = portrait ? 0.8 : 0.55, kD = portrait ? 0.8 : 0.62;
+    if (el.scrollWidth * kM > half || d.scrollWidth * kD > dw) {
+      head.classList.add("rd-wrap"); shrinkToFit(el, 0.5); fitDate(d, 0.6); return;
+    }
+    shrinkToFit(el, 0.55);
+    fitDate(d, portrait ? 0.7 : 0.62);
   }
   function fitWilaya(el) {
     el.style.fontSize = ""; el.style.visibility = "";
@@ -341,6 +351,10 @@
     var i = frameAt(cur, view.since);
     $("rdKind").textContent = view.label || KINDS[view.kind] || "";
     $("rdSub").textContent = view.sub || "";
+    var ck = $("rdKind").textContent, cs = $("rdSub").textContent;
+    if ($("rdCapKind").textContent !== ck) $("rdCapKind").textContent = ck;
+    if ($("rdCapSub").textContent !== cs) $("rdCapSub").textContent = cs;
+    $("rdCap").classList.toggle("empty", !ck && !cs);
     renderNames();
     if (i < 0) { $("rdMain").textContent = "…"; return; }
     if (i !== shownFrame) { shownFrame = i; renderFrame(cur, i); }

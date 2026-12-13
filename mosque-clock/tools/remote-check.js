@@ -20,11 +20,11 @@ function ok(c, m) { if (c) pass++; else { fail++; console.log("  ✗ " + m); } }
   var p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
   var errors = []; p.on("pageerror", function (e) { errors.push(e.message); });
   // الإصدار ١٦٫٥: الصفحة تفتح على «الأقسام» بأيقونات كبيرة، والريموت يصلها ويفتح القسم بـ«موافق»
-  await p.addInitScript(function () { try { localStorage.removeItem("mosqueClock.cursor"); sessionStorage.removeItem("mosqueClock.settingsTab"); } catch (e) {} });
+  await p.addInitScript(function () { try { localStorage.removeItem("mosqueClock.cursor"); sessionStorage.removeItem("mosqueClock.settingsTab"); localStorage.removeItem("mosqueClock.settingsTab"); } catch (e) {} });
   await p.goto(base + "settings.html");
   await p.waitForTimeout(1500);
   var home = await p.evaluate(function () {
-    var list = TvNav.focusables().filter(function (el) { return el.closest("main, #tabs"); });
+    var list = TvNav.focusables().filter(function (el) { return el.closest("main, #secBar"); });
     var tiles = [].slice.call(document.querySelectorAll("#homeGrid [data-go]"));
     return { shown: !document.getElementById("homeGrid").hidden, tiles: tiles.length, reach: tiles.every(function (t) { return list.indexOf(t) >= 0; }), allOff: [].every.call(document.querySelectorAll("main > section[data-tab]"), function (s) { return s.classList.contains("tab-off"); }) };
   });
@@ -33,19 +33,19 @@ function ok(c, m) { if (c) pass++; else { fail++; console.log("  ✗ " + m); } }
   await p.evaluate(function () { TvNav.go(document.querySelector('#homeGrid [data-go="prayer"]')); });
   await p.keyboard.press("Enter");
   await p.waitForTimeout(300);
-  ok(await p.evaluate(function () { return document.getElementById("homeGrid").hidden && document.querySelector('section[data-tab="prayer"]:not(.tab-off)') && document.activeElement.dataset.t === "prayer"; }), "موافق على أيقونة يفتح قسمها");
+  ok(await p.evaluate(function () { return document.getElementById("homeGrid").hidden && document.querySelector('section[data-tab="prayer"]:not(.tab-off)') && document.activeElement.id === "secHome"; }), "موافق على أيقونة يفتح قسمها والتحديد على زر «الرئيسية»");
   if (outDir) { fs.mkdirSync(outDir, { recursive: true }); await p.evaluate(function () { SettingsTabs.show("home"); }); await p.screenshot({ path: path.join(outDir, "settings-home.png") }); }
   var key = async function (k, n) { for (var i = 0; i < (n || 1); i++) { await p.keyboard.press(k); await p.waitForTimeout(40); } };
   var active = function () { return p.evaluate(function () { var a = document.activeElement; return a ? (a.dataset.k || a.dataset.t || a.id || a.tagName + ":" + (a.textContent || "").trim().slice(0, 20)) : null; }); };
 
   // ١) شبكة التنقل لكل تبويب
   var tabs = await p.evaluate(function () { return [].map.call(document.querySelectorAll("#tabs button"), function (b) { return b.dataset.t; }); });
-  ok(tabs.length === 15, "١٥ زراً في شريط الأقسام («الأقسام» + ١٤)");
+  ok(tabs.length === 15, "١٥ قسماً («الأقسام» + ١٤)");
   for (var t of tabs) {
     var r = await p.evaluate(function (t) {
       SettingsTabs.show(t);
-      var list = TvNav.focusables().filter(function (el) { return el.closest("main, #tabs"); });
-      var tab = document.querySelector('#tabs [data-t="' + t + '"]');
+      var list = TvNav.focusables().filter(function (el) { return el.closest("main, #secBar"); });
+      var tab = t === "home" ? document.querySelector("#homeGrid .home-tile") : document.getElementById("secHome"); // الإصدار ١٧٫٥: زر «الرئيسية» بدل شريط التبويبات
       var idx = new Map(list.map(function (el, i) { return [el, i]; }));
       var adj = list.map(function (el) { return ["up", "down", "left", "right"].map(function (d) { return TvNav.next(el, d, list); }).filter(function (n) { return n && idx.has(n); }).map(function (n) { return idx.get(n); }); });
       function reach(from, edges) { var seen = new Set([from]), q = [from]; while (q.length) { var x = q.shift(); edges[x].forEach(function (y) { if (!seen.has(y)) { seen.add(y); q.push(y); } }); } return seen; }
@@ -65,14 +65,17 @@ function ok(c, m) { if (c) pass++; else { fail++; console.log("  ✗ " + m); } }
     console.log("  تبويب " + t + ": " + r.total + " عنصراً");
   }
 
-  // ٢) التنقل بين التبويبات بالأسهم
+  // ٢) الإصدار ١٧٫٥: لا شريط تبويبات: «الرئيسية» والرجوع يعودان إلى الأقسام، والتحديد على القسم الذي خرجنا منه
   await p.evaluate(function () { SettingsTabs.show("look", true); });
-  await key("ArrowLeft");
-  ok(await p.evaluate(function () { return document.activeElement.dataset.t === "date" && document.querySelector('section[data-tab="date"]:not(.tab-off)') && document.querySelector('#lookSec').classList.contains("tab-off"); }), "يسار من «المظهر والخلفية» يفتح «التاريخ»");
-  await key("ArrowRight");
-  ok(await active() === "look", "يمين يعود للقسم السابق");
+  ok(await active() === "secHome", "فتح قسم يضع التحديد على زر «الرئيسية»");
   await key("ArrowDown");
-  ok(await p.evaluate(function () { return !!document.activeElement.closest("main"); }), "أسفل من التبويب يدخل محتواه");
+  ok(await p.evaluate(function () { return !!document.activeElement.closest("main"); }), "أسفل من «الرئيسية» يدخل محتوى القسم");
+  await key("Escape");
+  ok(await p.evaluate(function () { return document.body.classList.contains("on-home") && document.activeElement.dataset.go === "look"; }), "الرجوع من داخل القسم يعود إلى الأقسام والتحديد على «المظهر والخلفية»");
+  await key("ArrowRight"); await key("Enter");
+  ok(await p.evaluate(function () { return !document.body.classList.contains("on-home") && !document.querySelector('section[data-tab="alerts"]').classList.contains("tab-off") && document.activeElement.id === "secHome"; }), "يمين ثم «موافق» يفتح القسم المجاور («التنبيهات والصوت»)");
+  await key("Enter");
+  ok(await p.evaluate(function () { return document.body.classList.contains("on-home"); }), "«موافق» على «الرئيسية» يعود إلى الأقسام");
 
   // ٣) المشكلة المبلّغ عنها: منزلقة حجم الساعة
   await p.evaluate(function () { SettingsTabs.show("look"); TvNav.go(document.querySelector('[data-size="clock"]')); });
@@ -102,10 +105,10 @@ function ok(c, m) { if (c) pass++; else { fail++; console.log("  ✗ " + m); } }
   ok(await p.evaluate(function () { return !TvNav.editing(); }), "موافق مرة ثانية يُنهي التعديل");
 
   // ٤) القائمة المنسدلة وحقل الرقم ومربع الاختيار
-  await p.evaluate(function () { SettingsTabs.show("look"); TvNav.go(document.querySelector('select[data-k="ampmPos"]')); });
+  await p.evaluate(function () { SettingsTabs.show("look"); TvNav.go(document.querySelector('select[data-k="ampmPos"]')._pk); });
   var sv = await p.evaluate(function () { return document.querySelector('select[data-k="ampmPos"]').value; });
   await key("ArrowDown");
-  ok(await p.evaluate(function (sv) { var s = document.querySelector('select[data-k="ampmPos"]'); return s.value === sv && document.activeElement !== s; }, sv), "أسفل على القائمة المنسدلة ينقل ولا يغيّر الاختيار");
+  ok(await p.evaluate(function (sv) { var s = document.querySelector('select[data-k="ampmPos"]'); return s.value === sv && document.activeElement !== s._pk && !MCPicker.isOpen(); }, sv), "أسفل على زر الاختيار ينقل ولا يغيّر الاختيار");
   await p.evaluate(function () { SettingsTabs.show("date"); TvNav.go(document.querySelector('#hijriSec input[type=number][data-k="hijriOffset"]')); });
   var nv = await p.evaluate(function () { return document.querySelector('#hijriSec [data-k="hijriOffset"]').value; });
   await key("ArrowUp");
@@ -117,7 +120,7 @@ function ok(c, m) { if (c) pass++; else { fail++; console.log("  ✗ " + m); } }
   await key("Enter");
 
   // ٥) وضع الفأرة
-  await p.evaluate(function () { SettingsTabs.show("look"); window.scrollTo(0, 0); TvNav.go(document.querySelector('#tabs [data-t="look"]')); });
+  await p.evaluate(function () { SettingsTabs.show("look"); window.scrollTo(0, 0); TvNav.go(document.getElementById("secHome")); });
   await p.keyboard.down("Enter"); await p.waitForTimeout(1100); await p.keyboard.up("Enter");
   ok(await p.evaluate(function () { return TvNav.isCursor(); }), "ضغط مطوّل على «موافق» يفعّل وضع الفأرة");
   var c0 = await p.evaluate(function () { return TvNav.cursorPos(); });

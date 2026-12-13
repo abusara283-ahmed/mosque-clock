@@ -1885,6 +1885,34 @@ console.log("٣٥. الإصدار ١٧: لوحة التحكم المركزية")
   ok(!/=>|\blet\b|\bconst\b|`|\?\.|\?\?/.test(noCmt(cl)), "بلا صيغ جافاسكربت حديثة");
 })();
 
+// ٣٦. الإصدار ١٧٫٥: رأس شاشة المحتوى، واختيار المحافظة ثم الولاية، وصفحة الأقسام ونافذة الاختيار
+console.log("٣٦. الإصدار ١٧٫٥: الرأس والأقسام ونافذة الاختيار والولايات");
+(function () {
+  var vm = require("vm"), root = path.join(__dirname, "..");
+  function rd(f) { return fs.readFileSync(path.join(root, f), "utf8"); }
+  var noCmt = function (t) { return t.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, ""); };
+  var Wc = { window: {} }; vm.createContext(Wc); vm.runInContext(rd("data/oman-cities.js"), Wc);
+  var C = Wc.window.OMAN_CITIES, G = {};
+  C.forEach(function (c) { G[c[3]] = (G[c[3]] || 0) + 1; });
+  ok(C.length === 63 && Object.keys(G).length === 11, "كل ولايات السلطنة: ٦٣ ولاية في ١١ محافظة (" + C.length + ")");
+  var want = { "مسقط": 6, "ظفار": 10, "مسندم": 4, "البريمي": 3, "الداخلية": 9, "شمال الباطنة": 6, "جنوب الباطنة": 6, "جنوب الشرقية": 5, "شمال الشرقية": 7, "الظاهرة": 3, "الوسطى": 4 };
+  Object.keys(want).forEach(function (g) { ok(G[g] === want[g], "عدد ولايات محافظة " + g + ": " + G[g]); });
+  ok(C.every(function (c) { return c[1] > 16 && c[1] < 26.6 && c[2] > 51.9 && c[2] < 59.9; }), "إحداثيات كل الولايات داخل حدود السلطنة");
+  var names = C.map(function (c) { return c[0]; });
+  ok(names.length === new Set(names).size, "لا ولاية مكررة");
+  ["مسقط", "نزوى", "صحار", "صلالة", "هيما", "خصب"].forEach(function (n) { ok(names.indexOf(n) >= 0, "الأسماء القديمة باقية (الإعدادات المحفوظة تعمل): " + n); });
+  var set = rd("settings.html"), pk = rd("js/picker.js"), tv = rd("js/tvnav.js"), rj = rd("js/reader.js"), rc = rd("css/reader.css"), sw = rd("sw.js");
+  ok(/id="govBasic"/.test(set) && /id="gov"/.test(set) && /id="presetBasic"/.test(set) && /id="preset"/.test(set) && /function fillWil/.test(set) && /syncLoc\(\); \};/.test(set), "الموقع: المحافظة أولاً ثم ولاياتها، في «أساسي» و«أوقات الصلاة»");
+  ok(/id="secBar"/.test(set) && /id="secHome"/.test(set) && /id="tabs"[^>]*hidden/.test(set) && /TvNav\.back = function/.test(set) && /localStorage\.setItem\(KEY, t\)/.test(set), "الإعدادات: صفحة الأقسام وزر «الرئيسية» ثابت، والرجوع يعود للأقسام، ويُحفظ آخر قسم");
+  ok(set.indexOf('src="js/picker.js"') > set.indexOf('src="js/tvnav.js"') && sw.indexOf('"js/picker.js"') >= 0, "نافذة الاختيار محمّلة في الإعدادات ومحفوظة بلا إنترنت");
+  ok(/select\.pk-src \{ display: none !important; \}/.test(pk) && /Object\.defineProperty\(sel, "value"/.test(pk) && /dispatchEvent\(new Event\("change"/.test(pk) && /setAttribute\("inert"/.test(pk), "القائمة الأصلية تبقى مصدر القيمة، والزر يتبعها، والاختيار يطلق change");
+  ok(/MCPicker\.isOpen\(\)\) \{ e\.preventDefault\(\); e\.stopImmediatePropagation\(\); MCPicker\.close\(\)/.test(tv) && /function scroller\(el\)/.test(tv) && /sc\.scrollTop \+= v/.test(tv), "الريموت: الرجوع يغلق النافذة أولاً، والتحديد والمؤشر يمرّران القائمة من داخلها");
+  ok(/id="rdCap"/.test(rj) && /rd-wrap/.test(rj) && /body\.content-mode \.rd-head \.rd-kind/.test(rc) && /body\.content-mode \.rd-cap:not\(\.empty\)/.test(rc), "شاشة المحتوى: عنوان القسم كبسولة داخل الإطار، والرأس اسم المسجد والتاريخ");
+  ok(/margin-top: 2\.4vh/.test(rc.slice(rc.indexOf("الإصدار ١٧٫٥"))) && /flex: 0 0 50%/.test(rc), "مسافة ثابتة بين الكبسولة والنص، والتاريخ في النصف الأيسر");
+  [pk, tv].forEach(function (t, i) { ok(!/=>|\blet\b|\bconst\b|`|\?\.|\?\?/.test(noCmt(t)), "بلا صيغ جافاسكربت حديثة: " + ["picker.js", "tvnav.js"][i]); });
+  ok(/mosque-clock-v17\.5/.test(sw), "مخزن جديد للإصدار ١٧٫٥");
+})();
+
 console.log("\n" + notes.join("\n"));
 console.log("\nالنتيجة: " + pass + " ناجح، " + fail + " فاشل");
 process.exit(fail ? 1 : 0);

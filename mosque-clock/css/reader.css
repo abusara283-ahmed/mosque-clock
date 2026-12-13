@@ -331,3 +331,38 @@ body.content-mode.portrait .dk-wil { grid-column: 1; grid-row: 1; align-self: en
 body.content-mode.portrait .reader.has-wil .dk-time { align-self: start; }
 /* جانبي (أفقي): سطر تحت الساعة */
 body.content-mode:not(.portrait) .reader[data-dock="side"] .dk-wil { margin-top: .8vh; font-size: 3vh; }
+
+/* ——— الإصدار ١٧٫٥: رأس «شاشة المحتوى» سطر واحد، وعنوان القسم كبسولة داخل الإطار ——— */
+.rd-cap { display: none; }
+/* الرأس: اسم المسجد يميناً، واليوم والتاريخان في النصف الأيسر (من الوسط إلى اليسار) */
+body.content-mode .rd-head .rd-star, body.content-mode .rd-head .rd-kind, body.content-mode .rd-head .rd-sub { display: none; }
+body.content-mode .rd-head { flex-wrap: nowrap; gap: 2vw; min-height: 1.4em; }
+body.content-mode .rd-mosque:not([hidden]) { position: static; -webkit-transform: none; transform: none; -webkit-box-ordinal-group: 1; order: 0;
+  -webkit-box-flex: 0; flex: 0 1 auto; max-width: calc(50% - 2vw); text-align: right; padding: 0; text-overflow: clip; }
+body.content-mode .rd-mosque:not([hidden])::before { margin-left: .45em; }
+body.content-mode .rd-date { -webkit-box-flex: 0; flex: 0 0 50%; width: 50%; max-width: 50%; margin-inline-start: auto; text-align: center; box-sizing: border-box; }
+/* عمودي: سطر واحد إن اتسعا، وإلا ينتقل التاريخ إلى سطر ثانٍ (يقرّر ذلك القياس في reader.js) */
+body.portrait.content-mode .rd-mosque:not([hidden]) { font-size: 5vmin; padding: 0; flex: 0 1 auto; max-width: calc(50% - 2vw); }
+body.content-mode .rd-head.rd-wrap { flex-wrap: wrap; row-gap: 1vmin; }
+body.content-mode .rd-head.rd-wrap .rd-mosque:not([hidden]) { flex: 0 0 100%; max-width: 100%; text-align: center; padding: 0 9vmin; box-sizing: border-box; }
+body.content-mode .rd-head.rd-wrap .rd-date { flex: 0 0 100%; width: 100%; max-width: 100%; margin: 0; }
+
+/* الكبسولة: في الزاوية العليا اليمنى من الإطار مكان زخرفة الركن، ثم مسافة ثابتة قبل أول سطر من النص */
+body.content-mode .rd-cap:not(.empty) { display: -webkit-box; display: flex; -webkit-box-align: center; align-items: center; gap: 1.1vh;
+  -ms-flex-item-align: start; align-self: flex-start; -webkit-box-flex: 0; flex: none; max-width: 100%; overflow: hidden; white-space: nowrap;
+  margin: -1.4vh -3.2vh 2.4vh 0; margin-bottom: auto; padding: .7vh 2.2vh .8vh 2.6vh; border-radius: 99px;
+  font-size: 3vh; line-height: 1.25; font-weight: 800; color: var(--gold2);
+  background: rgba(227,189,107,.12); box-shadow: inset 0 0 0 1.5px var(--line); }
+body.content-mode .rd-card > .rd-ref { margin-bottom: auto; } /* مع margin-bottom:auto للكبسولة يبقى النص في وسط ما تحتها */
+/* حدّ أدنى ثابت بين الكبسولة وأول سطر ظاهر (العنوان، أو البسملة، أو النص) */
+body.content-mode .rd-cap:not(.empty) ~ .rd-title, body.content-mode .rd-cap:not(.empty) ~ .rd-title:empty + .rd-basmala,
+body.content-mode .rd-cap:not(.empty) ~ .rd-title:empty + .rd-basmala[hidden] + .rd-main { margin-top: 2.4vh; }
+body.content-mode .rd-cap .rd-cap-star { width: 3vh; height: 3vh; flex: none; }
+body.content-mode .rd-cap .rd-cap-star svg { width: 100%; height: 100%; fill: none; stroke: var(--gold2); stroke-width: 7; }
+body.content-mode .rd-cap .rd-cap-sub { color: var(--muted); font-size: .8em; font-weight: 700; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+body.content-mode .rd-cap .rd-cap-sub:empty { display: none; }
+body.content-mode .rd-cap .rd-cap-sub::before { content: "•"; margin-inline-end: 1vh; color: var(--gold); }
+body.content-mode .rd-card .rd-corners .tr { display: none; } /* الكبسولة تحل محل زخرفة الركن الأيمن العلوي */
+body.portrait.content-mode .rd-cap:not(.empty) { font-size: 3.6vmin; margin: -2vmin -2.6vmin 0 0; margin-bottom: auto; padding: .8vmin 2.4vmin; }
+body.portrait.content-mode .rd-cap .rd-cap-star { width: 3.4vmin; height: 3.4vmin; }
+.reader[data-look="light"] .rd-cap { background: rgba(168,116,26,.1); }

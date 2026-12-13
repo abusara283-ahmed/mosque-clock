@@ -92,9 +92,23 @@
     return best;
   }
 
+  // الإصدار ١٧٫٥: أقرب حاوية تتمرر داخلياً (قائمة نافذة الاختيار مثلاً)
+  function scroller(el) {
+    for (var n = el && el.parentElement; n && n !== doc.body && n !== root; n = n.parentElement) {
+      if (n.scrollHeight > n.clientHeight + 2) { var oy = getComputedStyle(n).overflowY; if (oy === "auto" || oy === "scroll") return n; }
+    }
+    return null;
+  }
   function reveal(el) {
+    var sc = scroller(el);
+    if (sc) { // داخل حاوية تتمرر: يُمرَّر داخلها فقط
+      var er = el.getBoundingClientRect(), sr = sc.getBoundingClientRect(), pad = 12;
+      if (er.top < sr.top + pad) sc.scrollTop -= sr.top + pad - er.top;
+      else if (er.bottom > sr.bottom - pad) sc.scrollTop += er.bottom - (sr.bottom - pad);
+      if (getComputedStyle(sc).position === "fixed" || sc.closest(".pk-overlay")) return;
+    }
     var r = el.getBoundingClientRect(), top = 90, bottom = innerHeight - 60;
-    var head = doc.querySelector("header"), tabs = doc.getElementById("tabs");
+    var head = doc.querySelector("header"), tabs = doc.getElementById("secBar") || doc.getElementById("tabs");
     if (head && getComputedStyle(head).position === "sticky") top = Math.max(top, head.getBoundingClientRect().bottom + 16);
     if (tabs && getComputedStyle(tabs).position === "sticky") top = Math.max(top, tabs.getBoundingClientRect().bottom + 16);
     if (r.top < top || r.bottom > bottom) scrollBy(0, (r.top + r.bottom) / 2 - (top + bottom) / 2);
@@ -181,6 +195,15 @@
     var t = Date.now() - holdStart, v = Math.min(34, 3 + t / 45);
     cx = Math.max(2, Math.min(innerWidth - 2, cx + dx * v));
     cy += dy * v;
+    // الإصدار ١٧٫٥: المؤشر قرب حافة قائمة تتمرر داخلياً (نافذة الاختيار): تتمرر القائمة نفسها
+    if (dy) {
+      var under = doc.elementFromPoint(cx, Math.max(1, Math.min(innerHeight - 1, cy))), sc = under && (under.scrollHeight > under.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(under).overflowY) ? under : scroller(under));
+      if (sc) {
+        var sr = sc.getBoundingClientRect(), edge = Math.min(70, sr.height / 4);
+        if (dy > 0 && cy > sr.bottom - edge && sc.scrollTop + sc.clientHeight < sc.scrollHeight) { sc.scrollTop += v; cy = Math.min(cy, sr.bottom - 4); place(); raf = requestAnimationFrame(frame); return; }
+        if (dy < 0 && cy < sr.top + edge && sc.scrollTop > 0) { sc.scrollTop -= v; cy = Math.max(cy, sr.top + 4); place(); raf = requestAnimationFrame(frame); return; }
+      }
+    }
     // عند الحافة: تمرير الصفحة
     if (cy > innerHeight - 30) { scrollBy(0, cy - (innerHeight - 30)); cy = innerHeight - 30; }
     if (cy < 30) { scrollBy(0, cy - 30); cy = 30; }
@@ -229,6 +252,8 @@
     if (e.ctrlKey || e.altKey || e.metaKey) return;
     var dir = DIR[e.key], a = doc.activeElement, ty = typeOf(a);
     if (dir || isOk(e)) root.classList.add("kbnav");
+    // الإصدار ١٧٫٥: الرجوع يغلق نافذة الاختيار أولاً (حتى في وضع الفأرة)
+    if (isBack(e) && window.MCPicker && MCPicker.isOpen()) { e.preventDefault(); e.stopImmediatePropagation(); MCPicker.close(); return; }
 
     if (cursorOn) {
       if (dir) {
@@ -338,6 +363,6 @@
     editing: function () { return editing; },
     cursorPos: function () { return { x: cx, y: cy }; },
     // الرجوع في التطبيق: يخرج من وضع الفأرة أو التعديل أولاً
-    back: function () { if (cursorOn) { setCursor(false); return true; } if (editing) { setEditing(null); return true; } return false; }
+    back: function () { if (window.MCPicker && MCPicker.isOpen()) { MCPicker.close(); return true; } if (cursorOn) { setCursor(false); return true; } if (editing) { setEditing(null); return true; } return false; }
   };
 })();
