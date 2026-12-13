@@ -75,6 +75,29 @@
     return out;
   }
 
+  // الإصدار ١٧٫٧: أول كلمات النص مع «…» (للتذكير بالسؤال فوق الجواب)
+  function shortText(t, n) {
+    var w = String(t || "").trim().split(/\s+/);
+    return w.length <= n ? w.join(" ") : w.slice(0, n).join(" ") + " …";
+  }
+  // الإصدار ١٧٫٧: هل يضيق إطار السؤال أو الآية عن نصه إن شاركه الجواب أو التفسير الشاشة؟
+  // يُقاس النص فعلاً بخط مقروء (قريب من خط الجواب) في عرض الإطار، فإن احتاج أكثر من نحو نصف المساحة يُعرض وحده أولاً.
+  function needsSolo(c) {
+    var r = $("reader"), main = $("rdMain"), body = r && r.querySelector(".rd-body");
+    if (!r || !main || r.hidden) return false;
+    var H = body && body.clientHeight, W = main.clientWidth || (body && body.clientWidth * .92);
+    if (!H || !W) return false;
+    var u = unit(), pr = $("rdProbe");
+    if (!pr) { pr = document.createElement("div"); pr.id = "rdProbe"; pr.setAttribute("aria-hidden", "true"); r.appendChild(pr); }
+    pr.className = "rd-main rd-probe" + (c.quran ? " quran" : "") + (c.fatwa ? " q-text" : "");
+    pr.style.width = W + "px";
+    pr.style.fontSize = (c.quran ? 4.4 : 3.9) * u + "px";
+    if (c.html) pr.innerHTML = c.main; else pr.textContent = c.main;
+    var h = pr.scrollHeight; pr.textContent = "";
+    return h > H * (c.quran ? .36 : .3);
+  }
+  function unit() { var portrait = innerHeight > innerWidth; return portrait ? innerWidth / 100 * 1.25 : innerHeight / 100; }
+
   function ayahFrames(seed, advance, oneTafsir) {
     var ps = QR.nextPassage(S, seed, advance);
     if (!ps) return [];
@@ -87,11 +110,17 @@
     var taf = ps.tafsirs;
     if ((oneTafsir || S.tafsirRotate === "alternate") && taf.length > 1) taf = [taf[QR.hash(String(seed)) % taf.length]];
     if (!taf.length) frames.push({ card: card, dur: Math.max(25, Math.round(verseLen / 6)) });
+    // الإصدار ١٧٫٧: الآيات الطويلة تُعرض وحدها أولاً بخط كبير، ثم يأتي التفسير مع سطر السورة والآيات فقط
+    var solo = taf.length && needsSolo(card), tcard = card;
+    if (solo) {
+      frames.push({ card: card, dur: Math.max(14, Math.round(verseLen / 7)) });
+      tcard = { title: card.title, main: "", html: true, quran: true, compact: true, ref: card.ref, progress: card.progress };
+    }
     // الإصدار ١٧٫٣: التفسير الطويل صفحات من ٣٥ إلى ٤٥ كلمة تقريباً (النص نفسه بلا أي تغيير)، ومدة كل صفحة حسب عدد كلماتها
     taf.forEach(function (t) {
       var pages = QR.paginateWords(t.text);
       pages.forEach(function (pg, k) {
-        frames.push({ card: card, panel: { label: t.name, text: pg, page: pageOf(k, pages.length), src: "" }, dur: QR.readSecondsWords(pg, S) + (frames.length ? 0 : Math.round(verseLen / 12)) });
+        frames.push({ card: tcard, panel: { label: t.name, text: pg, page: pageOf(k, pages.length), src: "" }, dur: QR.readSecondsWords(pg, S) + (frames.length ? 0 : Math.round(verseLen / 12)) });
       });
     });
     return frames;
@@ -99,9 +128,15 @@
 
   function fatwaFrames(f) {
     var pages = QR.paginateWords(f.a), out = [];
-    var card = { title: f.title || "", main: f.q, ref: "", label: "السؤال", fatwa: true };
+    var card = { title: f.title || "", main: f.q, ref: "", label: "السؤال", fatwa: true }, acard = card, qSec = QR.readSecondsWords(f.q, S);
+    // الإصدار ١٧٫٧: السؤال الطويل يُعرض وحده أولاً بخط كبير، ثم يأتي الجواب مع سطر مختصر يذكّر بالسؤال
+    if (pages.length && needsSolo(card)) {
+      out.push({ card: card, dur: Math.max(10, qSec + 3) });
+      acard = { title: f.title || "", main: shortText(f.q, 12), ref: "", label: "السؤال", fatwa: true, compact: true };
+      qSec = 0;
+    }
     pages.forEach(function (pg, k) {
-      out.push({ card: card, panel: { label: "الجواب", text: pg, page: pageOf(k, pages.length), src: k === pages.length - 1 && f.src ? f.src : "" }, dur: QR.readSecondsWords(pg, S) + (k ? 0 : Math.max(0, QR.readSecondsWords(f.q, S) - 4)) });
+      out.push({ card: acard, panel: { label: "الجواب", text: pg, page: pageOf(k, pages.length), src: k === pages.length - 1 && f.src ? f.src : "" }, dur: QR.readSecondsWords(pg, S) + (k ? 0 : Math.max(0, qSec - 4)) });
     });
     return out;
   }
@@ -162,18 +197,50 @@
   }
 
   // ——— العرض ———
+  // الإصدار ١٧٫٧: بحث ثنائي بين الحدّين (أدق وأقل قياسات من التصغير بخطوات ١٠٪)
+  function over(el) { return el.scrollHeight > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 2; }
   function fit(el, maxPx, minPx) {
     el.style.fontSize = maxPx + "px";
-    var size = maxPx, n = 0;
-    while (n++ < 14 && size > minPx && (el.scrollHeight > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 2)) {
-      size = Math.max(minPx, size * .9); el.style.fontSize = size + "px";
+    if (maxPx <= minPx || !over(el)) return maxPx;
+    var lo = minPx, hi = maxPx;
+    for (var n = 0; n < 7; n++) {
+      var mid = (lo + hi) / 2; el.style.fontSize = mid + "px";
+      if (over(el)) hi = mid; else lo = mid;
     }
+    el.style.fontSize = lo + "px";
+    return lo;
+  }
+  // الإصدار ١٧٫٧: توزيع المساحة بين إطار السؤال (أو الآية) وإطار الجواب (أو التفسير) حسب طول النصين:
+  // تُجرَّب عدة نسب ويُختار ما يجعل أصغر الخطين أكبر ما يمكن، فلا يصغر السؤال أو الآية عن الجواب أو التفسير.
+  // تُحسب النسبة مرة لكل سؤال أو مقطع، وتبقى ثابتة بين صفحات الجواب فلا يقفز الإطار.
+  var RATIOS = [.26, .32, .38, .44, .5, .56, .62, .68];
+  function layoutPanel(c, u, fresh) {
+    var card = $("rdCard"), main = $("rdMain"), pt = $("rdPText");
+    var maxM = (c.quran ? 6.8 : 5.6) * u, minM = 2.1 * u, maxP = 5.6 * u, minP = 2.6 * u;
+    if (c.compact) {
+      card.style.flex = "0 0 auto"; card.style.maxHeight = "";
+      main.style.fontSize = 3.2 * u + "px";
+      fit(pt, maxP, minP); return;
+    }
+    function apply(r) { card.style.flex = "0 1 auto"; card.style.maxHeight = (r * 100).toFixed(1) + "%"; }
+    var k = c.quran ? 1.05 : .9, r0 = +card.dataset.ratio;
+    if (fresh || !r0) {
+      var best = null;
+      RATIOS.forEach(function (r) {
+        apply(r);
+        var m = fit(main, maxM, minM), p = fit(pt, maxP, minP), sc = Math.min(m / k, p) + p * .02;
+        if (!best || sc > best.s + .01) best = { r: r, s: sc };
+      });
+      r0 = best.r; card.dataset.ratio = r0;
+    }
+    apply(r0); fit(main, maxM, minM); fit(pt, maxP, minP);
   }
   // إن فاض النص بعد القياس (تأخر الخط أو تغيّر المقاس) يُصغَّر من حجمه الحالي. فحص رخيص مرة في الثانية
   function refitIfOverflow() {
     ["rdMain", "rdPText"].forEach(function (id) {
       var el = $(id);
       if (!el || el.offsetParent === null) return;
+      if (id === "rdMain" && $("rdCard").classList.contains("compact")) return; // ١٧٫٧: السطر المختصر يُقصّ بـ«…» عمداً
       if (el.scrollHeight > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 2) {
         var cur = parseFloat(el.style.fontSize) || parseFloat(getComputedStyle(el).fontSize) || 24;
         fit(el, cur, Math.min(cur, Math.max(10, innerHeight * .012)));
@@ -181,13 +248,31 @@
     });
   }
   function vh(x) { return innerHeight * x / 100; }
+  // تكبير النص حتى يملأ المكان المتاح دون أن يفيض
+  // الإصدار ١٧٫٣: صفحة الجواب أو التفسير قصيرة (٣٥–٤٥ كلمة) فيكبر خطها حتى يملأ الإطار، ولا يقل عن حدّ أدنى مقروء
+  var needRelayout = false;
+  function layoutFrame(c, f, fresh) {
+    var u = unit(), main = $("rdMain"), card = $("rdCard");
+    if (f.panel) layoutPanel(c, u, fresh);
+    else {
+      card.style.flex = ""; card.style.maxHeight = "";
+      fit(main, (c.quran ? 7.4 : 6.4) * u, 2.4 * u);
+    }
+  }
+  // الإصدار ١٧٫٧: الخط يكتمل تحميله أحياناً بعد القياس الأول فيصغر النص ولا يكبر بعدها (الآية الصغيرة في إطار واسع).
+  // بعد اكتمال تحميل الخطوط أو تغيّر مقاس الشاشة يُعاد القياس من الحجم الأكبر.
+  function markRelayout() { needRelayout = true; }
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", markRelayout);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(markRelayout);
+  addEventListener("resize", markRelayout);
   function renderFrame(s, i) {
     var f = s.frames[i], c = f.card;
     $("reader").dataset.kind = s.kind;
-    var cardKey = c.main + "|" + c.title;
+    var cardKey = c.main + "|" + c.title + (c.compact ? "|c" : ""), fresh = false;
     var main = $("rdMain");
     if (main.dataset.key !== cardKey) {
-      main.dataset.key = cardKey;
+      main.dataset.key = cardKey; fresh = true;
+      $("rdCard").classList.toggle("compact", !!c.compact);
       var t = $("rdTitle");
       t.innerHTML = (c.label ? '<span class="lbl">' + c.label + "</span>" : "") + (c.title ? '<span class="ttl">' + esc(c.title) + "</span>" : "") + (c.count ? '<span class="cnt">' + c.count + "</span>" : "");
       $("rdBasmala").hidden = !c.basmala;
@@ -207,15 +292,7 @@
       $("rdPSrc").textContent = f.panel.src || "";
       p.classList.remove("in"); void p.offsetWidth; p.classList.add("in");
     }
-    // تكبير النص حتى يملأ المكان المتاح دون أن يفيض
-    var portrait = innerHeight > innerWidth, u = portrait ? innerWidth / 100 * 1.25 : innerHeight / 100;
-    if (f.panel) {
-      fit(main, (c.quran ? 6.2 : 4.6) * u, 2.1 * u);
-      // الإصدار ١٧٫٣: الصفحة قصيرة (٣٥–٤٥ كلمة) فيكبر خطها حتى يملأ الإطار، ولا يقل عن حدّ أدنى مقروء
-      fit($("rdPText"), 5.6 * u, 2.6 * u);
-    } else {
-      fit(main, (c.quran ? 7.4 : 6.4) * u, 2.4 * u);
-    }
+    layoutFrame(c, f, fresh);
     // نقاط الصفحات للمقطع الحالي
     var same = [], k;
     for (k = 0; k < s.frames.length; k++) if (s.frames[k].card === c) same.push(k);
@@ -357,7 +434,8 @@
     $("rdCap").classList.toggle("empty", !ck && !cs);
     renderNames();
     if (i < 0) { $("rdMain").textContent = "…"; return; }
-    if (i !== shownFrame) { shownFrame = i; renderFrame(cur, i); }
+    if (i !== shownFrame) { shownFrame = i; needRelayout = false; renderFrame(cur, i); }
+    else if (needRelayout) { needRelayout = false; var fr = cur.frames[i]; layoutFrame(fr.card, fr, true); }
     else refitIfOverflow(); // الإصدار ١٦٫٢: الخط قد يكتمل تحميله بعد القياس الأول فيفيض النص ويُقصّ
     var f = cur.frames[i], pos = view.since % Math.max(1, cur.total);
     var into = view.since >= cur.total ? pos - f.start : view.since - f.start;

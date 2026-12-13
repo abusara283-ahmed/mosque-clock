@@ -1502,7 +1502,7 @@ console.log("٢٩. شعار «مواقيت»: الأيقونة ومواضعه ف
   });
   ok(/<h1>مواقيت<\/h1>/.test(rd("start.html")), "صفحة البداية: الشعار والاسم");
   ok(/data-tab="system" class="about"/.test(rd("settings.html")), "الإعدادات: بطاقة «حول» في تبويب النظام وحده");
-  ok((rd("index.html").match(/<!--brand-mark:/g) || []).length === 1 && /id="brandMark" data-tap="layout"[^>]*><!--brand-mark:bm-clock-->/.test(rd("index.html")), "شاشة الساعة: الشعار مرة واحدة صغيراً بين التاريخين، والضغط عليه يغيّر التوزيعة");
+  ok((rd("index.html").match(/<!--brand-mark:/g) || []).length === 2 && /<!--brand-mark:sb-logo-->/.test(rd("index.html")) && /id="brandMark" data-tap="layout"[^>]*><!--brand-mark:bm-clock-->/.test(rd("index.html")), "شاشة الساعة: الشعار صغيراً بين التاريخين (يغيّر التوزيعة) وفي زر القائمة (١٧٫٧)، والضغط عليه يغيّر التوزيعة");
   var m = rd("m.html"); ok(/id="star" class="star"><!--brand-mark:bm-->/.test(m), "الجوال: الشعار بدل النجمة حين لا يكون للمسجد شعار");
   var icon = rd("icons/icon.svg"); ok(/viewBox="0 0 512 512"/.test(icon) && !/<text/.test(icon), "أيقونة الويب: العلامة وحدها بلا كتابة");
   function size(f) { var b = fs.readFileSync(f); return [b.readUInt32BE(16), b.readUInt32BE(20)]; }
@@ -1951,7 +1951,28 @@ console.log("٣٧. الإصدار ١٧٫٦: شارة «دون إنترنت»");
   ok(!run({ settings: { netAlertMinutes: 0, watchdog: false } }).first, "إيقاف المراقبة الذاتية يخفيها أيضاً");
   ok(rd("js/settings-defaults.js").indexOf("netAlertMinutes: -1") > 0 && /data-k="netAlertMinutes" data-num="1"/.test(rd("settings.html")), "الإعداد في «الإعدادات المتقدمة» وقيمته الافتراضية: لا تظهر");
   ok(/\.health div\.net-soft/.test(rd("css/look.css")), "نمط الشارة الهادئة");
-  ok(/mosque-clock-v17\.6/.test(rd("sw.js")), "مخزن جديد للإصدار ١٧٫٦");
+})();
+
+// ٣٨. الإصدار ١٧٫٧: نص أكبر في شاشة القراءة، وشعار «مواقيت» في زر القائمة
+console.log("٣٨. الإصدار ١٧٫٧: خط السؤال والآية، والهوامش، وشعار زر القائمة");
+(function () {
+  var root = path.join(__dirname, "..");
+  function rd(f) { return fs.readFileSync(path.join(root, f), "utf8"); }
+  var rj = rd("js/reader.js"), rc = rd("css/reader.css"), lk = rd("css/look.css"), idx = rd("index.html"), set = rd("settings.html");
+  ok(/function layoutPanel\(c, u, fresh\)/.test(rj) && /var RATIOS = \[/.test(rj) && /Math\.min\(m \/ k, p\)/.test(rj) && /card\.dataset\.ratio = r0/.test(rj), "توزيع المساحة بين السؤال (أو الآية) والجواب (أو التفسير) حسب طول النصين، وثابت بين الصفحات");
+  ok(/maxM = \(c\.quran \? 6\.8 : 5\.6\) \* u/.test(rj), "حدّ أعلى أكبر لخط السؤال والآية");
+  ok(/function needsSolo\(c\)/.test(rj) && /if \(pages\.length && needsSolo\(card\)\)/.test(rj) && /var solo = taf\.length && needsSolo\(card\)/.test(rj), "السؤال أو المقطع الطويل يُعرض وحده أولاً");
+  ok(/compact: true/.test(rj) && /shortText\(f\.q, 12\)/.test(rj) && /\.rd-card\.compact \.rd-main/.test(rc), "بعده إطار مختصر يذكّر بالسؤال أو بالسورة والآيات");
+  ok(/loadingdone", markRelayout/.test(rj) && /addEventListener\("resize", markRelayout\)/.test(rj) && /else if \(needRelayout\)/.test(rj), "إعادة القياس من الحجم الأكبر بعد تحميل الخط أو تغيّر المقاس (الخط لا يبقى صغيراً)");
+  ok(/function fit\(el, maxPx, minPx\)[\s\S]{0,260}for \(var n = 0; n < 7; n\+\+\)/.test(rj), "الملاءمة ببحث ثنائي (قياسات أقل على الأجهزة الضعيفة)");
+  var tail = rc.slice(rc.indexOf("الإصدار ١٧٫٧"));
+  ok(/\.rd-stage \{ padding: 2\.4vh 2\.2vw 1\.8vh/.test(tail) && /\.rd-card \{ padding: 2\.8vh 3\.4vh 2\.2vh/.test(tail) && /\.rd-panel \{ padding: 2\.8vh 2\.8vh 1\.6vh/.test(tail), "هوامش أضيق حول المحتوى وداخل الإطارين");
+  ok(!/=>|\blet\b|\bconst\b|`|\?\.|\?\?/.test(rj.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "")), "reader.js بلا صيغ جافاسكربت حديثة (أجهزة التلفاز القديمة)");
+  ok(/<!--brand-mark:sb-logo-->/.test(idx) && /class="sb-star"/.test(idx) && /id="starBtn"/.test(idx), "زر القائمة: شعار «مواقيت» والنجمة كلاهما في الصفحة");
+  ok(rd("js/settings-defaults.js").indexOf('menuIcon: "logo"') > 0 && /data-k="menuIcon"/.test(set) && /classList\.toggle\("menu-star", S\.menuIcon === "star"\)/.test(rd("js/app.js")), "الشعار افتراضياً، والنجمة خيار في الإعدادات المتقدمة");
+  ok(/\.star-btn \.sb-star \{ width: 100%/.test(lk) && /body\.menu-star \.star-btn \.sb-plate \{ display: none/.test(lk) && !/\.star-btn svg \{/.test(lk), "الدوران والتوهج للنجمة وحدها، والشعار لا يدور");
+  ok(/kh-prayer\):not\(\.kh-quiet\)/.test(lk), "الشعار لا يظهر بوضوح أثناء الصلاة وشاشة الإقامة");
+  ok(/mosque-clock-v17\.7/.test(rd("sw.js")), "مخزن جديد للإصدار ١٧٫٧");
 })();
 
 console.log("\n" + notes.join("\n"));

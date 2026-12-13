@@ -76,6 +76,7 @@
     document.body.classList.toggle("bilingual", !!S.englishNames);
     if ($("dayline")) $("dayline").style.display = S.dayline ? "" : "none";
     // الإصدار ٧: هوية المسجد (الشعار واللون)، هامش التلفاز، الوضع الخفيف
+    document.body.classList.toggle("menu-star", S.menuIcon === "star"); // الإصدار ١٧٫٧: شعار «مواقيت» أو النجمة في زر القائمة
     var lg = $("mosqueLogo");
     if (lg) { lg.hidden = !S.logo; if (S.logo && lg.getAttribute("src") !== S.logo) lg.src = S.logo; }
     var b = document.body.style;

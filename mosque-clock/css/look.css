@@ -215,15 +215,15 @@ body.awake .tz-prev:hover { background: linear-gradient(270deg, rgba(227,189,107
 /* ——— زر النجمة الثمانية ——— */
 .star-btn { position: fixed; z-index: 25; bottom: 2.4vh; left: 2vw; width: 7.4vh; height: 7.4vh; border: 0; padding: 0; background: none; cursor: pointer;
   opacity: .12; transition: opacity 1.2s, transform .6s; }
-.star-btn svg { width: 100%; height: 100%; overflow: visible; animation: starspin 60s linear infinite; }
-.star-btn path { fill: rgba(10,16,32,.72); stroke: var(--gold2); stroke-width: 3; stroke-linejoin: round; }
-.star-btn circle { fill: var(--gold2); }
+.star-btn .sb-star { width: 100%; height: 100%; overflow: visible; animation: starspin 60s linear infinite; }
+.star-btn .sb-star path { fill: rgba(10,16,32,.72); stroke: var(--gold2); stroke-width: 3; stroke-linejoin: round; }
+.star-btn .sb-star circle { fill: var(--gold2); }
 @keyframes starspin { to { transform: rotate(360deg); } }
 body.awake .star-btn { opacity: 1; filter: drop-shadow(0 0 1.6vh rgba(227,189,107,.75)); }
-body.awake .star-btn path { animation: glow 1.8s ease-in-out infinite alternate; }
+body.awake .star-btn .sb-star path { animation: glow 1.8s ease-in-out infinite alternate; }
 @keyframes glow { from { stroke-width: 3; } to { stroke-width: 5; } }
 .star-btn:hover, .star-btn.open { transform: scale(1.12); }
-.star-btn.open svg { animation-duration: 6s; }
+.star-btn.open .sb-star { animation-duration: 6s; }
 .star-menu { position: fixed; z-index: 26; bottom: 11.5vh; left: 2vw; min-width: 30vh; display: flex; flex-direction: column; gap: .4vh; padding: 1.2vh;
   border-radius: 2.2vh; background: rgba(6,10,22,.9); box-shadow: inset 0 0 0 1px var(--glass-line), 0 2vh 6vh rgba(0,0,0,.5);
   -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); animation: pop .35s cubic-bezier(.2,.8,.3,1.2); transform-origin: bottom left; }
@@ -568,3 +568,13 @@ body.perf-saver .horizon-glow { filter: none; }
 .bg-zellij { background: #0a1330; background: radial-gradient(90vmax 70vmax at 50% 40%, #13214d, #050a1c 80%); }
 .bg-ivory { background: #efe6d3; background: radial-gradient(90vmax 70vmax at 50% 40%, #f6efe0, #e2d5b9 85%); }
 .bg-layer .bg-tile { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+
+/* ——— الإصدار ١٧٫٧: شعار «مواقيت» في زر القائمة مكان النجمة (الإعداد menuIcon) ———
+   العلامة وحدها (القبة والساعة والمئذنة) داخل قرص داكن بإطار ذهبي، لا تدور، وتتوهج حين يُلمس الجهاز أو يتحرك الريموت. */
+.star-btn .sb-plate { display: block; width: 100%; height: 100%; box-sizing: border-box; padding: 13%; border-radius: 50%;
+  background: rgba(10,16,32,.78); box-shadow: inset 0 0 0 .22vh var(--gold2); color: #f4efe2; --brand-gold: #e6b874; transition: box-shadow .6s; }
+.star-btn .sb-logo { display: block; width: 100%; height: 100%; overflow: visible; }
+body:not(.menu-star) .star-btn .sb-star, body.menu-star .star-btn .sb-plate { display: none; }
+body:not(.menu-star):not(.awake):not(.kh-prayer):not(.kh-quiet):not(.ov-full) .star-btn { opacity: .55; }
+body.awake:not(.menu-star) .star-btn .sb-plate { box-shadow: inset 0 0 0 .3vh var(--gold2), 0 0 1.4vh rgba(227,189,107,.55); }
+body.bg-light .star-btn .sb-plate { background: rgba(255,253,246,.92); color: #2f3a6b; --brand-gold: #c8955c; box-shadow: inset 0 0 0 .22vh #c8955c; }

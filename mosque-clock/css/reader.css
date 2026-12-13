@@ -366,3 +366,26 @@ body.content-mode .rd-card .rd-corners .tr { display: none; } /* الكبسول�
 body.portrait.content-mode .rd-cap:not(.empty) { font-size: 3.6vmin; margin: -2vmin -2.6vmin 0 0; margin-bottom: auto; padding: .8vmin 2.4vmin; }
 body.portrait.content-mode .rd-cap .rd-cap-star { width: 3.4vmin; height: 3.4vmin; }
 .reader[data-look="light"] .rd-cap { background: rgba(168,116,26,.1); }
+
+/* ——— الإصدار ١٧٫٧: نص أكبر في شاشة القراءة ———
+   هوامش أضيق حول المحتوى وداخل الإطارين (كان قرابة ١٥٪ من العرض يضيع قبل أول حرف)،
+   وإطار مختصر فوق الجواب أو التفسير حين يُعرض السؤال أو الآية الطويلة وحدها أولاً. */
+.rd-stage { padding: 2.4vh 2.2vw 1.8vh; gap: 1.4vh; }
+.rd-body { gap: 1.5vh; }
+.rd-card { padding: 2.8vh 3.4vh 2.2vh; }
+.rd-panel { padding: 2.8vh 2.8vh 1.6vh; }
+.rd-corners i { width: 5.4vh; height: 5.4vh; }
+.rd-corners .tr { top: .6vh; right: .6vh; } .rd-corners .tl { top: .6vh; left: .6vh; }
+.rd-corners .br { bottom: .6vh; right: .6vh; } .rd-corners .bl { bottom: .6vh; left: .6vh; }
+.rd-main { padding: 0 1.2vh; box-sizing: border-box; }
+body.content-mode .rd-cap:not(.empty) { margin-right: -1.6vh; margin-top: -1vh; }
+body.portrait .rd-stage { padding: 2.2vmin 2.4vmin 1.6vmin; }
+body.portrait .rd-card { padding: 3vmin 2.8vmin 2.2vmin; }
+body.portrait .rd-panel { padding: 3vmin 2.6vmin 1.6vmin; }
+body.portrait.content-mode .rd-cap:not(.empty) { margin-right: -1.4vmin; margin-top: -1.4vmin; }
+.rd-probe { position: absolute; left: 0; top: 0; height: auto; max-height: none; overflow: visible; visibility: hidden; pointer-events: none; padding: 0 1.2vh; }
+/* الإطار المختصر: سطر السورة والآيات، أو «السؤال» وأول كلماته */
+.rd-card.compact .rd-main { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-wrap: nowrap; color: var(--muted); max-height: none; line-height: 1.6; }
+.rd-card.compact .rd-main:empty { display: none; }
+body.content-mode .rd-card.compact .rd-cap:not(.empty) { margin-bottom: 1vh; }
+body.content-mode .rd-card.compact .rd-cap:not(.empty) ~ .rd-title { margin-top: 0; }
