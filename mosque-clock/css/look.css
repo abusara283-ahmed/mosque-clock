@@ -431,6 +431,7 @@ body.mihrab[data-layout="bar"]:not(.portrait) .clock-box { height: auto; max-hei
 .health div { font: 600 1.7vh var(--font-head, sans-serif); color: #fff; background: rgba(20,24,32,.82); border: 1px solid rgba(255,255,255,.22); border-radius: 99px; padding: .5vh 1.4vh; box-shadow: 0 .4vh 1.4vh rgba(0,0,0,.4); }
 .health div.warn { background: rgba(138,74,10,.9); border-color: #f3c278; }
 .health div.bad { background: rgba(138,31,20,.9); border-color: #ffb4a6; }
+.health div.net-soft { font-size: 1.3vh; font-weight: 500; color: rgba(255,255,255,.6); background: rgba(0,0,0,.35); border-color: rgba(255,255,255,.12); box-shadow: none; padding: .3vh 1vh; } /* ١٧٫٦ */
 body.kh-prayer .health { display: none; }
 /* الشريط: تحريك بالبرمجة إن تعطّلت حركة CSS في جهاز ما */
 .ticker .msg.scroll.js .run { animation: none !important; }

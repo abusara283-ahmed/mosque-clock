@@ -2,7 +2,7 @@
  * الإصدار ١٠: المراقبة الذاتية للشاشة.
  * - مراقب: إن توقفت الساعة عن التحديث دقيقة كاملة أو تكررت الأخطاء تظهر شارة «إعادة تشغيل تلقائية» ثم تُعاد الصفحة
  *   (حدّ أقصى ثلاث مرات في ربع ساعة حتى لا تدخل في حلقة). بعد العودة تظهر شارة صغيرة بوقت الإعادة وسببها لدقيقتين.
- * - الشبكة: إن انقطعت بعد أن كانت متصلة تظهر شارة «الشبكة منقطعة، الساعة تعمل دون إنترنت» حتى تعود.
+ * - الشبكة: شارة الانقطاع مخفية افتراضياً منذ ١٧٫٦ (الإعداد netAlertMinutes)، وإن فُعّلت فهي صغيرة باهتة.
  * - شارات أخرى تضيفها الصفحة عبر ClockHealth.set(id, نص, نوع) مثل فرق المواقيت عن الجدول الرسمي.
  */
 (function () {
@@ -56,12 +56,30 @@
   }, 15000);
 
   // الشبكة
-  var wasOnline = navigator.onLine !== false;
+  // الإصدار ١٧٫٦: الساعة تعمل دون إنترنت أصلاً، فشارة الانقطاع لا تعني المصلين وكانت مزعجة في الزاوية.
+  // صارت مخفية افتراضياً (netAlertMinutes = -1)، ويمكن للمسؤول إظهارها فوراً أو بعد انقطاع طويل،
+  // وحين تظهر تكون صغيرة باهتة لا برتقالية.
+  var wasOnline = navigator.onLine !== false, offSince = 0;
+  function netMin() { var v = S().netAlertMinutes; v = v == null || v === "" ? -1 : +v; return isNaN(v) ? -1 : v; }
+  function netShow() {
+    var m = netMin();
+    if (!offSince || m < 0 || S().watchdog === false) { set("net", ""); return; }
+    var mins = Math.floor((Date.now() - offSince) / 60000);
+    if (mins < m) { set("net", ""); return; }
+    set("net", "دون إنترنت" + (mins >= 1 ? " منذ " + dur(mins) : ""), "net-soft");
+  }
+  function dur(n) {
+    var ar = S().arabicDigits !== false, d = function (x) { x = String(x); return ar ? x.replace(/[0-9]/g, function (c) { return "٠١٢٣٤٥٦٧٨٩"[c]; }) : x; };
+    if (n < 60) return n === 1 ? "دقيقة" : n === 2 ? "دقيقتين" : d(n) + (n <= 10 ? " دقائق" : " دقيقة");
+    var h = Math.floor(n / 60); return h === 1 ? "ساعة" : h === 2 ? "ساعتين" : d(h) + (h <= 10 ? " ساعات" : " ساعة");
+  }
   function net() {
-    if (navigator.onLine === false) { if (wasOnline) set("net", "الشبكة منقطعة • الساعة تعمل دون إنترنت", "warn"); }
-    else { wasOnline = true; set("net", ""); }
+    if (navigator.onLine === false) { if (wasOnline && !offSince) offSince = Date.now(); }
+    else { wasOnline = true; offSince = 0; }
+    netShow();
   }
   addEventListener("offline", net); addEventListener("online", net);
+  setInterval(netShow, 30000);
 
   document.addEventListener("DOMContentLoaded", function () {
     var n = null; try { n = JSON.parse(localStorage.getItem(NOTE) || "null"); } catch (e) {}

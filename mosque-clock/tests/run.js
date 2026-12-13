@@ -1910,7 +1910,48 @@ console.log("٣٦. الإصدار ١٧٫٥: الرأس والأقسام وناف
   ok(/id="rdCap"/.test(rj) && /rd-wrap/.test(rj) && /body\.content-mode \.rd-head \.rd-kind/.test(rc) && /body\.content-mode \.rd-cap:not\(\.empty\)/.test(rc), "شاشة المحتوى: عنوان القسم كبسولة داخل الإطار، والرأس اسم المسجد والتاريخ");
   ok(/margin-top: 2\.4vh/.test(rc.slice(rc.indexOf("الإصدار ١٧٫٥"))) && /flex: 0 0 50%/.test(rc), "مسافة ثابتة بين الكبسولة والنص، والتاريخ في النصف الأيسر");
   [pk, tv].forEach(function (t, i) { ok(!/=>|\blet\b|\bconst\b|`|\?\.|\?\?/.test(noCmt(t)), "بلا صيغ جافاسكربت حديثة: " + ["picker.js", "tvnav.js"][i]); });
-  ok(/mosque-clock-v17\.5/.test(sw), "مخزن جديد للإصدار ١٧٫٥");
+  })();
+
+// ٣٧. الإصدار ١٧٫٦: شارة انقطاع الشبكة لا تظهر افتراضياً
+console.log("٣٧. الإصدار ١٧٫٦: شارة «دون إنترنت»");
+(function () {
+  var vm = require("vm"), root = path.join(__dirname, "..");
+  function rd(f) { return fs.readFileSync(path.join(root, f), "utf8"); }
+  function run(opts) {
+    var store = { "mosqueClock.settings.v1": JSON.stringify(opts.settings || {}) }, L = {}, timers = [], now = 1e12;
+    function El() { this.children = []; this.className = ""; this.textContent = ""; }
+    El.prototype.appendChild = function (c) { this.children.push(c); c.parent = this; return c; };
+    El.prototype.setAttribute = function () {};
+    El.prototype.remove = function () { var p = this.parent; if (p) p.children.splice(p.children.indexOf(this), 1); };
+    var body = new El();
+    var ctx = {
+      navigator: { onLine: true }, location: { search: "", reload: function () {} },
+      localStorage: { getItem: function (k) { return store[k] || null; }, setItem: function (k, v) { store[k] = String(v); }, removeItem: function (k) { delete store[k]; } },
+      sessionStorage: { getItem: function () { return null; }, setItem: function () {} },
+      document: { body: body, hidden: false, createElement: function () { return new El(); }, addEventListener: function () {} },
+      addEventListener: function (n, f) { L[n] = f; }, setInterval: function (f) { timers.push(f); }, setTimeout: function () {},
+      Date: { now: function () { return now; } }, JSON: JSON, Math: Math, String: String, isNaN: isNaN
+    };
+    ctx.window = ctx;
+    vm.runInNewContext(rd("js/health.js"), ctx);
+    function badge() { var b = body.children[0]; return b && b.children[0] ? b.children[0] : null; }
+    ctx.navigator.onLine = false; L.offline();
+    var r = { first: badge() && badge().textContent };
+    now += (opts.after || 0) * 60000; ctx.__clockTick = now; timers.forEach(function (f) { f(); });
+    r.later = badge() ? badge().textContent : null; r.kind = badge() ? badge().className : null;
+    ctx.navigator.onLine = true; L.online(); r.back = badge() ? badge().textContent : null;
+    return r;
+  }
+  var d = run({ after: 600 });
+  ok(!d.first && !d.later, "افتراضياً: لا شارة حتى بعد ١٠ ساعات انقطاع");
+  var i = run({ settings: { netAlertMinutes: 0 }, after: 0 });
+  ok(i.first === "دون إنترنت" && i.kind === "net-soft", "«فور الانقطاع»: شارة صغيرة باهتة لا برتقالية");
+  var t = run({ settings: { netAlertMinutes: 30 }, after: 45 });
+  ok(!t.first && /منذ ٤٥ دقيقة/.test(t.later) && !t.back, "«بعد ٣٠ دقيقة»: لا تظهر أولاً، ثم تظهر بالمدة، وتختفي حين تعود الشبكة");
+  ok(!run({ settings: { netAlertMinutes: 0, watchdog: false } }).first, "إيقاف المراقبة الذاتية يخفيها أيضاً");
+  ok(rd("js/settings-defaults.js").indexOf("netAlertMinutes: -1") > 0 && /data-k="netAlertMinutes" data-num="1"/.test(rd("settings.html")), "الإعداد في «الإعدادات المتقدمة» وقيمته الافتراضية: لا تظهر");
+  ok(/\.health div\.net-soft/.test(rd("css/look.css")), "نمط الشارة الهادئة");
+  ok(/mosque-clock-v17\.6/.test(rd("sw.js")), "مخزن جديد للإصدار ١٧٫٦");
 })();
 
 console.log("\n" + notes.join("\n"));
