@@ -1746,6 +1746,15 @@ console.log("٣٣. الإصدار ١٦٫٩: «شاشة المحتوى» وملف
   var Dd = W.ClockConfig.load();
   ok(Dd.screenMode === "clock" && Dd.contentAyah === 40 && Dd.contentAdhkar === 25 && Dd.contentFatwa === 35 && Dd.contentAdhan === "alert" && Dd.contentAdhanSeconds === 60, "افتراضيات ١٦٫٩: الشاشة الرئيسية كما هي، وشاشة المحتوى اختيار");
   ["screenMode", "contentAyah", "contentAdhkar", "contentFatwa", "contentAdhkarBoost", "contentFriday", "contentAdhan", "contentAdhanSeconds"].forEach(function (k) { ok(set.indexOf('data-k="' + k + '"') > 0, "إعداد " + k); });
+  // الإصدار ١٧٫٤: اسم المسجد والولاية في شاشة المحتوى وحدها
+  ok(Dd.contentMosqueOn === true && Dd.contentWilayaOn === true && Dd.contentWilaya === "" && Dd.contentMosqueName === "", "افتراضيات ١٧٫٤: الاسمان ظاهران، والنصان من «أساسي» والموقع إن تُركا فارغين");
+  ["contentMosqueOn", "contentMosqueName", "contentWilayaOn", "contentWilaya"].forEach(function (k) { ok(set.split('data-k="' + k + '"').length === 2, "إعداد ١٧٫٤ مرة واحدة: " + k); });
+  (function () {
+    var rj = rd("js/reader.js"), rc = rd("css/reader.css");
+    ok(/id="rdMosque"/.test(rj) && /id="dkWil"/.test(rj) && /classList\.contains\("content-mode"\)/.test(rj), "١٧٫٤: العنصران في شاشة القراءة ويظهران في وضع المحتوى فقط");
+    ok(/\.rd-mosque, \.dk-wil \{ display: none; \}/.test(rc) && rc.indexOf("body.content-mode .rd-mosque") > 0 && rc.indexOf("body.content-mode .dk-wil") > 0, "١٧٫٤: مخفيان خارج شاشة المحتوى (بعد الصلاة في الساعة الرئيسية لا يتغير شيء)");
+    ok(/white-space: nowrap/.test(rc.slice(rc.indexOf("body.content-mode .rd-mosque"))) && /fitMosque/.test(rj) && /fitWilaya/.test(rj) && /visibility = "hidden"/.test(rj), "١٧٫٤: سطر واحد يصغر عند الطول، والولاية تُخفى إن لم تتسع بلا تداخل");
+  })();
   // الأوزان: نستخرج contentWeights ونجرّبها
   var src = app.slice(app.indexOf("function contentWeights"), app.indexOf("function contentPick"));
   function W8(S, ns, fri) { return new Function("S", "ns", "isFriday", "d", "t", src + "\nreturn contentWeights(d, ns, t);")(S, ns, function () { return fri; }, null, { fajr: 314, sunrise: 394, dhuhr: 722, asr: 904, maghrib: 1045, isha: 1120 }); }

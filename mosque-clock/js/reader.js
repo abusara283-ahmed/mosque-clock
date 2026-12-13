@@ -23,7 +23,7 @@
     el.innerHTML =
       '<div class="rd-glow" aria-hidden="true"></div>' +
       '<section class="rd-stage">' +
-        '<div class="rd-head"><span class="rd-star" aria-hidden="true">' + star() + '</span><span class="rd-kind" id="rdKind"></span><span class="rd-sub" id="rdSub"></span><span class="rd-date date-pair" id="rdDate"></span></div>' +
+        '<div class="rd-head"><span class="rd-star" aria-hidden="true">' + star() + '</span><span class="rd-kind" id="rdKind"></span><span class="rd-sub" id="rdSub"></span><span class="rd-mosque" id="rdMosque" hidden></span><span class="rd-date date-pair" id="rdDate"></span></div>' +
         '<div class="rd-body" id="rdBody">' +
           '<div class="rd-card" id="rdCard">' + corners() +
             '<div class="rd-title" id="rdTitle"></div>' +
@@ -37,7 +37,7 @@
       '</section>' +
       '<aside class="dock" id="dock">' +
         '<div class="dk-line" aria-hidden="true"><i id="dkFill"></i><span class="dk-orb" id="dkOrb"></span></div>' +
-        '<div class="dk-clock"><div class="dk-time"><span class="num" id="dkHm"></span><span class="dk-sec num" id="dkSec"></span><span class="dk-ap" id="dkAp"></span></div><div class="dk-date" id="dkDate"></div></div>' +
+        '<div class="dk-clock"><div class="dk-time"><span class="num" id="dkHm"></span><span class="dk-sec num" id="dkSec"></span><span class="dk-ap" id="dkAp"></span></div><div class="dk-wil" id="dkWil" hidden></div><div class="dk-date" id="dkDate"></div></div>' +
         '<div class="dk-next"><span class="dk-nl" id="dkNL"></span><b id="dkNN"></b><span class="dk-left num" id="dkNLeft"></span></div>' +
         '<div class="dk-prayers" id="dkPrayers"></div>' +
       '</aside>';
@@ -268,6 +268,67 @@
     if (v === "auto") return dock && dock.night ? "dark" : "light";
     return "dark";
   }
+  // الإصدار ١٧٫٤: في «شاشة المحتوى» وحدها: اسم المسجد في وسط الرأس، واسم الولاية تحت الساعة في الشريط.
+  // كلاهما سطر واحد: يصغر الخط إن طال، ولا يتداخل مع العنوان والتاريخ ولا مع الثواني ومربع الإقامة؛ وإن لم يتسع حتى بعد التصغير يُخفى.
+  var namesKey = "", namesFitAt = 0, namesN = 0;
+  function clean(v) { return String(v == null ? "" : v).replace(/\s+/g, " ").trim(); }
+  function rectOf(el) { return el && !el.hidden && el.offsetWidth ? el.getBoundingClientRect() : null; }
+  function hits(a, b) { return !!(a && b) && a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1; }
+  function shrinkToFit(el, min) { // يصغّر الخط حتى يتسع النص في عرضه (بضع خطوات تكفي لأن الحشو لا يصغر مع الخط)
+    var base = parseFloat(getComputedStyle(el).fontSize) || 16, s = 1;
+    for (var n = 0; n < 6 && el.clientWidth > 4 && el.scrollWidth > el.clientWidth + 1 && s > min; n++) {
+      s = Math.max(min, s * (el.clientWidth - 1) / el.scrollWidth * (n ? 0.97 : 1));
+      el.style.fontSize = (base * s).toFixed(2) + "px";
+    }
+  }
+  function fitMosque(el) {
+    el.style.fontSize = ""; el.style.maxWidth = ""; el.style.visibility = ""; el.style.left = "";
+    var head = el.parentNode, portrait = document.body.classList.contains("portrait");
+    if (!portrait) { // المساحة الخالية بين عنوان القسم (يميناً) والتاريخ (يساراً)، والاسم في منتصف الشاشة ما أمكن
+      var h = head.getBoundingClientRect(), cx = h.left + h.width / 2, gap = h.height * 0.7;
+      var right = h.right, left = h.left;
+      [$("rdKind"), $("rdSub")].forEach(function (x) { var r = rectOf(x); if (r && r.width && x.textContent && r.left < right) right = r.left; });
+      var d = $("rdDate"), dr = rectOf(d);
+      if (dr && d.textContent) left = Math.max(left, dr.right - (parseFloat(getComputedStyle(d).paddingRight) || 0));
+      var room = Math.max(0, right - left - 2 * gap);
+      el.style.maxWidth = room.toFixed(0) + "px";
+      shrinkToFit(el, 0.55);
+      var tw = el.offsetWidth, c = Math.max(left + gap + tw / 2, Math.min(right - gap - tw / 2, cx));
+      el.style.left = (c - h.left).toFixed(0) + "px";
+      if (room < 40) el.style.visibility = "hidden"; // لا مكان إطلاقاً
+      return;
+    }
+    shrinkToFit(el, 0.5);
+  }
+  function fitWilaya(el) {
+    el.style.fontSize = ""; el.style.visibility = "";
+    var base = parseFloat(getComputedStyle(el).fontSize) || 16, scale = 1;
+    var others = [$("dkHm"), $("dkSec"), $("dkAp"), document.querySelector("#dock .dk-next"), $("dkPrayers")];
+    function clash() {
+      var r = el.getBoundingClientRect();
+      if (el.scrollWidth > el.clientWidth + 1) return true;
+      return others.some(function (o) { return o && o.offsetWidth && hits(r, o.getBoundingClientRect()); });
+    }
+    while (clash() && scale > 0.6) { scale -= 0.1; el.style.fontSize = (base * scale).toFixed(2) + "px"; }
+    if (clash()) el.style.visibility = "hidden"; // في أقصى حجم للساعة أو مع الثواني الكبيرة: يُخفى بدل أن يغطي شيئاً
+  }
+  function renderNames() {
+    var on = document.body.classList.contains("content-mode");
+    var m = on && S.contentMosqueOn !== false ? clean(S.contentMosqueName || S.mosqueName) : "";
+    var w = on && S.contentWilayaOn !== false ? clean(S.contentWilaya || S.cityName) : "";
+    var em = $("rdMosque"), ew = $("dkWil"), r = $("reader");
+    if (em.textContent !== m) em.textContent = m;
+    if (ew.textContent !== w) ew.textContent = w;
+    em.hidden = !m; ew.hidden = !w;
+    r.classList.toggle("has-wil", !!w); r.classList.toggle("has-mosque", !!m);
+    var k = [m, w, $("rdKind").textContent, $("rdSub").textContent, $("rdDate").textContent, $("dkSec").textContent ? 1 : 0, $("dkAp").textContent, innerWidth, innerHeight, r.dataset.dock].join("|");
+    // يُعاد القياس عند أي تغيّر، وبعد ثانيتين ثم خمس (اكتمال تحميل الخطوط)، ثم كل ٢٠ ثانية
+    if (k !== namesKey) namesN = 0;
+    if (k === namesKey && Date.now() - namesFitAt < (namesN < 3 ? 2500 : 20000)) return;
+    namesKey = k; namesFitAt = Date.now(); namesN++;
+    if (m) fitMosque(em);
+    if (w) fitWilaya(ew);
+  }
   function show(view, dock) {
     build();
     var r = $("reader");
@@ -280,6 +341,7 @@
     var i = frameAt(cur, view.since);
     $("rdKind").textContent = view.label || KINDS[view.kind] || "";
     $("rdSub").textContent = view.sub || "";
+    renderNames();
     if (i < 0) { $("rdMain").textContent = "…"; return; }
     if (i !== shownFrame) { shownFrame = i; renderFrame(cur, i); }
     else refitIfOverflow(); // الإصدار ١٦٫٢: الخط قد يكتمل تحميله بعد القياس الأول فيفيض النص ويُقصّ
@@ -295,7 +357,7 @@
   function fatwaDuration(f) { build(); var r = $("reader"), was = r.hidden; r.hidden = false; var fr = fatwaFrames(f); r.hidden = was; return fr.reduce(function (a, x) { return a + x.dur; }, 0); }
 
   window.ClockReader = {
-    setSettings: function (s, opt) { S = s; preview = !!(opt && opt.preview); cur = null; shownFrame = -1; dockKey = ""; },
+    setSettings: function (s, opt) { S = s; preview = !!(opt && opt.preview); cur = null; shownFrame = -1; dockKey = ""; namesKey = ""; },
     show: show, hide: hide, fatwaDuration: fatwaDuration, visible: function () { return visible; },
     // الإصدار ١٦٫٩: مدة الجلسة المعروضة (٠ إن لم تُبنَ بعد) لتنتقل «شاشة المحتوى» إلى المقطع التالي
     total: function (key) { return cur && cur.key === key ? cur.total : 0; }

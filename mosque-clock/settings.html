@@ -622,7 +622,20 @@
         <label>وقت الأذان<select data-k="contentAdhan"><option value="alert">شاشة الأذان ثم يستأنف العرض</option><option value="black">سواد ثم يستأنف العرض</option><option value="off">يستمر العرض</option></select></label>
         <label>مدة شاشة الأذان (ثانية)<input type="number" min="10" max="300" data-k="contentAdhanSeconds"></label>
       </div>
+      <h2 style="margin-top:18px">اسم المسجد والولاية على شاشة المحتوى <span class="new">١٧٫٤</span></h2>
+      <div class="grid">
+        <label class="chk"><input type="checkbox" data-k="contentMosqueOn">إظهار اسم المسجد في وسط أعلى الشاشة</label>
+        <label>اسم المسجد على هذه الشاشة (فارغ = اسم المسجد في «أساسي»)<input data-k="contentMosqueName" id="cMosqueName"></label>
+        <label class="chk"><input type="checkbox" data-k="contentWilayaOn">إظهار اسم الولاية تحت الساعة</label>
+        <label>اسم الولاية (فارغ = اسم المدينة من الموقع)<input data-k="contentWilaya" placeholder="ولاية بوشر"></label>
+      </div>
+      <p class="hint">يظهران في «شاشة المحتوى» وحدها. إن طال الاسم يصغر خطه ليبقى سطراً واحداً، وإن ضاق المكان تحت الساعة (ثوانٍ أو اسم طويل) يصغر اسم الولاية ثم يُخفى بدل أن يغطي الوقت أو مربع الإقامة.</p>
       <div class="row"><a class="btn" href="index.html?screen=content" target="_blank">معاينة شاشة المحتوى</a></div>
+      <script>
+        // الإصدار ١٧٫٤: يظهر اسم المسجد الحالي (من «أساسي») في الحقل الفارغ ليُعرف ما سيظهر
+        (function () { function ph() { var a = document.querySelector('[data-k="mosqueName"]'), b = document.getElementById("cMosqueName"); if (a && b) b.placeholder = a.value || "جامع الحي"; }
+          document.addEventListener("input", ph); setTimeout(ph, 300); setTimeout(ph, 1500); })();
+      </script>
     </section>
 
     <section data-tab="adhkar" id="postSec">

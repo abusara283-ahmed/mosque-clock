@@ -303,3 +303,31 @@ html body .reader[data-look="light"]:not([data-dock="side"]) .dock { box-shadow:
 .reader[data-look="light"] .rd-dots i { background: #8c7a5c; }
 .reader[data-look="light"] .rd-date { opacity: 1; }
 body.reading .star-btn { color: inherit; }
+
+/* ——— الإصدار ١٧٫٤: اسم المسجد واسم الولاية في «شاشة المحتوى» وحدها ——— */
+.rd-mosque, .dk-wil { display: none; }
+.rd-head { position: relative; }
+/* اسم المسجد: وسط الرأس، سطر واحد، خط النسخ العريض بلون ذهبي وزخرفة نجمتين صغيرتين */
+body.content-mode .rd-mosque:not([hidden]) { display: block; position: absolute; left: 50%; top: 50%; -webkit-transform: translate(-50%, -50%); transform: translate(-50%, -50%);
+  max-width: 50%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: center; line-height: 1.35;
+  font-family: var(--font-text); font-weight: 700; font-size: 4.6vh; color: var(--gold2); letter-spacing: 0; padding: 0 .2em; }
+body.content-mode .rd-mosque:not([hidden])::before, body.content-mode .rd-mosque:not([hidden])::after { content: "✦"; font-size: .42em; vertical-align: .45em; color: var(--gold); opacity: .8; }
+body.content-mode .rd-mosque:not([hidden])::before { margin-left: .5em; }
+body.content-mode .rd-mosque:not([hidden])::after { margin-right: .5em; }
+.reader[data-look="light"] .rd-mosque { color: #7a4f0c; text-shadow: 0 1px 0 rgba(255,255,255,.6); }
+/* عمودي: سطر خاص أعلى الرأس في الوسط */
+body.portrait.content-mode .rd-mosque:not([hidden]) { position: static; -webkit-transform: none; transform: none; -webkit-box-ordinal-group: 0; order: -1;
+  -webkit-box-flex: 0; flex: 0 0 100%; max-width: 100%; font-size: 5.4vmin; padding: 0 9vmin; box-sizing: border-box; }
+
+/* اسم الولاية: تحت الساعة، خط الرقعة بلون فيروزي هادئ داخل إطار رفيع، لا يتداخل مع الثواني ولا مع مربع الإقامة */
+body.content-mode .dk-wil:not([hidden]) { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-align: center; box-sizing: border-box;
+  font-family: "Ruqaa", var(--font-text); font-weight: 700; font-size: 2.7vh; line-height: 1.25; color: #8fe0cf;
+  padding: .15em .9em .25em; border-radius: 99px; background: rgba(64,170,150,.12); box-shadow: inset 0 0 0 1px rgba(143,224,207,.45); }
+/* أفقي (شريط في الأسفل أو الأعلى): الساعة في أعلى خانتها والولاية في أسفلها، في الخانة نفسها */
+body.content-mode:not(.portrait) .reader:not([data-dock="side"]) .dk-wil { grid-column: 1; grid-row: 1; -ms-grid-row-align: end; align-self: end; justify-self: center; margin-bottom: -.6vh; }
+body.content-mode:not(.portrait) .reader.has-wil:not([data-dock="side"]) .dk-time { align-self: start; margin-top: -.9vh; }
+/* عمودي: في خانة الساعة نفسها تحتها (بجانب مربع الإقامة)، لا في سطر جديد */
+body.content-mode.portrait .dk-wil { grid-column: 1; grid-row: 1; align-self: end; justify-self: center; font-size: 3.4vmin; }
+body.content-mode.portrait .reader.has-wil .dk-time { align-self: start; }
+/* جانبي (أفقي): سطر تحت الساعة */
+body.content-mode:not(.portrait) .reader[data-dock="side"] .dk-wil { margin-top: .8vh; font-size: 3vh; }
