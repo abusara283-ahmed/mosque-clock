@@ -38,6 +38,8 @@ A shell appops set $PKG SYSTEM_ALERT_WINDOW allow
 A push "$APK" /data/local/tmp/upd.apk >/dev/null
 A shell "cat /data/local/tmp/upd.apk | run-as $PKG sh -c 'mkdir -p cache/update && cat > cache/update/test.apk'"
 OLDPID=$(A shell pidof $PKG | tr -d '\r')
+# إن لم تكن الساعة تعمل (تعثّر خطوة سابقة على المحاكي) نفتحها أولاً، فالفحص هنا للتحديث وعودتها بعده
+if [ -z "$OLDPID" ]; then A shell am start -W -n $PKG/.MainActivity >/dev/null; sleep 10; OLDPID=$(A shell pidof $PKG | tr -d '\r'); fi
 A shell am broadcast -n $PKG/.UpdateTestReceiver --es file test.apk
 sleep 30
 NEWPID=$(A shell pidof $PKG | tr -d '\r')
