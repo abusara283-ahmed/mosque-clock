@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- نسخة التصحيح فقط: مستقبِل لفحص التحديث الصامت على المحاكي (scripts/emulator-smoke.sh) -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <receiver android:name=".UpdateTestReceiver" android:exported="true" />
+    </application>
+</manifest>

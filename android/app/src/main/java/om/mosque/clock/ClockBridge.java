@@ -93,6 +93,9 @@ public class ClockBridge {
             o.put("isHome", isHome());
             o.put("pinned", lockTaskActive());
             o.put("deviceOwner", deviceOwner());
+            // الإصدار ١٧٫٨: طريقة تثبيت التحديث وهل تعود الساعة وحدها بعده
+            o.put("updateMode", Updater.mode(a));
+            o.put("canReopen", Updater.canReopen(a));
             o.put("startUrl", Prefs.startUrl(a));
             o.put("lastError", ClockPlugin.lastError);
             // تنبيهات المصلي
@@ -317,6 +320,11 @@ public class ClockBridge {
             o.put("flavor", BuildConfig.FLAVOR);
             o.put("canInstall", Updater.canInstall(a));
             o.put("owner", Updater.deviceOwner(a));
+            o.put("updateMode", Updater.mode(a));
+            o.put("canReopen", Updater.canReopen(a));
+            o.put("sdk", Build.VERSION.SDK_INT);
+            o.put("release", Build.VERSION.RELEASE);
+            o.put("model", Build.MANUFACTURER + " " + Build.MODEL);
         } catch (Exception ignored) {}
         return o.toString();
     }

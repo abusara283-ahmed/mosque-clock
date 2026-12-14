@@ -203,6 +203,7 @@ public class MainActivity extends BridgeActivity {
             KeepAliveReceiver.launchedAt = 0;
         }
         Prefs.clearPause(this);
+        if (Prefs.reopenAfterUpdate(this)) { Prefs.clearReopenAfterUpdate(this); diag("فُتحت الساعة بعد التحديث"); }
         applyWindowMode();
         if (isScreen() && Prefs.pinned(this)) applyLockTask(true, false);
         PrayerAlarms.rescheduleAll(this);

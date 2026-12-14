@@ -1972,7 +1972,29 @@ console.log("٣٨. الإصدار ١٧٫٧: خط السؤال والآية، و�
   ok(rd("js/settings-defaults.js").indexOf('menuIcon: "logo"') > 0 && /data-k="menuIcon"/.test(set) && /classList\.toggle\("menu-star", S\.menuIcon === "star"\)/.test(rd("js/app.js")), "الشعار افتراضياً، والنجمة خيار في الإعدادات المتقدمة");
   ok(/\.star-btn \.sb-star \{ width: 100%/.test(lk) && /body\.menu-star \.star-btn \.sb-plate \{ display: none/.test(lk) && !/\.star-btn svg \{/.test(lk), "الدوران والتوهج للنجمة وحدها، والشعار لا يدور");
   ok(/kh-prayer\):not\(\.kh-quiet\)/.test(lk), "الشعار لا يظهر بوضوح أثناء الصلاة وشاشة الإقامة");
-  ok(/mosque-clock-v17\.7/.test(rd("sw.js")), "مخزن جديد للإصدار ١٧٫٧");
+  ok(/mosque-clock-v17\.[7-9]/.test(rd("sw.js")), "مخزن جديد للإصدار ١٧٫٧ فأحدث");
+})();
+
+// ٣٩. الإصدار ١٧٫٨: إعادة التحميل وإغلاق التطبيق من القائمة، والتحديث الصامت والعودة وحدها
+console.log("٣٩. الإصدار ١٧٫٨: إعادة التحميل والإغلاق، والتحديث الصامت");
+(function () {
+  var root = path.join(__dirname, "..");
+  function rd(f) { return fs.readFileSync(path.join(root, f), "utf8"); }
+  var idx = rd("index.html"), lk = rd("js/look.js"), css = rd("css/look.css"), set = rd("settings.html"), cl = rd("js/cloud.js"), panel = fs.readFileSync(path.join(root, "..", "panel/app.js"), "utf8");
+  var menu = idx.slice(idx.indexOf('id="starMenu"'), idx.indexOf("</div>", idx.indexOf('id="starMenu"')));
+  ok(/data-act="fps"[\s\S]*data-act="reload">إعادة تحميل<[\s\S]*data-act="quit" id="menuQuit" hidden>إغلاق التطبيق</.test(menu), "آخر القائمة: «إعادة تحميل» ثم «إغلاق التطبيق» تحت «مقياس السلاسة»");
+  ok(/a === "reload"\) \{ menu\(false\);[^\n]*location\.reload\(\)/.test(lk), "إعادة التحميل تغلق القائمة وتعيد تحميل الصفحة");
+  ok(/function canQuit\(\) \{ var A = window\.AndroidClock; return !!\(A && typeof A\.exitApp === "function"\); \}/.test(lk) && /\$\("menuQuit"\)\.hidden = !canQuit\(\)/.test(lk), "«إغلاق التطبيق» يظهر في تطبيق أندرويد فقط");
+  ok(/if \(!quitT\) \{[\s\S]*?اضغط مرة أخرى للإغلاق[\s\S]*?setTimeout\(quitReset, 5000\)[\s\S]*?return;[\s\S]*?AndroidClock\.exitApp\(\)/.test(lk), "الإغلاق بضغطة تأكيد ثانية خلال ٥ ثوانٍ");
+  ok(!/confirm\(/.test(lk.slice(lk.indexOf("function quit()"), lk.indexOf("function act(a)"))), "التأكيد داخل القائمة لا بنافذة confirm (تعلق مع الريموت)");
+  ok(/if \(!open\) quitReset\(\)/.test(lk) && /if \(a === "quit"\) return quit\(\);\s*quitReset\(\);/.test(lk), "التأكيد يُلغى بإغلاق القائمة أو اختيار غيره");
+  ok(/\.star-menu button\.confirm \{/.test(css), "لون مميّز لزر الإغلاق وهو ينتظر التأكيد");
+  ok(/id="updAuto"/.test(set) && /id="updOverlay"/.test(set) && /AndroidClock\.requestOverlay\(\)/.test(set) && /v\.canReopen/.test(set), "الإعدادات: طريقة التحديث وهل تعود الساعة وحدها، وزر إذن الظهور");
+  ok(/set-device-owner om\.mosque\.clock\/\.AdminReceiver/.test(set) && /<details class="hint" id="updOwnerHelp"/.test(set), "شرح مختصر لوضع مالك الجهاز في الإعدادات");
+  ok(/android: v && v\.sdk/.test(cl) && /updateMode: v && v\.updateMode/.test(cl) && /canReopen:/.test(cl), "الشاشة تبلّغ اللوحة بإصدار أندرويد وطريقة التحديث");
+  ok(/\["التحديث عن بعد",/.test(panel) && /\["الجهاز", i\.android/.test(panel), "اللوحة تعرض إصدار أندرويد وطريقة التحديث لكل شاشة");
+  ok(/mosque-clock-v17\.8/.test(rd("sw.js")), "مخزن جديد للإصدار ١٧٫٨");
+  ok(!/=>|\blet\b|\bconst\b|`|\?\.|\?\?/.test(lk.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "")), "look.js بلا صيغ جافاسكربت حديثة");
 })();
 
 console.log("\n" + notes.join("\n"));

@@ -16,7 +16,7 @@ public class KeepAliveReceiver extends BroadcastReceiver {
     public void onReceive(Context context, Intent intent) {
         if (MainActivity.visible) return;
         boolean force = intent != null && intent.getBooleanExtra("force", false);
-        if (!Prefs.keepFront(context) && !(force && Prefs.bootStart(context))) return;
+        if (!Prefs.keepFront(context) && !(force && (Prefs.bootStart(context) || Prefs.reopenAfterUpdate(context)))) return;
         launch(context);
         // نعيد الجدولة ما دامت الساعة غير ظاهرة (مثلاً لم يُمنح إذن الظهور بعد)
         schedule(context, Math.max(60000L, Prefs.frontDelayMs(context)), false);

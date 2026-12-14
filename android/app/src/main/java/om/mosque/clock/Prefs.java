@@ -51,6 +51,15 @@ final class Prefs {
     static boolean out1080(Context c) { return p(c).getBoolean("out1080", false); }
     static void setOut1080(Context c, boolean v) { p(c).edit().putBoolean("out1080", v).apply(); }
 
+    // ——— الإصدار ١٧٫٨: إعادة الفتح بعد التحديث عن بعد ———
+    /** يُسجَّل قبل تثبيت التحديث، فتُفتح الساعة بعده في أي وضع (حتى الجوال)، ما دام التحديث خلال ٣٠ دقيقة */
+    static void markReopenAfterUpdate(Context c) { p(c).edit().putLong("reopenAfterUpdate", System.currentTimeMillis()).commit(); }
+    static void clearReopenAfterUpdate(Context c) { p(c).edit().remove("reopenAfterUpdate").apply(); }
+    static boolean reopenAfterUpdate(Context c) {
+        long t = p(c).getLong("reopenAfterUpdate", 0);
+        return t > 0 && System.currentTimeMillis() - t < 30L * 60 * 1000;
+    }
+
     // ——— سجل الأعطال (لإعادة التشغيل الذاتي) ———
     static long lastCrash(Context c) { return p(c).getLong("lastCrash", 0); }
     static int crashCount(Context c) { return p(c).getInt("crashCount", 0); }

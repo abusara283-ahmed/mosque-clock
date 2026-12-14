@@ -22,10 +22,14 @@ import java.net.URL;
 
 /**
  * الإصدار ١٦٫٥: تحديث التطبيق عن بعد.
- * تنزّل الصفحة رابط ملف APK الأحدث (من صفحة إصدارات المشروع أو رابط يختاره المسؤول)، فيُنزَّل هنا إلى مجلد مؤقت ثم:
- *  - في وضع «مالك الجهاز»: يُثبَّت بصمت (PackageInstaller)، ويعيد BootReceiver فتح الساعة بعد التحديث (MY_PACKAGE_REPLACED).
- *  - غير ذلك: تُفتح شاشة التثبيت في أندرويد، ويضغط المسؤول «تحديث» مرة واحدة.
- *    وإن لم يُسمح للتطبيق بتثبيت التطبيقات (أندرويد ٨ فأحدث) تُفتح شاشة السماح أولاً.
+ * تنزّل الصفحة رابط ملف APK الأحدث (من صفحة إصدارات المشروع أو رابط يختاره المسؤول)، فيُنزَّل هنا إلى مجلد مؤقت ثم يُثبَّت
+ * بجلسة PackageInstaller (لا بشاشة «فتح ملف APK» التي تنتهي بنافذة «تم تثبيت التطبيق» وتبقى فوق الساعة):
+ *  - «مالك الجهاز»: صامت تماماً على كل الإصدارات.
+ *  - أندرويد ١٢ فأحدث: صامت أيضاً، لأن التطبيق يحدّث نفسه (USER_ACTION_NOT_REQUIRED مع إذن UPDATE_PACKAGES_WITHOUT_USER_ACTION).
+ *  - غير ذلك: نافذة تأكيد واحدة («تحديث») ثم لا شيء بعدها.
+ *  وإن لم يُسمح للتطبيق بتثبيت التطبيقات (أندرويد ٨ فأحدث) تُفتح شاشة السماح أولاً.
+ * الإصدار ١٧٫٨: بعد التثبيت يعيد BootReceiver (MY_PACKAGE_REPLACED) فتح الساعة وحدها. أندرويد ١٠ فأحدث يسمح بذلك
+ * إن مُنح إذن «الظهور فوق التطبيقات»، أو كانت الساعة الشاشة الرئيسية، أو مالكة الجهاز.
  * التحديث لا يمرّ إلا إن كان موقّعاً بمفتاح التطبيق نفسه (أندرويد يرفض غير ذلك)، فلا يمكن استبداله بتطبيق آخر.
  * الحالة تُقرأ من الصفحة بـ AndroidClock.updateState().
  */
@@ -40,6 +44,7 @@ final class Updater {
         JSONObject o = new JSONObject();
         try { o.put("step", step); o.put("msg", msg == null ? "" : msg); o.put("pct", pct); o.put("at", System.currentTimeMillis()); } catch (Exception ignored) {}
         state = o.toString();
+        android.util.Log.i("MosqueClock", "update: " + step + " " + (msg == null ? "" : msg));
     }
 
     static boolean deviceOwner(Context c) {
@@ -106,33 +111,83 @@ final class Updater {
 
     private static void install(MainActivity a, File f) {
         try {
-            if (deviceOwner(a)) { silent(a, f); return; }
-            if (Build.VERSION.SDK_INT >= 26 && !a.getPackageManager().canRequestPackageInstalls()) {
+            if (!deviceOwner(a) && Build.VERSION.SDK_INT >= 26 && !a.getPackageManager().canRequestPackageInstalls()) {
                 set("permission", "اسمح لساعة المسجد بتثبيت التحديثات، ثم ارجع واضغط «تنزيل التحديث وتثبيته» مرة أخرى", 100);
                 Intent p = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + a.getPackageName()));
                 p.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 a.startActivity(p);
                 return;
             }
-            // FileProvider عبر الانعكاس حتى يُترجم الكود مقابل android.jar وحده (كما في ClockBridge)
-            Uri uri = (Uri) Class.forName("androidx.core.content.FileProvider")
-                    .getMethod("getUriForFile", android.content.Context.class, String.class, File.class)
-                    .invoke(null, a, a.getPackageName() + ".fileprovider", f);
-            Intent i = new Intent(Intent.ACTION_VIEW);
-            i.setDataAndType(uri, "application/vnd.android.package-archive");
-            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
-            a.startActivity(i);
-            set("prompt", "اضغط «تحديث» في شاشة أندرويد لإكمال التثبيت", 100);
+            Prefs.markReopenAfterUpdate(a);
+            try {
+                session(a, f);
+            } catch (Exception e) {
+                // بعض الأجهزة القديمة أو المعدّلة ترفض الجلسة: نرجع لشاشة التثبيت المعتادة
+                viewIntent(a, f);
+            }
         } catch (Exception e) {
-            set("error", "تعذّر فتح شاشة التثبيت: " + e.getMessage(), 0);
+            Prefs.clearReopenAfterUpdate(a);
+            set("error", "تعذّر بدء التثبيت: " + e.getMessage(), 0);
         }
     }
 
-    /** تثبيت صامت لمالك الجهاز (شاشات المساجد المضبوطة بأمر adb) */
-    private static void silent(MainActivity a, File f) throws Exception {
+    /** طريقة ما قبل ١٧٫٨: شاشة تثبيت ملف APK (تنتهي بنافذة «تم تثبيت التطبيق»). احتياط فقط. */
+    private static void viewIntent(MainActivity a, File f) throws Exception {
+        // FileProvider عبر الانعكاس حتى يُترجم الكود مقابل android.jar وحده (كما في ClockBridge)
+        Uri uri = (Uri) Class.forName("androidx.core.content.FileProvider")
+                .getMethod("getUriForFile", android.content.Context.class, String.class, File.class)
+                .invoke(null, a, a.getPackageName() + ".fileprovider", f);
+        Intent i = new Intent(Intent.ACTION_VIEW);
+        i.setDataAndType(uri, "application/vnd.android.package-archive");
+        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+        a.startActivity(i);
+        set("prompt", "اضغط «تحديث» في شاشة أندرويد لإكمال التثبيت", 100);
+    }
+
+    /** كيف سيُثبَّت التحديث على هذا الجهاز: owner (صامت) | silent (صامت، أندرويد ١٢+) | confirm (تأكيد واحد) | none */
+    static String mode(Context c) {
+        if ("play".equals(BuildConfig.FLAVOR)) return "none";
+        if (deviceOwner(c)) return "owner";
+        return Build.VERSION.SDK_INT >= 31 ? "silent" : "confirm";
+    }
+
+    /** هل تستطيع الساعة أن تفتح نفسها بعد التحديث (وبعد الإقلاع) دون لمس؟ */
+    static boolean canReopen(Context c) {
+        if (Build.VERSION.SDK_INT < 29 || deviceOwner(c)) return true;
+        if (Settings.canDrawOverlays(c)) return true;
+        Intent h = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
+        android.content.pm.ResolveInfo r = c.getPackageManager().resolveActivity(h, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY);
+        return r != null && r.activityInfo != null && c.getPackageName().equals(r.activityInfo.packageName);
+    }
+
+    /** نتيجة الجلسة تصل إلى UpdateReceiver: طلب تأكيد، أو نجاح (والتطبيق يُعاد تشغيله)، أو فشل */
+    static void onStatus(Context c, Intent intent) {
+        int st = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
+        if (st == PackageInstaller.STATUS_PENDING_USER_ACTION) {
+            Intent confirm = intent.getParcelableExtra(Intent.EXTRA_INTENT);
+            if (confirm != null) {
+                confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                try { c.startActivity(confirm); } catch (Exception e) { set("error", "تعذّر فتح نافذة التأكيد: " + e.getMessage(), 0); return; }
+            }
+            set("prompt", "اضغط «تحديث» في نافذة أندرويد، وتعود الساعة وحدها بعد التثبيت", 100);
+        } else if (st == PackageInstaller.STATUS_SUCCESS) {
+            set("silent", "ثُبّت التحديث، وتعود الساعة وحدها بعد ثوانٍ", 100);
+        } else {
+            Prefs.clearReopenAfterUpdate(c);
+            String m = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
+            set("error", st == PackageInstaller.STATUS_FAILURE_ABORTED ? "أُلغي التحديث" : "تعذّر التثبيت" + (m != null ? ": " + m : ""), 0);
+        }
+    }
+
+    /**
+     * التثبيت بجلسة PackageInstaller. لمالك الجهاز صامت دائماً. وفي أندرويد ١٢ فأحدث نطلب «بلا تأكيد» لأن التطبيق يحدّث نفسه؛
+     * إن لم يسمح النظام بذلك يصل STATUS_PENDING_USER_ACTION فنفتح نافذة التأكيد (زر «تحديث» واحد بلا شاشة «تم التثبيت» بعده).
+     */
+    static void session(Context a, File f) throws Exception {
         PackageInstaller pi = a.getPackageManager().getPackageInstaller();
         PackageInstaller.SessionParams sp = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
         sp.setAppPackageName(a.getPackageName());
+        if (Build.VERSION.SDK_INT >= 31) sp.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
         int id = pi.createSession(sp);
         try (PackageInstaller.Session s = pi.openSession(id)) {
             try (InputStream in = new FileInputStream(f); OutputStream out = s.openWrite("app", 0, f.length())) {
@@ -140,11 +195,12 @@ final class Updater {
                 while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
                 s.fsync(out);
             }
-            Intent done = new Intent("om.mosque.clock.UPDATE_DONE").setPackage(a.getPackageName());
+            // نية صريحة (مطلوبة لـ PendingIntent قابل للتعديل في أندرويد ١٤ فأحدث)، والنظام يضيف إليها نتيجة الجلسة
+            Intent done = new Intent(a, UpdateReceiver.class).setAction(UpdateReceiver.ACTION);
             int fl = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
             PendingIntent pend = PendingIntent.getBroadcast(a, id, done, fl);
             s.commit(pend.getIntentSender());
         }
-        set("silent", "يُثبَّت التحديث الآن، وتعود الساعة وحدها بعد ثوانٍ", 100);
+        set("install", "يُثبَّت التحديث الآن…", 100);
     }
 }

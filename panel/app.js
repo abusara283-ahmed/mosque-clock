@@ -182,6 +182,9 @@
       ["دقة الوقت", d.shown_offset_ms == null ? "—" : (d.shown_offset_ms / 1000).toFixed(1) + " ث عن الخادم (المعروض)"],
       ["ساعة الجهاز", d.device_offset_ms == null ? "—" : (d.device_offset_ms / 1000).toFixed(1) + " ث" + (i.timeSource ? " • المصدر: " + i.timeSource : "")],
       ["التطبيق", (d.app_version || "—") + (i.app ? " (" + i.app + ")" : "")], ["الاسم في الشاشة", i.mosqueName || "—"], ["الشاشة", (i.screen || "") + " " + (i.orientation === "portrait" ? "عمودي" : i.orientation ? "أفقي" : "")],
+      ["الجهاز", i.android ? (i.device ? i.device + " • " : "") + "أندرويد " + i.android : "—"],
+      ["التحديث عن بعد", !i.updateMode ? "—" : ({ owner: "صامت (مالك الجهاز)", silent: "صامت (أندرويد ١٢ فأحدث)", confirm: "يحتاج ضغطة «تحديث» على الشاشة", none: "من المتجر" }[i.updateMode] || i.updateMode) +
+        (i.canReopen === false ? " • لا تعود الساعة وحدها: امنح إذن «الظهور فوق التطبيقات»" : i.canReopen ? " • تعود الساعة وحدها" : "")],
       ["إعلانات اللوحة فيها", i.cloudAnns == null ? "—" : i.cloudAnns], ["رُبطت", when(d.paired_at)]];
     $("devBody").innerHTML = "<h2>" + esc(devName(d)) + '</h2><dl class="kv">' + kv.map(function (x) { return "<dt>" + x[0] + "</dt><dd>" + esc(x[1]) + "</dd>"; }).join("") + "</dl>" +
       "<h3>آخر الأوامر</h3>" + (cmds.length ? cmds.map(cmdItem).join("") : '<p class="hint">لا أوامر بعد.</p>') +

@@ -105,7 +105,10 @@
       mosqueName: s.mosqueName || "", screenName: s.screenName || "", city: s.cityName || "",
       orientation: innerWidth >= innerHeight ? "landscape" : "portrait", screen: screen.width + "x" + screen.height,
       timeLevel: t ? t.level : "", timeSource: t ? t.source : "", timeAcc: t && t.acc != null ? Math.round(t.acc) : null, lastTimeSync: t ? t.lastSync : null,
-      cloudAnns: (rd(K.ann, []) || []).length
+      cloudAnns: (rd(K.ann, []) || []).length,
+      // الإصدار ١٧٫٨: نظام أندرويد وطريقة التحديث، ليُعرف من اللوحة هل يتحدث الجهاز بصمت ويعود وحده
+      android: v && v.sdk ? String(v.release || "") + " (API " + v.sdk + ")" : "", device: v && v.model ? String(v.model).slice(0, 60) : "",
+      updateMode: v && v.updateMode || "", canReopen: v && v.canReopen != null ? !!v.canReopen : null
     };
   }
   function rpc(name, body, ms) {

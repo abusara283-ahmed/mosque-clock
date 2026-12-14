@@ -397,15 +397,39 @@
     var m = $("starMenu");
     m.hidden = !open;
     $("starBtn").classList.toggle("open", open);
+    if (!open) quitReset();
+    else if ($("menuQuit")) $("menuQuit").hidden = !canQuit();
     clearTimeout(menuTimer);
     if (open) menuTimer = setTimeout(function () { menu(false); }, 20000);
   }
+  // ——— الإصدار ١٧٫٨: «إغلاق التطبيق» يحتاج ضغطة ثانية خلال ٥ ثوانٍ (لا نافذة confirm: تعلق مع الريموت) ———
+  var quitT = 0;
+  function canQuit() { var A = window.AndroidClock; return !!(A && typeof A.exitApp === "function"); }
+  function quitReset() {
+    clearTimeout(quitT); quitT = 0;
+    var b = $("menuQuit"); if (b) { b.classList.remove("confirm"); b.textContent = "إغلاق التطبيق"; }
+  }
+  function quit() {
+    var b = $("menuQuit"); if (!b || !canQuit()) return;
+    if (!quitT) {
+      b.classList.add("confirm"); b.textContent = "اضغط مرة أخرى للإغلاق";
+      quitT = setTimeout(quitReset, 5000);
+      menu(true); // يمدّد مهلة القائمة
+      return;
+    }
+    quitReset(); menu(false);
+    toast("أُغلقت الساعة. افتحها من قائمة التطبيقات.");
+    setTimeout(function () { try { window.AndroidClock.exitApp(); } catch (e) {} }, 400);
+  }
   function act(a) {
+    if (a === "quit") return quit();
+    quitReset();
     if (a === "bg") bgCycle(1);
     else if (a === "qr") showQR();
     else if (a === "qrapp") showQR("m.html");
     else if (a === "fps") { if (window.ClockPerf) toast(ClockPerf.meter() ? "مقياس السلاسة: ظاهر أعلى الشاشة" : "أُخفي مقياس السلاسة"); }
     else if (a === "iqprev") { menu(false); if (window.ClockApp && ClockApp.previewIqama) { if (ClockApp.previewingIqama) ClockApp.stopPreviewIqama(); else ClockApp.previewIqama(); } }
+    else if (a === "reload") { menu(false); toast("إعادة تحميل…"); setTimeout(function () { location.reload(); }, 300); }
     else if (a === "fs") { var de = document.documentElement; if (de.requestFullscreen) de.requestFullscreen().catch(function () {}); }
   }
 

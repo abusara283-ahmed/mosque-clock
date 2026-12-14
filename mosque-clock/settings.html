@@ -398,8 +398,16 @@
     <!-- الإصدار ١٦٫٥: تحديث تطبيق أندرويد عن بُعد -->
     <section data-tab="auto" id="updSec">
       <h2>تحديث التطبيق <span class="new">الإصدار ١٦٫٥</span></h2>
-      <p class="hint" style="margin-top:0">يبحث عن آخر إصدار منشور لتطبيق ساعة المسجد وينزّله ويثبّته. إن كان التطبيق «مالك الجهاز» يُثبَّت بصمت وتعود الساعة وحدها، وإلا تظهر شاشة التثبيت المعتادة لتضغط «تحديث» مرة واحدة. الإعدادات والأصوات المرفوعة تبقى كما هي.</p>
+      <p class="hint" style="margin-top:0">يبحث عن آخر إصدار منشور لتطبيق ساعة المسجد وينزّله ويثبّته. في أندرويد ١٢ فأحدث، أو إن كان التطبيق «مالك الجهاز»، يُثبَّت بصمت؛ وفي الأقدم تظهر نافذة تأكيد واحدة تضغط فيها «تحديث». بعدها تعود الساعة وحدها دون شاشة «تم تثبيت التطبيق». الإعدادات والأصوات المرفوعة تبقى كما هي.</p>
       <div class="status" id="updStatus"><i></i><span id="updTxt">الإصدار الحالي: —</span></div>
+      <!-- الإصدار ١٧٫٨: كيف يُثبَّت التحديث على هذا الجهاز، وهل تعود الساعة وحدها بعده -->
+      <div class="status" id="updAuto" hidden><i></i><span id="updAutoTxt"></span></div>
+      <div class="row" id="updAutoRow" hidden><button type="button" id="updOverlay">السماح بالظهور فوق التطبيقات (لتعود الساعة وحدها)</button></div>
+      <details class="hint" id="updOwnerHelp" style="margin-top:8px"><summary>تحكم كامل اختياري: وضع «مالك الجهاز» (تحديث صامت حتى في أندرويد الأقدم من ١٢)</summary>
+        <p>لجهاز مخصّص للساعة فقط. مرة واحدة: احذف الحسابات من الجهاز، وفعّل «تصحيح USB» من خيارات المطوّر، ثم من حاسوب عليه adb نفّذ:</p>
+        <p dir="ltr" style="font-family:monospace;user-select:all">adb shell dpm set-device-owner om.mosque.clock/.AdminReceiver</p>
+        <p>بعدها يُحدَّث التطبيق ويعود دون أي نافذة، وتُثبَّت الشاشة على الساعة بلا تأكيد. للإلغاء: زر «إلغاء وضع مالك الجهاز» في «التشغيل التلقائي». الشرح الكامل في ملف «وضع مالك الجهاز» ضمن مجلد docs في المشروع.</p>
+      </details>
       <div class="row">
         <button type="button" id="updCheck">البحث عن تحديث</button>
         <button type="button" id="updInstall" hidden>تنزيل التحديث وتثبيته</button>
@@ -1234,6 +1242,19 @@
       function say(m, cls) { txt.textContent = m; box.className = "status" + (cls ? " " + cls : ""); }
       function urlNow() { var el = document.querySelector('#updSec [data-k="updateUrl"]'); return el ? el.value : ""; }
       var cur = ClockUpdate.appVer();
+      // الإصدار ١٧٫٨: طريقة التثبيت والعودة التلقائية بعد التحديث
+      function autoLine() {
+        var v = ClockUpdate.appVer();
+        if (!v || !v.updateMode || v.updateMode === "none") return;
+        var HOW = { owner: "يُثبَّت التحديث بصمت (مالك الجهاز)", silent: "يُثبَّت التحديث بصمت (أندرويد " + (v.release || "١٢+") + ")", confirm: "يُثبَّت التحديث بضغطة «تحديث» واحدة (أندرويد " + (v.release || "") + ")" };
+        var t = (HOW[v.updateMode] || "") + (v.canReopen ? "، وتعود الساعة وحدها بعده." : "، لكن الساعة لن تعود وحدها بعده حتى تسمح لها بالظهور فوق التطبيقات.");
+        $u("updAuto").hidden = false; $u("updAuto").className = "status " + (v.canReopen ? "on" : "off"); $u("updAutoTxt").textContent = t;
+        $u("updAutoRow").hidden = !!v.canReopen;
+      }
+      if ($u("updOverlay")) $u("updOverlay").onclick = function () { if (window.AndroidClock && AndroidClock.requestOverlay) AndroidClock.requestOverlay(); };
+      autoLine();
+      addEventListener("androidstatus", autoLine);
+      document.addEventListener("visibilitychange", function () { if (!document.hidden) autoLine(); });
       say(cur ? "الإصدار الحالي: " + cur.name + (cur.flavor === "play" ? " (نسخة المتجر: تُحدَّث من Google Play)" : "") : "التحديث بهذا الزر في تطبيق أندرويد. في المتصفح تتحدّث الصفحة وحدها من الخادم.");
       function badge(on) {
         [].forEach.call(document.querySelectorAll('#tabs [data-t="auto"], #homeGrid [data-go="auto"]'), function (b) { b.classList.toggle("has-upd", !!on); });

@@ -79,9 +79,22 @@ ok(/SECRET = \{ "alertUrl" \}/.test(rsrv) && /json\(out, 200, publicSettingsJson
 ok(/remoteSettings\(\) \{ return rs\(\)\.settingsJson\(\); \}/.test(bridge), "الشاشة نفسها تقرأ الإعدادات كاملة عبر الجسر");
 ok(/\+\+f\[0\] >= 5/.test(rsrv) && /globalCount >= 30/.test(rsrv) && /json\(out, 429/.test(rsrv) && /MessageDigest\.isEqual/.test(rsrv), "حدّ لمحاولات الرمز السري (٥ أخطاء = إيقاف يتضاعف) ومقارنة ثابتة الزمن");
 ok(/"1"\.equals\(h\.get\("_loop"\)\)/.test(rsrv), "الإعداد الأول بلا رمز من الجهاز نفسه فقط، لا من الشبكة");
-ok(/MC_VERSION_CODE=\$\(\(1800 \+ GITHUB_RUN_NUMBER\)\)/.test(wf) && /MC_VERSION_NAME=17\.7\./.test(wf), "رقم الإصدار ١٧٫٧ (يزيد دائماً عن ١٧٫٦)");
+ok(/MC_VERSION_CODE=\$\(\(1800 \+ GITHUB_RUN_NUMBER\)\)/.test(wf) && /MC_VERSION_NAME=17\.8\./.test(wf) && /'1808'/.test(bg) && /"17\.8"/.test(bg), "رقم الإصدار ١٧٫٨ (يزيد دائماً عن ١٧٫٧)");
 var upd = read("android/app/src/main/java/om/mosque/clock/Updater.java");
 ok(/startsWith\("https:\/\/"\)/.test(upd) && /PackageInstaller/.test(upd) && /ACTION_MANAGE_UNKNOWN_APP_SOURCES/.test(upd) && /androidx\.core\.content\.FileProvider/.test(upd), "التحديث عن بعد: https فقط، وتثبيت صامت لمالك الجهاز أو بشاشة التثبيت");
+// ——— الإصدار ١٧٫٨: تحديث صامت بجلسة PackageInstaller، وعودة الساعة وحدها بعده ———
+var boot = read(jdir + "BootReceiver.java"), ka = read(jdir + "KeepAliveReceiver.java"), prefs = read(jdir + "Prefs.java"), urx = exists(jdir + "UpdateReceiver.java") ? read(jdir + "UpdateReceiver.java") : "";
+ok(/UPDATE_PACKAGES_WITHOUT_USER_ACTION/.test(man) && /UPDATE_PACKAGES_WITHOUT_USER_ACTION" tools:node="remove"/.test(play), "إذن التحديث بلا تأكيد في نسخة المساجد، ومحذوف من نسخة المتجر");
+ok(/setRequireUserAction\(PackageInstaller\.SessionParams\.USER_ACTION_NOT_REQUIRED\)/.test(upd) && /SDK_INT >= 31\) sp\.setRequireUserAction/.test(upd), "أندرويد ١٢ فأحدث: التطبيق يحدّث نفسه بلا نافذة");
+ok(/install\(MainActivity a, File f\)[\s\S]*?session\(a, f\)[\s\S]*?viewIntent\(a, f\)/.test(upd), "التثبيت بالجلسة أولاً لكل الأجهزة (لا شاشة «تم تثبيت التطبيق»)، وشاشة الملف احتياط فقط");
+ok(/new Intent\(a, UpdateReceiver\.class\)/.test(upd) && /FLAG_MUTABLE/.test(upd) && /UpdateReceiver" android:exported="false"/.test(man) && /Updater\.onStatus/.test(urx), "نتيجة الجلسة بنية صريحة إلى مستقبِل غير مُصدَّر (أندرويد ١٤)");
+ok(/STATUS_PENDING_USER_ACTION[\s\S]*?EXTRA_INTENT[\s\S]*?startActivity\(confirm\)/.test(upd), "إن طلب النظام تأكيداً تُفتح نافذته مباشرة (ضغطة «تحديث» واحدة)");
+ok(/markReopenAfterUpdate\(a\)/.test(upd) && /30L \* 60 \* 1000/.test(prefs) && /ACTION_MY_PACKAGE_REPLACED\) && Prefs\.reopenAfterUpdate/.test(boot) && /reopenAfterUpdate\(context\)/.test(ka), "بعد تحديث بدأه التطبيق تُفتح الساعة وحدها في أي وضع (٣٠ دقيقة)");
+ok(/clearReopenAfterUpdate\(this\)/.test(main) && /clearReopenAfterUpdate\(c\)/.test(upd), "علامة إعادة الفتح تُمسح عند الظهور أو فشل التثبيت");
+ok(/canDrawOverlays/.test(upd) && /deviceOwner\(c\)/.test(upd) && /"canReopen"/.test(bridge) && /"updateMode"/.test(bridge), "الجسر يخبر بطريقة التحديث وهل تعود الساعة وحدها");
+ok(exists("android/app/src/debug/java/om/mosque/clock/UpdateTestReceiver.java") && !/UpdateTestReceiver/.test(man), "مستقبِل فحص التحديث في نسخة التصحيح فقط");
+ok(/UpdateTestReceiver/.test(read("scripts/emulator-smoke.sh")) && /NEWPID/.test(read("scripts/emulator-smoke.sh")), "فحص المحاكي يحدّث التطبيق فعلاً ويتأكد من عودة الساعة");
+ok(exists("docs/وضع-مالك-الجهاز.md") && /set-device-owner om\.mosque\.clock\/\.AdminReceiver/.test(read("docs/وضع-مالك-الجهاز.md")), "شرح وضع مالك الجهاز");
 ok(/screenBrightness/.test(main) && /BRIGHTNESS_OVERRIDE_NONE/.test(main), "السطوع التلقائي يضبط سطوع النافذة ويعيده للنظام");
 ok(/OnBackPressedCallback/.test(main), "زر الرجوع عبر OnBackPressedDispatcher (أندرويد ١٦ والرجوع التنبّئي)");
 ok(/KEYCODE_MENU/.test(main) && /ClockRemote/.test(main), "زر القائمة في الريموت");

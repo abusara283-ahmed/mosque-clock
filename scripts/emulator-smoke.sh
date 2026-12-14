@@ -27,9 +27,30 @@ for i in 1 2 3; do A shell input keyevent KEYCODE_DPAD_UP; done
 shot 3-chooser
 A shell input keyevent KEYCODE_ENTER; sleep 15; shot 4-screen-mode
 sleep 20; shot 5-screen-mode-later
+
+# 3) الإصدار ١٧٫٨: القائمة من زر الريموت (إعادة تحميل وإغلاق التطبيق في آخرها)
+A shell input keyevent KEYCODE_MENU; sleep 2; shot 6-menu
+A shell input keyevent KEYCODE_BACK; sleep 1
+
+# 4) الإصدار ١٧٫٨: تحديث صامت بالطريقة نفسها (جلسة PackageInstaller) ثم عودة الساعة وحدها
+A shell appops set $PKG REQUEST_INSTALL_PACKAGES allow
+A shell appops set $PKG SYSTEM_ALERT_WINDOW allow
+A push "$APK" /data/local/tmp/upd.apk >/dev/null
+A shell "cat /data/local/tmp/upd.apk | run-as $PKG sh -c 'mkdir -p cache/update && cat > cache/update/test.apk'"
+OLDPID=$(A shell pidof $PKG | tr -d '\r')
+A shell am broadcast -n $PKG/.UpdateTestReceiver --es file test.apk
+sleep 30
+NEWPID=$(A shell pidof $PKG | tr -d '\r')
+TOP=$(A shell dumpsys activity activities | grep -E "topResumedActivity|mResumedActivity" | head -2 | tr -d '\r')
+FOCUS=$(A shell dumpsys window | grep -E "mCurrentFocus" | head -1 | tr -d '\r')
+shot 7-after-update
+echo "update: oldpid=$OLDPID newpid=$NEWPID"; echo "top: $TOP"; echo "focus: $FOCUS"
+echo "update-pid $OLDPID $NEWPID" >> $OUT/pages.txt
+echo "update-top $TOP" >> $OUT/pages.txt
+echo "update-focus $FOCUS" >> $OUT/pages.txt
 sleep 2
 echo "----- logcat (app) -----"
-grep -E "Capacitor|MosqueClock|chromium|Console|AndroidRuntime|FATAL|lowmemorykiller|ActivityManager: (Kill|Process)" $OUT/logcat.txt | grep -v "Registering plugin" | tail -120
+grep -E "Capacitor|MosqueClock|PackageInstaller|chromium|Console|AndroidRuntime|FATAL|lowmemorykiller|ActivityManager: (Kill|Process)" $OUT/logcat.txt | grep -v "Registering plugin" | tail -120
 FAIL=0
 grep -q "1-start .*start.html" $OUT/pages.txt || FAIL=1
 grep -q "2-phone-auto .*m.html" $OUT/pages.txt || FAIL=1
@@ -37,6 +58,12 @@ grep -q "error.html" $OUT/pages.txt && FAIL=1
 grep -q "main-frame load failed" $OUT/logcat.txt && FAIL=1
 grep -q "FATAL EXCEPTION" $OUT/logcat.txt && FAIL=1
 grep -q "4-screen-mode .*index.html" $OUT/pages.txt || echo "::warning::screen mode page not confirmed (see emu/)"
+# التحديث: ثُبّت بلا نافذة تأكيد، وأُعيد تشغيل التطبيق، وعادت الساعة إلى الأمام وحدها
+grep -q "update: prompt" $OUT/logcat.txt && { echo "::error::update asked for user confirmation"; FAIL=1; }
+grep -q "update: error" $OUT/logcat.txt && { echo "::error::update failed (see logcat)"; FAIL=1; }
+[ -n "$OLDPID" ] && [ -n "$NEWPID" ] && [ "$OLDPID" != "$NEWPID" ] || { echo "::error::app was not reinstalled/restarted"; FAIL=1; }
+echo "$TOP $FOCUS" | grep -Eq "$PKG/[a-zA-Z.]*MainActivity" || { echo "::error::clock did not come back to the front after update"; FAIL=1; }
+echo "$FOCUS" | grep -qi "packageinstaller" && { echo "::error::installer screen left on top"; FAIL=1; }
 cat $OUT/pages.txt
 echo "SMOKE_RESULT=$FAIL"
 exit $FAIL

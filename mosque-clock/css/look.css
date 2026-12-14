@@ -233,6 +233,8 @@ body.awake .star-btn .sb-star path { animation: glow 1.8s ease-in-out infinite a
   text-decoration: none; cursor: pointer; }
 .star-menu a:hover, .star-menu button:hover { background: rgba(227,189,107,.16); color: var(--gold2); }
 .star-menu a:first-child { color: var(--gold2); }
+/* الإصدار ١٧٫٨: «إغلاق التطبيق» بعد الضغطة الأولى ينتظر التأكيد */
+.star-menu button.confirm { background: rgba(194,65,45,.85); color: #fff; }
 
 /* ——— لوحة الرمز ——— */
 .qr-panel { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; background: rgba(2,4,10,.72); }
