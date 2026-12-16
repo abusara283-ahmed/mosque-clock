@@ -816,6 +816,12 @@
     return cSeg.view;
   }
 
+  // الإصدار ١٧٫١٠: منتصف الليل والثلث الأخير والفجر (قبل فجر اليوم: ليلة البارحة، وبعده: الليلة القادمة)
+  function yesterday(d) { var y = new Date(d); y.setDate(y.getDate() - 1); return y; }
+  function nightUpdate(d, ns, t) {
+    var info = S.nightTimes === false ? null : ClockNight.pick(ns, t, timesFor(yesterday(d)), timesFor(tomorrow(d)));
+    ClockNight.update(info, S, fmtMinText);
+  }
   function dayBarUpdate(d) {
     var hj = null, ann = [];
     try { hj = ClockSeasons.hijri(d, S); } catch (e) {}
@@ -1027,6 +1033,7 @@
     }
     renderTicker(d);
     if (window.ClockAsma) try { ClockAsma.tick(d, ns, t, S); } catch (e) {} // الإصدار ١٧٫٩: شعار الأسماء الحسنى
+    if (window.ClockNight) try { nightUpdate(d, ns, t); } catch (e) {} // الإصدار ١٧٫١٠: توقيتات الليل
 
     renderSeason(d);
 

@@ -32,8 +32,9 @@
             '<div class="rd-basmala" id="rdBasmala" hidden></div>' +
             '<div class="rd-main" id="rdMain"></div>' +
             '<div class="rd-ref" id="rdRef"></div>' +
+            '<div class="rd-csrc rd-src" id="rdCSrc"></div>' +
           '</div>' +
-          '<div class="rd-panel" id="rdPanel" hidden><div class="rd-plabel" id="rdPLabel"></div><div class="rd-ptext" id="rdPText"></div><div class="rd-psrc" id="rdPSrc"></div></div>' +
+          '<div class="rd-panel" id="rdPanel" hidden><div class="rd-plabel" id="rdPLabel"></div><div class="rd-ptext" id="rdPText"></div><div class="rd-psrc rd-src" id="rdPSrc"></div></div>' +
         '</div>' +
         '<div class="rd-foot"><div class="rd-dots" id="rdDots"></div><div class="rd-prog"><i id="rdProg"></i></div></div>' +
       '</section>' +
@@ -136,7 +137,7 @@
       qSec = 0;
     }
     pages.forEach(function (pg, k) {
-      out.push({ card: acard, panel: { label: "الجواب", text: pg, page: pageOf(k, pages.length), src: k === pages.length - 1 && f.src ? f.src : "" }, dur: QR.readSecondsWords(pg, S) + (k ? 0 : Math.max(0, qSec - 4)) });
+      out.push({ card: acard, panel: { label: "الجواب", text: pg, page: pageOf(k, pages.length), src: k === pages.length - 1 && f.src ? f.src : "", fsrc: f.src || "" }, dur: QR.readSecondsWords(pg, S) + (k ? 0 : Math.max(0, qSec - 4)) });
     });
     return out;
   }
@@ -265,9 +266,22 @@
   if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", markRelayout);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(markRelayout);
   addEventListener("resize", markRelayout);
+  // الإصدار ١٧٫١٠: في «شاشة المحتوى»: موضوع المقطع بجانب شارة نوعه في الكبسولة، ومصدره صغيراً أسفل اليسار بلون مميز
+  var DHIKR = { adhkar: 1, morning: 1, evening: 1, dhikr: 1, salawat: 1 };
+  function topicOn() { return !!S && S.contentTopic !== false && document.body.classList.contains("content-mode"); }
+  function frameMeta(kind, f) {
+    var c = f.card, p = f.panel;
+    var topic = kind === "salawat" ? "" : (c.title || "");
+    var src = p ? (p.fsrc || p.src || (kind === "ayah" ? p.label : "")) : (DHIKR[kind] ? c.ref || "" : "");
+    return { topic: topic, src: src, refMoved: !p && !!DHIKR[kind] && !!c.ref, tafsir: !!p && kind === "ayah" };
+  }
   function renderFrame(s, i) {
-    var f = s.frames[i], c = f.card;
+    var f = s.frames[i], c = f.card, on = topicOn(), meta = on ? frameMeta(s.kind, f) : null;
     $("reader").dataset.kind = s.kind;
+    $("reader").classList.toggle("ct-on", on);
+    $("rdCard").classList.toggle("t-moved", !!(meta && meta.topic && c.main));
+    $("rdCard").classList.toggle("r-moved", !!(meta && meta.refMoved));
+    $("rdCSrc").textContent = meta && !f.panel ? meta.src : "";
     var cardKey = c.main + "|" + c.title + (c.compact ? "|c" : ""), fresh = false;
     var main = $("rdMain");
     if (main.dataset.key !== cardKey) {
@@ -287,9 +301,9 @@
     p.hidden = !f.panel;
     $("reader").classList.toggle("has-panel", !!f.panel);
     if (f.panel) {
-      $("rdPLabel").innerHTML = esc(f.panel.label) + (f.panel.page ? '<span class="rd-page">' + f.panel.page + "</span>" : "");
+      $("rdPLabel").innerHTML = esc(meta && meta.tafsir ? "التفسير" : f.panel.label) + (f.panel.page ? '<span class="rd-page">' + f.panel.page + "</span>" : "");
       $("rdPText").textContent = f.panel.text;
-      $("rdPSrc").textContent = f.panel.src || "";
+      $("rdPSrc").textContent = meta ? meta.src : (f.panel.src || "");
       p.classList.remove("in"); void p.offsetWidth; p.classList.add("in");
     }
     layoutFrame(c, f, fresh);
@@ -429,6 +443,9 @@
     $("rdKind").textContent = view.label || (view.kind === "ayah" && S.tafsirShow === false ? "آيات من الذكر الحكيم" : KINDS[view.kind]) || "";
     $("rdSub").textContent = view.sub || "";
     var ck = $("rdKind").textContent, cs = $("rdSub").textContent;
+    var fr0 = i >= 0 && cur.frames[i], tp = fr0 && topicOn() ? frameMeta(cur.kind, fr0).topic : "";
+    if (tp) cs = tp;
+    $("rdCap").dataset.kind = topicOn() ? view.kind : "";
     if ($("rdCapKind").textContent !== ck) $("rdCapKind").textContent = ck;
     if ($("rdCapSub").textContent !== cs) $("rdCapSub").textContent = cs;
     $("rdCap").classList.toggle("empty", !ck && !cs);

@@ -1,0 +1,61 @@
+/* الإصدار ١٧٫١٠: توقيتات الليل، وشارة نوع المحتوى بلون ثابت مع موضوعه، والمصدر صغيراً أسفل اليسار */
+
+/* ——— توقيتات الليل: سطر هادئ بخط صغير ——— */
+.night-times { display: -webkit-box; display: flex; -webkit-box-align: center; align-items: center; -webkit-box-pack: center; justify-content: center;
+  gap: 1.1vh; white-space: nowrap; overflow: hidden; color: var(--muted, #aab3c5); font-size: 2.1vh; line-height: 1.3; min-width: 0; max-width: 100%; }
+.night-times[hidden] { display: none !important; }
+.night-times .nt-i { white-space: nowrap; }
+.night-times em { font-style: normal; color: var(--muted, #aab3c5); }
+.night-times b { font-weight: 700; color: var(--text, #f5efe2); }
+.night-times .nt-last b { color: var(--gold2, #f0d79b); }
+.night-times .nt-sep { font-style: normal; font-size: .6em; color: var(--gold, #e3bd6b); opacity: .7; }
+.night-times .nt-moon { -webkit-box-flex: 0; flex: none; width: 1.1em; height: 1.1em; border-radius: 50%; box-shadow: inset -.3em -.12em 0 0 var(--gold2, #f0d79b); -webkit-transform: rotate(-20deg); transform: rotate(-20deg); opacity: .9; }
+
+/* الساعة: تحت شريط المواسم في وسط الرأس */
+.top .chips .nt-clock { -webkit-box-flex: 0; flex: 0 0 100%; margin-top: .9vh; }
+html body.mihrab.lay-split[data-layout="arc"] .split-side .chips .nt-clock { margin-top: .8vh; }
+body.portrait .nt-clock { font-size: 2.6vmin; }
+
+/* شاشة المحتوى: سطر كامل تحت اسم المسجد والتاريخ */
+body.content-mode .rd-head.nt-row { flex-wrap: wrap; row-gap: .4vh; }
+body.content-mode .rd-head .nt-rd { -webkit-box-flex: 0; flex: 0 0 100%; -webkit-box-ordinal-group: 100; order: 99; font-size: 2.2vh; margin-top: -.2vh; }
+body.portrait.content-mode .rd-head .nt-rd { font-size: 2.7vmin; }
+.reader[data-look="light"] .night-times em { color: #6b5a3e; }
+.reader[data-look="light"] .night-times b { color: #2b2114; }
+.reader[data-look="light"] .night-times .nt-last b { color: #8a5f1c; }
+
+/* الشاشة الهادئة والأذان: لا يظهر */
+body.kh-before .night-times, body.kh-prayer .night-times, body.kh-quiet .night-times { visibility: hidden; }
+
+/* ——— شاشة المحتوى: شارة النوع بلون ثابت لكل نوع، وبجانبها موضوع المقطع ——— */
+.reader { --src-color: #8fd3ff; }
+.reader[data-look="light"] { --src-color: #1f6d93; }
+body.content-mode .rd-cap[data-kind] { --kc: #e3bd6b; }
+body.content-mode .rd-cap[data-kind="fatwa"] { --kc: #5cc99a; }
+body.content-mode .rd-cap[data-kind="adhkar"], body.content-mode .rd-cap[data-kind="dhikr"] { --kc: #b9a2ff; }
+body.content-mode .rd-cap[data-kind="morning"] { --kc: #f3a85c; }
+body.content-mode .rd-cap[data-kind="evening"] { --kc: #9c97f5; }
+body.content-mode .rd-cap[data-kind="kahf"] { --kc: #a6d46a; }
+body.content-mode .rd-cap[data-kind="salawat"] { --kc: #ee97b4; }
+body.content-mode .rd-cap[data-kind]:not([data-kind=""]) .rd-cap-kind { background: var(--kc); color: #0a0f1c; padding: .15vh 1.6vh .3vh; border-radius: 99px; font-size: .86em; flex: none; }
+body.content-mode .rd-cap[data-kind]:not([data-kind=""]) .rd-cap-star svg { stroke: var(--kc); }
+body.content-mode .rd-cap[data-kind]:not([data-kind=""]) { box-shadow: inset 0 0 0 1.5px var(--kc); background: rgba(255,255,255,.04); }
+body.content-mode .rd-cap[data-kind]:not([data-kind=""]) .rd-cap-sub { color: var(--gold2); font-size: .82em; }
+body.content-mode .rd-cap[data-kind]:not([data-kind=""]) .rd-cap-sub::before { content: none; }
+.reader[data-look="light"] .rd-cap[data-kind]:not([data-kind=""]) .rd-cap-sub { color: #5a3f12; }
+
+/* الموضوع انتقل إلى الكبسولة: لا يتكرر سطر العنوان داخل الإطار (تبقى «السؤال» والعدد) */
+.reader.ct-on .rd-card.t-moved .rd-title .ttl { display: none; }
+.reader.ct-on .rd-card.r-moved > .rd-ref { display: none; }
+
+/* المصدر: صغير في الزاوية السفلية اليسرى بلون مميز */
+.reader.ct-on .rd-card { position: relative; }
+.reader.ct-on .rd-src { position: absolute; left: 7vh; bottom: .9vh; max-width: 60%; margin: 0; min-height: 0; font-size: 1.9vh; line-height: 1.3; font-weight: 700;
+  color: var(--src-color); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .95; }
+.reader.ct-on .rd-src:empty { display: none; }
+.reader.ct-on .rd-panel .rd-src { left: 3vh; bottom: .7vh; max-width: calc(100% - 6vh); }
+.reader.ct-on .rd-panel { padding-bottom: 3.4vh; }
+body.portrait .reader.ct-on .rd-src { font-size: 2.4vmin; left: 6vmin; }
+body.portrait .reader.ct-on .rd-panel .rd-src { left: 2.6vmin; }
+/* المرجع انتقل إلى الزاوية: يبقى النص في وسط الإطار */
+body.content-mode .reader.ct-on .rd-card.r-moved > .rd-main { margin-bottom: auto; }

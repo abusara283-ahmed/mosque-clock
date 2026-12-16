@@ -1972,7 +1972,7 @@ console.log("٣٨. الإصدار ١٧٫٧: خط السؤال والآية، و�
   ok(rd("js/settings-defaults.js").indexOf('menuIcon: "logo"') > 0 && /data-k="menuIcon"/.test(set) && /classList\.toggle\("menu-star", S\.menuIcon === "star"\)/.test(rd("js/app.js")), "الشعار افتراضياً، والنجمة خيار في الإعدادات المتقدمة");
   ok(/\.star-btn \.sb-star \{ width: 100%/.test(lk) && /body\.menu-star \.star-btn \.sb-plate \{ display: none/.test(lk) && !/\.star-btn svg \{/.test(lk), "الدوران والتوهج للنجمة وحدها، والشعار لا يدور");
   ok(/kh-prayer\):not\(\.kh-quiet\)/.test(lk), "الشعار لا يظهر بوضوح أثناء الصلاة وشاشة الإقامة");
-  ok(/mosque-clock-v17\.[7-9]/.test(rd("sw.js")), "مخزن جديد للإصدار ١٧٫٧ فأحدث");
+  ok(/mosque-clock-v17\.([7-9]|1\d)"/.test(rd("sw.js")), "مخزن جديد للإصدار ١٧٫٧ فأحدث");
 })();
 
 // ٣٩. الإصدار ١٧٫٨: إعادة التحميل وإغلاق التطبيق من القائمة، والتحديث الصامت والعودة وحدها
@@ -1993,7 +1993,7 @@ console.log("٣٩. الإصدار ١٧٫٨: إعادة التحميل والإغ
   ok(/set-device-owner om\.mosque\.clock\/\.AdminReceiver/.test(set) && /<details class="hint" id="updOwnerHelp"/.test(set), "شرح مختصر لوضع مالك الجهاز في الإعدادات");
   ok(/android: v && v\.sdk/.test(cl) && /updateMode: v && v\.updateMode/.test(cl) && /canReopen:/.test(cl), "الشاشة تبلّغ اللوحة بإصدار أندرويد وطريقة التحديث");
   ok(/\["التحديث عن بعد",/.test(panel) && /\["الجهاز", i\.android/.test(panel), "اللوحة تعرض إصدار أندرويد وطريقة التحديث لكل شاشة");
-  ok(/mosque-clock-v17\.[89]/.test(rd("sw.js")), "مخزن جديد للإصدار ١٧٫٨ فأحدث");
+  ok(/mosque-clock-v17\.([89]|1\d)"/.test(rd("sw.js")), "مخزن جديد للإصدار ١٧٫٨ فأحدث");
   ok(!/=>|\blet\b|\bconst\b|`|\?\.|\?\?/.test(lk.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "")), "look.js بلا صيغ جافاسكربت حديثة");
 })();
 
@@ -2062,9 +2062,57 @@ console.log("٤٠. الإصدار ١٧٫٩: التفسير والأذكار بع
 
   // التحميل والعمل بلا إنترنت
   ["data/onthisday.js", "data/sahaba.js", "js/daybar.js", "js/asma.js"].forEach(function (f) { ok(idx.indexOf('src="' + f + '"') > 0 && sw.indexOf('"' + f + '"') > 0, f + " في الصفحة ومحفوظ للعمل بلا إنترنت"); });
-  ok(/href="css\/v179\.css"/.test(idx) && sw.indexOf('"css/v179.css"') > 0 && /mosque-clock-v17\.9/.test(sw), "css/v179.css ومخزن جديد للإصدار ١٧٫٩");
+  ok(/href="css\/v179\.css"/.test(idx) && sw.indexOf('"css/v179.css"') > 0 && /mosque-clock-v17\.(9|1\d)"/.test(sw), "css/v179.css ومخزن جديد للإصدار ١٧٫٩");
   ok(idx.indexOf("js/daybar.js") < idx.indexOf("js/app.js") && idx.indexOf("data/sahaba.js") < idx.indexOf("js/daybar.js"), "ترتيب التحميل: البيانات ثم الشريط ثم الساعة");
   ok(es5(dbs) && es5(rd("js/asma.js")) && es5(rd("data/onthisday.js")) && es5(rd("data/sahaba.js")), "الملفات الجديدة بلا صيغ جافاسكربت حديثة (أجهزة التلفاز القديمة)");
+})();
+
+// ٤١. الإصدار ١٧٫١٠: توقيتات الليل، وشارة نوع المحتوى مع موضوعه، والمصدر أسفل اليسار
+console.log("٤١. الإصدار ١٧٫١٠: توقيتات الليل وعنوان المحتوى ومصدره");
+(function () {
+  var root = path.join(__dirname, "..");
+  function rd(f) { return fs.readFileSync(path.join(root, f), "utf8"); }
+  function es5(src) { return !/=>|\blet\b|\bconst\b|`|\?\.|\?\?/.test(src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "")); }
+  var app = rd("js/app.js"), rj = rd("js/reader.js"), nj = rd("js/night.js"), set = rd("settings.html"), idx = rd("index.html"), sw = rd("sw.js"), defs = rd("js/settings-defaults.js"), css = rd("css/v1710.css");
+  var w = {}; new Function("window", "document", nj)(w, {}); var N = w.ClockNight;
+
+  // ١) الحساب: الليل من المغرب إلى الفجر
+  var c = N.calc(17 * 60 + 28, 5 * 60 + 21); // ٥:٢٨ م إلى ٥:٢١ ص = ٧١٣ دقيقة
+  ok(c.len === 713 && c.mid === 23 * 60 + 25 && c.last === 60 + 23, "منتصف الليل ١١:٢٥ م والثلث الأخير ١:٢٣ ص لليلة من ٥:٢٨ م إلى ٥:٢١ ص");
+  var c2 = N.calc(18 * 60, 6 * 60);
+  ok(c2.len === 720 && c2.mid === 0 && c2.last === 120, "ليلة من ٦ م إلى ٦ ص: المنتصف ١٢:٠٠ والثلث الأخير ٢:٠٠ (يعبر منتصف الليل الفلكي)");
+  var c3 = N.calc(19 * 60 + 10, 4 * 60 + 2); // ليلة صيفية قصيرة
+  ok(c3.mid === Math.round(19 * 60 + 10 + c3.len / 2) % 1440 && c3.last > c3.mid - 1440 && c3.last === Math.round(19 * 60 + 10 + c3.len * 2 / 3) % 1440, "ليلة صيفية قصيرة تُحسب بالطريقة نفسها");
+  var t = { fajr: 321, maghrib: 1048 }, ty = { fajr: 320, maghrib: 1047 }, tt = { fajr: 322, maghrib: 1049 };
+  var a = N.pick(4 * 3600, t, ty, tt), b = N.pick(10 * 3600, t, ty, tt), e = N.pick(23 * 3600, t, ty, tt);
+  ok(!a.tomorrow && a.fajr === 321 && a.mid === N.calc(1047, 321).mid, "قبل فجر اليوم: الليلة الحالية (مغرب أمس إلى فجر اليوم) بعنوان «الفجر»");
+  ok(b.tomorrow && b.fajr === 322 && b.last === N.calc(1048, 322).last && e.tomorrow, "بعد الفجر: الليلة القادمة (مغرب اليوم إلى فجر الغد) بعنوان «فجر الغد»");
+  var it = N.items(b, function (m) { return "T" + m; });
+  ok(it.length === 3 && it[0].l === "منتصف الليل" && it[1].l === "الثلث الأخير" && it[2].l === "فجر الغد" && N.items(a, String)[2].l === "الفجر", "ثلاثة أوقات بالترتيب: منتصف الليل، الثلث الأخير، الفجر");
+
+  // ٢) الواجهة والإعدادات
+  ok(/nightTimes: true/.test(defs) && /nightTimesWhere: "both"/.test(defs) && /data-k="nightTimes"/.test(set) && /data-k="nightTimesWhere"/.test(set), "توقيتات الليل مفعّلة افتراضياً وقابلة للإيقاف واختيار موضعها");
+  ok(/ClockNight\.pick\(ns, t, timesFor\(yesterday\(d\)\), timesFor\(tomorrow\(d\)\)\)/.test(app) && /nightUpdate\(d, ns, t\)/.test(app) && /ClockNight\.update\(info, S, fmtMinText\)/.test(app), "تُحسب من مواقيت أمس واليوم والغد وتُكتب بتنسيق الساعة (١٢/٢٤ والأرقام)");
+  ok(/\.top \.chips/.test(nj) && /#reader \.rd-head/.test(nj) && /S\.nightTimes !== false/.test(nj), "في وسط رأس الساعة وتحت رأس شاشة المحتوى، وتختفي عند الإيقاف");
+  ok(/\.night-times \{[^}]*font-size: 2\.1vh/.test(css) && /kh-prayer \.night-times/.test(css), "خط صغير، ولا تظهر في الشاشة الهادئة");
+
+  // ٣) عنوان المحتوى ومصدره
+  ok(/contentTopic: true/.test(defs) && /data-k="contentTopic"/.test(set), "خيار «شارة النوع والموضوع والمصدر» مفعّل افتراضياً وفي الإعدادات");
+  ok(/S\.contentTopic !== false && document\.body\.classList\.contains\("content-mode"\)/.test(rj), "في «شاشة المحتوى» وحدها، وتعود الشاشة كما كانت عند الإيقاف");
+  ["ayah", "fatwa", "adhkar", "morning", "evening", "kahf", "salawat"].forEach(function (k) {
+    var m = new RegExp('data-kind="' + k + '"\\][^{]*\\{ --kc: #[0-9a-f]{6}').exec(css);
+    ok(k === "ayah" ? /\.rd-cap\[data-kind\] \{ --kc: #e3bd6b/.test(css) : !!m, "لون ثابت لنوع «" + k + "»");
+  });
+  var cols = (css.match(/--kc: #[0-9a-f]{6}/g) || []).map(function (x) { return x.slice(6); });
+  ok(new Set(cols).size === cols.length && cols.indexOf((/--src-color: (#[0-9a-f]{6})/.exec(css) || [])[1]) < 0, "ألوان الأنواع مختلفة، ولون المصدر غير ألوانها");
+  ok(/\.reader\.ct-on \.rd-src \{ position: absolute; left: 7vh; bottom: \.9vh;[^}]*font-size: 1\.9vh/.test(css) && /color: var\(--src-color\)/.test(css), "المصدر بخط صغير في الزاوية السفلية اليسرى بلون مميز");
+  ok(/fsrc: f\.src \|\| ""/.test(rj) && /p\.fsrc \|\| p\.src \|\| \(kind === "ayah" \? p\.label : ""\)/.test(rj) && /DHIKR\[kind\] \? c\.ref/.test(rj), "المصدر: كتاب الفتوى في كل صفحات الجواب، واسم التفسير، ومصدر الذكر");
+  ok(/if \(tp\) cs = tp;/.test(rj) && /\.rd-card\.t-moved \.rd-title \.ttl \{ display: none; \}/.test(css), "الموضوع بجانب الشارة ولا يتكرر داخل الإطار");
+
+  // التحميل والعمل بلا إنترنت
+  ok(idx.indexOf('src="js/night.js"') > 0 && idx.indexOf("js/night.js") < idx.indexOf("js/app.js") && sw.indexOf('"js/night.js"') > 0, "js/night.js في الصفحة قبل الساعة ومحفوظ للعمل بلا إنترنت");
+  ok(/href="css\/v1710\.css"/.test(idx) && sw.indexOf('"css/v1710.css"') > 0 && /mosque-clock-v17\.10"/.test(sw), "css/v1710.css ومخزن جديد للإصدار ١٧٫١٠");
+  ok(es5(nj) && es5(rj), "بلا صيغ جافاسكربت حديثة (أجهزة التلفاز القديمة)");
 })();
 
 console.log("\n" + notes.join("\n"));
