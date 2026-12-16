@@ -1993,8 +1993,78 @@ console.log("٣٩. الإصدار ١٧٫٨: إعادة التحميل والإغ
   ok(/set-device-owner om\.mosque\.clock\/\.AdminReceiver/.test(set) && /<details class="hint" id="updOwnerHelp"/.test(set), "شرح مختصر لوضع مالك الجهاز في الإعدادات");
   ok(/android: v && v\.sdk/.test(cl) && /updateMode: v && v\.updateMode/.test(cl) && /canReopen:/.test(cl), "الشاشة تبلّغ اللوحة بإصدار أندرويد وطريقة التحديث");
   ok(/\["التحديث عن بعد",/.test(panel) && /\["الجهاز", i\.android/.test(panel), "اللوحة تعرض إصدار أندرويد وطريقة التحديث لكل شاشة");
-  ok(/mosque-clock-v17\.8/.test(rd("sw.js")), "مخزن جديد للإصدار ١٧٫٨");
+  ok(/mosque-clock-v17\.[89]/.test(rd("sw.js")), "مخزن جديد للإصدار ١٧٫٨ فأحدث");
   ok(!/=>|\blet\b|\bconst\b|`|\?\.|\?\?/.test(lk.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "")), "look.js بلا صيغ جافاسكربت حديثة");
+})();
+
+// ٤٠. الإصدار ١٧٫٩: إخفاء التفسير، وأذكار ما بعد الصلاة بدل الفتوى، وشريط «في مثل هذا اليوم» والصحابة، وشعار الأسماء الحسنى
+console.log("٤٠. الإصدار ١٧٫٩: التفسير والأذكار بعد الإقامة والشريط والأسماء الحسنى");
+(function () {
+  var root = path.join(__dirname, "..");
+  function rd(f) { return fs.readFileSync(path.join(root, f), "utf8"); }
+  function load(f) { var w = {}; new Function("window", "module", rd(f))(w, undefined); return w; }
+  var app = rd("js/app.js"), rj = rd("js/reader.js"), set = rd("settings.html"), idx = rd("index.html"), sw = rd("sw.js"), defs = rd("js/settings-defaults.js"), css = rd("css/v179.css");
+  var DB = require(path.join(root, "js/daybar.js")), AS = require(path.join(root, "js/asma.js"));
+  var OTD = load("data/onthisday.js").CLOCK_ONTHISDAY, SAH = load("data/sahaba.js").CLOCK_SAHABA;
+  function es5(src) { return !/=>|\blet\b|\bconst\b|`|\?\.|\?\?/.test(src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "")); }
+
+  // ١) التفسير
+  ok(/tafsirShow: true/.test(defs) && /data-k="tafsirShow"/.test(set), "خيار «عرض التفسير مع الآيات» مفعّل افتراضياً وفي الإعدادات");
+  ok(/var taf = S\.tafsirShow === false \? \[\] : ps\.tafsirs;/.test(rj) && /tafsirsReady\(S\.tafsirShow === false \? \[\] : S\.tafsirs\)/.test(rj), "إخفاء التفسير يعرض الآيات وحدها ولا ينتظر تحميل التفسير");
+  ok(/آيات من الذكر الحكيم/.test(rj) && /S\.tafsirShow !== false; \}; \/\/ الإصدار ١٧٫٩/.test(app), "عنوان مناسب للآيات وحدها، ولا يُحمَّل التفسير المخفي");
+
+  // ٢) بعد الإقامة
+  ok(/contentPostAdhkar: true/.test(defs) && /contentPostMin: \{ fajr: 20, dhuhr: 20, jumuah: 20, asr: 20, maghrib: 20, isha: 20 \}/.test(defs) && /contentPostOn: \{ fajr: true/.test(defs), "الافتراضي ٢٠ دقيقة لكل صلاة، وقابل للإيقاف لكل صلاة");
+  ok(/function contentPostStart\(p\)/.test(app) && /var start = p\.I \+ Math\.max\(0, Math\.min\(120/.test(app), "المدة تُحسب من لحظة الإقامة");
+  ok(/start = Math\.max\(start, lim \? p\.I \+ lim : p\.E\)/.test(app), "إن طالت الشاشة الهادئة (كالجمعة) تبدأ الأذكار بعدها فلا يفوت أولها");
+  ok(/if \(noFatwa\) w\.fatwa = 0;/.test(app) && /contentPick\(d, ns, t, post && post\.phase === "wait"\)/.test(app) && /post\.phase === "wait" && cSeg && cSeg\.view\.kind === "fatwa"\) cSeg = null/.test(app), "لا فتوى بين الإقامة والأذكار (وتُقطع الجارية)");
+  ok(/view: \{ kind: "adhkar", key: "post" \+ dk \+ post\.p\.key, once: true, p: post\.p, label: "أذكار بعد الصلاة"/.test(app) && /start: nowMs - \(ns - post\.start\) \* 1000/.test(app), "أذكار ما بعد الصلاة كاملة مرة واحدة، ومتزامنة مع موعدها حتى بعد إعادة التحميل");
+  ok(/if \(cSeg\.post\) cPostDone\[cSeg\.post\] = 1/.test(app) && /!cPostDone\[dk \+ p\.key\]/.test(app), "بعد انتهاء الأذكار يعود المحتوى المعتاد ولا تتكرر");
+  ok(/data-k="contentPostAdhkar"/.test(set) && /data-k="contentPostOn\.isha"/.test(set) && /data-k="contentPostMin\.jumuah"/.test(set), "الإعدادات: تفعيل عام، وجدول لكل صلاة (تشغيل ودقائق)");
+
+  // ٣) الشريط: البيانات
+  var badH = OTD.hijri.filter(function (r) { return !(r[0] >= 1 && r[0] <= 12 && r[1] >= 0 && r[1] <= 30 && r[2] > 0 && r[3] && r[4]); });
+  var badG = OTD.greg.filter(function (r) { return !(r[0] >= 1 && r[0] <= 12 && r[1] >= 1 && r[1] <= 31 && r[2] > 0 && r[3] && r[4]); });
+  ok(OTD.hijri.length >= 40 && OTD.greg.length >= 20 && !badH.length && !badG.length, "بيانات الأحداث سليمة وكل حدث بمصدره (" + OTD.hijri.length + " هجرياً و" + OTD.greg.length + " ميلادياً)");
+  ok(SAH.length >= 40 && SAH.every(function (p) { return p.n && p.s && p.f && p.f.length >= 3; }), "الصحابة: " + SAH.length + " بثلاث نبذ على الأقل ومصدر لكل منهم");
+  var months = {}; OTD.hijri.forEach(function (r) { months[r[0]] = 1; });
+  ok(Object.keys(months).length === 12, "لكل شهر هجري حدث واحد على الأقل (فلا يخلو الشريط)");
+  // ٣) الشريط: المنطق
+  var g1 = DB.groups(OTD.hijri, 9, 17, "h", false);
+  ok(g1 && g1.exact && g1.label === "في مثل هذا اليوم" && g1.sub === "17 رمضان" && g1.groups[0].badge === "2 هـ" && /بدر/.test(g1.groups[0].items[0].text), "١٧ رمضان: «في مثل هذا اليوم» وشارة «٢ هـ» وغزوة بدر");
+  var g2 = DB.groups(OTD.hijri, 7, 7, "h", true);
+  ok(g2 && !g2.exact && g2.label === "في مثل هذا الشهر" && g2.sub === "رجب" && g2.groups.every(function (g, i, a) { return !i || a[i - 1].y < g.y; }) && /هـ$/.test(g2.groups[0].badge) && /^[٠-٩]/.test(g2.groups[0].badge), "بلا حدث في اليوم: أحداث الشهر مرتبة بالسنة، وبالأرقام العربية عند اختيارها");
+  var g3 = DB.groups(OTD.hijri, 3, 12, "h", false);
+  ok(g3.groups.filter(function (g) { return g.y === 11; })[0].items.length === 2, "أحداث السنة الواحدة معاً تحت شارة واحدة ثابتة");
+  var q = DB.queue({ hj: { y: 1448, m: 9, d: 17 }, g: new Date(2026, 11, 18), data: OTD, sahabaCount: SAH.length, ann: [{ label: "إعلان", text: "درس بعد العشاء" }] });
+  var types = q.map(function (x) { return x.type === "event" ? x.cal : x.type; }).join(",");
+  ok(q[0].type === "ann" && /^ann,h,g,sahabi/.test(types), "الطابور: الإعلانات ثم هجري وميلادي بالتناوب ثم صحابي (" + types.slice(0, 40) + ")");
+  var q2 = DB.queue({ hj: { y: 1448, m: 7, d: 9 }, g: new Date(2026, 11, 18), data: OTD, sahabaCount: SAH.length });
+  ok(q2[0].cal === "g" && q2[0].label === "في مثل هذا اليوم", "حدث اليوم نفسه (١٨ ديسمبر) يتقدّم على أحداث الشهر");
+  ok(DB.queue({ hj: { y: 1448, m: 9, d: 17 }, g: new Date(), data: OTD, events: false, sahabaCount: 5 }).map(function (x) { return x.type; }).join() === "sahabi" &&
+     DB.queue({ hj: { y: 1448, m: 9, d: 17 }, g: new Date(), data: OTD, sahaba: false, sahabaCount: 5 }).every(function (x) { return x.type === "event"; }), "إيقاف الأحداث أو الصحابة كلٌّ وحده");
+  ok(/dayBar: true/.test(defs) && /data-k="dayBar"/.test(set) && /data-k="dayBarEvents"/.test(set) && /data-k="dayBarSahaba"/.test(set) && /data-k="dayBarAnn"/.test(set), "خيارات الشريط في الإعدادات (الكل، الأحداث، الصحابة، الإعلانات)");
+  var dbs = rd("js/daybar.js");
+  ok(/S\.dayBar !== false && document\.body\.classList\.contains\("content-mode"\)/.test(dbs) && /if \(cMode && window\.ClockDayBar\) dayBarUpdate\(d\)/.test(app), "الشريط في «شاشة المحتوى» وحدها");
+  ok(/class="db-pin"/.test(dbs) && /\.daybar \.db-pin/.test(css) && /stage\.insertBefore\(el, foot \|\| null\)/.test(dbs), "الشارة الثابتة (السنة أو اسم الصحابي) في جهة اليسار، والشريط فوق شريط الوقت");
+  ok(/seg = \{ sg: sg, end: t0 \+ dur \* 1000 \+ 400 \}/.test(dbs) && /if \(!seg \|\| Date\.now\(\) >= seg\.end\) next\(\)/.test(dbs), "الشارة ثابتة حتى ينتهي سرد مقطعها ثم تتبدّل");
+  ok(/requestAnimationFrame\(step\)/.test(dbs) && /Math\.abs\(x - from\) < 2/.test(dbs), "تحريك احتياطي إطاراً بإطار إن لم تعمل حركة CSS");
+  ok(/sahabaNext\(L\.length\)/.test(dbs) && /mosqueClock\.sahaba\.v1/.test(dbs), "الصحابة بالترتيب مع حفظ الموضع");
+
+  // ٤) الأسماء الحسنى
+  ok(AS.NAMES.length === 99 && AS.NAMES[0] === "الله" && AS.NAMES[98] === "الصبور" && AS.NAMES.indexOf("ذو الجلال والإكرام") > 0 && new Set(AS.NAMES).size === 99, "٩٩ اسماً بلا تكرار، من «الله» إلى «الصبور»");
+  var tt = { fajr: 300, sunrise: 380, dhuhr: 727, asr: 908, maghrib: 1048, isha: 1123 }, d0 = new Date(2026, 11, 16, 12);
+  ok(AS.period(d0, 4 * 3600, tt) === "2026-12-15:isha" && AS.period(d0, 301 * 60, tt) === "2026-12-16:fajr" && AS.period(d0, 13 * 3600, tt) === "2026-12-16:dhuhr" && AS.period(d0, 23 * 3600, tt) === "2026-12-16:isha", "الفترة: آخر صلاة دخل وقتها (وقبل الفجر عشاء الأمس)");
+  var s0 = AS.step(null, "a"), s1 = AS.step(s0, "a"), s2 = AS.step(s1, "b"), s3 = AS.step({ i: 98, k: "x" }, "y");
+  ok(s0.i === 0 && !s1.changed && s1.i === 0 && s2.i === 1 && s2.changed && s3.i === 0, "يتقدم اسماً واحداً مع كل صلاة، ويعود بعد الأخير إلى الأول");
+  ok(/asmaBadge: true/.test(defs) && /data-k="asmaBadge"/.test(set) && /data-k="asmaWhere"/.test(set) && /ClockAsma\.tick\(d, ns, t, S\)/.test(app), "الشعار مفعّل افتراضياً وقابل للتعطيل، وموضعه قابل للاختيار");
+  ok(/#asmaRd \{ display: block;[^}]*order: -2/.test(css) && /header\.top \.mosque/.test(rd("js/asma.js")), "الشعار أقصى اليمين في الرأس (شاشة المحتوى) وقبل اسم المسجد (الساعة)");
+
+  // التحميل والعمل بلا إنترنت
+  ["data/onthisday.js", "data/sahaba.js", "js/daybar.js", "js/asma.js"].forEach(function (f) { ok(idx.indexOf('src="' + f + '"') > 0 && sw.indexOf('"' + f + '"') > 0, f + " في الصفحة ومحفوظ للعمل بلا إنترنت"); });
+  ok(/href="css\/v179\.css"/.test(idx) && sw.indexOf('"css/v179.css"') > 0 && /mosque-clock-v17\.9/.test(sw), "css/v179.css ومخزن جديد للإصدار ١٧٫٩");
+  ok(idx.indexOf("js/daybar.js") < idx.indexOf("js/app.js") && idx.indexOf("data/sahaba.js") < idx.indexOf("js/daybar.js"), "ترتيب التحميل: البيانات ثم الشريط ثم الساعة");
+  ok(es5(dbs) && es5(rd("js/asma.js")) && es5(rd("data/onthisday.js")) && es5(rd("data/sahaba.js")), "الملفات الجديدة بلا صيغ جافاسكربت حديثة (أجهزة التلفاز القديمة)");
 })();
 
 console.log("\n" + notes.join("\n"));

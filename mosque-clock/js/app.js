@@ -702,7 +702,7 @@
       var saver = window.ClockPerf && ClockPerf.effective && ClockPerf.effective() === "saver";
       function idle(fn) { return function (x) { return new Promise(function (res) { var go = function () { res(fn(x)); }; window.requestIdleCallback ? requestIdleCallback(go, { timeout: 4000 }) : setTimeout(go, 300); }); }; }
       var q = saver ? idle(ClockQuran.ensureQuran) : ClockQuran.ensureQuran;
-      var want = function () { return S.ayahEnabled || contentMode(); }; // الإصدار ١٦٫٩: شاشة المحتوى تحتاج التفسير دائماً
+      var want = function () { return (S.ayahEnabled || contentMode()) && S.tafsirShow !== false; }; // الإصدار ١٧٫٩: لا يُحمَّل التفسير إن أُخفي // الإصدار ١٦٫٩: شاشة المحتوى تحتاج التفسير دائماً
       var t = saver ? idle(function () { return want() ? ClockQuran.ensureTafsirs(S.tafsirs) : null; }) : function () { return want() ? ClockQuran.ensureTafsirs(S.tafsirs) : null; };
       setTimeout(function () { Promise.resolve(q()).then(t).catch(function () {}); }, saver ? 6000 : 0);
     }, 0);
@@ -746,8 +746,9 @@
     }
     return { w: w, dk: dk };
   }
-  function contentPick(d, ns, t) {
+  function contentPick(d, ns, t, noFatwa) {
     var cw = contentWeights(d, ns, t), w = cw.w, keys = [], sum = 0, k;
+    if (noFatwa) w.fatwa = 0; // الإصدار ١٧٫٩: لا فتوى بين الإقامة وأذكار ما بعد الصلاة
     for (k in w) if (w[k] > 0) { var x = k === cLastKind && Object.keys(w).filter(function (y) { return w[y] > 0; }).length > 1 ? w[k] * 0.3 : w[k]; keys.push([k, x]); sum += x; }
     if (!sum) return null;
     var r = Math.random() * sum, kind = keys[0][0];
@@ -769,14 +770,44 @@
     if (!nf) { cLastKind = ""; return null; }
     return { kind: "fatwa", key: key, fatwa: nf.f, once: true, sub: nf.n > 1 ? digits(nf.i + 1) + " من " + digits(nf.n) : "" };
   }
-  function contentView(d, ns, t) {
+  // الإصدار ١٧٫٩: بعد الإقامة لا تُعرض فتوى؛ وبعد مدة من الإقامة (الافتراضي ٢٠ دقيقة، لكل صلاة، أو إيقافها)
+  // تُعرض أذكار ما بعد الصلاة كاملة من أولها، ثم يعود المحتوى المعتاد.
+  // إن بقيت الشاشة الهادئة أطول من المدة (كالجمعة) تبدأ الأذكار بعد انتهائها، فلا يفوت أولها.
+  var cPostDone = {};
+  function contentPostStart(p) {
+    var on = S.contentPostOn ? S.contentPostOn[p.key] : true;
+    if (S.contentPostAdhkar === false || on === false || !(p.I > 0)) return null;
+    var mins = S.contentPostMin && S.contentPostMin[p.key] != null ? +S.contentPostMin[p.key] : 20;
+    var start = p.I + Math.max(0, Math.min(120, isFinite(mins) ? mins : 20)) * 60;
+    if (khMode() === "black") {
+      var lim = p.key === "jumuah" ? 0 : Math.max(0, +S.quietMaxMinutes || 0) * 60;
+      start = Math.max(start, lim ? p.I + lim : p.E);
+    }
+    return start;
+  }
+  function contentPost(ns, sch, dk) {
+    for (var i = 0; i < sch.length; i++) {
+      var p = sch[i], start = contentPostStart(p);
+      if (start == null) continue;
+      if (ns >= p.I && ns < start) return { phase: "wait", p: p };
+      if (ns >= start && ns < start + 1200 && !cPostDone[dk + p.key]) return { phase: "adhkar", p: p, start: start };
+    }
+    return null;
+  }
+  function contentView(d, ns, t, sch) {
     if (!window.ClockReader) return null;
-    var nowMs = Date.now();
+    var nowMs = Date.now(), dk = dayKey(d);
+    var post = sch ? contentPost(ns, sch, dk) : null;
     if (cSeg) {
       var since = (nowMs - cSeg.start) / 1000, total = ClockReader.total(cSeg.view.key);
-      if ((total > 0 && since >= total) || (!total && since > 15) || since > 1200) cSeg = null;
+      if ((total > 0 && since >= total) || (!total && since > 15) || since > (cSeg.post ? 3600 : 1200)) { if (cSeg.post) cPostDone[cSeg.post] = 1; cSeg = null; }
     }
-    for (var g = 0; !cSeg && g < 4; g++) { var v = contentPick(d, ns, t); if (v) cSeg = { view: v, start: nowMs }; }
+    if (post && post.phase === "wait" && cSeg && cSeg.view.kind === "fatwa") cSeg = null;
+    if (post && post.phase === "adhkar" && !(cSeg && cSeg.post === dk + post.p.key)) {
+      cSeg = { post: dk + post.p.key, start: nowMs - (ns - post.start) * 1000,
+        view: { kind: "adhkar", key: "post" + dk + post.p.key, once: true, p: post.p, label: "أذكار بعد الصلاة", sub: "بعد صلاة " + NAMES[post.p.key] } };
+    }
+    for (var g = 0; !cSeg && g < 4; g++) { var v = contentPick(d, ns, t, post && post.phase === "wait"); if (v) cSeg = { view: v, start: nowMs }; }
     if (!cSeg) return null;
     // حركة خفيفة كل دقيقة لحماية الشاشة من الاحتراق
     var m = Math.floor(nowMs / 60000) % 8, r = $("reader");
@@ -785,6 +816,13 @@
     return cSeg.view;
   }
 
+  function dayBarUpdate(d) {
+    var hj = null, ann = [];
+    try { hj = ClockSeasons.hijri(d, S); } catch (e) {}
+    if (window.ClockTicker && window.ClockAnnouncements && S.tickerEnabled !== false)
+      ann = ClockTicker.items(ClockAnnouncements.all(), S, d).map(function (it) { return { label: it.label, kind: it.kind, text: it.text }; });
+    ClockDayBar.update(d, S, hj, ann);
+  }
   function fatwaState() {
     if (!window.ClockFatwa || !window.ClockReader || !S.fatwaEnabled || !(S.fatwaEveryMinutes > 0)) { fatwaCur = null; return null; }
     var nowMs = Date.now();
@@ -953,7 +991,7 @@
     } else restActive = false;
     // الإصدار ٧: ما بعد الصلاة وأذكار الصباح والمساء والفتاوى تُعرض في «حلقة الذكر» والساعة ظاهرة
     var view = null, dk = dayKey(d);
-    if (cMode) { if (!st) view = contentView(d, ns, t); }
+    if (cMode) { if (!st) view = contentView(d, ns, t, sch); }
     else if (st && (st.name === "adhkar" || st.name === "ayah")) {
       view = { kind: st.name, key: st.name + dk + st.p.key, since: st.since, p: st.p, seed: dk + st.p.key, sub: "بعد صلاة " + NAMES[st.p.key] };
     } else if (!st && !calmAfter) {
@@ -979,6 +1017,7 @@
       document.body.classList.toggle("c-iq", !!cIq);
       document.body.classList.toggle("c-iq-red", !!cIq && iqamaRed(cIq.left));
       ClockReader.show(view, dd);
+      if (cMode && window.ClockDayBar) dayBarUpdate(d); // الإصدار ١٧٫٩: شريط «في مثل هذا اليوم» والصحابة والإعلانات
       overlay(null);
       if (!st) st = { name: "reading", kind: view.kind };
     } else {
@@ -987,6 +1026,7 @@
       overlay(st && st.name !== "adhkar" && st.name !== "ayah" ? st : null);
     }
     renderTicker(d);
+    if (window.ClockAsma) try { ClockAsma.tick(d, ns, t, S); } catch (e) {} // الإصدار ١٧٫٩: شعار الأسماء الحسنى
 
     renderSeason(d);
 

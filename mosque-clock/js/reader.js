@@ -107,7 +107,7 @@
       ref: ps.progress != null ? "الختمة " + QR.arNum(Math.max(1, Math.round(ps.progress * 100))) + "٪" : "", progress: ps.progress };
     var verseLen = ps.verses.reduce(function (a, v) { return a + v.text.length; }, 0);
     var frames = [];
-    var taf = ps.tafsirs;
+    var taf = S.tafsirShow === false ? [] : ps.tafsirs; // الإصدار ١٧٫٩: «إخفاء التفسير» = الآيات وحدها، وباقي المحتوى كما هو
     if ((oneTafsir || S.tafsirRotate === "alternate") && taf.length > 1) taf = [taf[QR.hash(String(seed)) % taf.length]];
     if (!taf.length) frames.push({ card: card, dur: Math.max(25, Math.round(verseLen / 6)) });
     // الإصدار ١٧٫٧: الآيات الطويلة تُعرض وحدها أولاً بخط كبير، ثم يأتي التفسير مع سطر السورة والآيات فقط
@@ -171,7 +171,7 @@
     s.more = function () {
       var add = [];
       if (view.once && s.n) return false; // الإصدار ١٦٫٩: مقطع واحد ثم ينتقل العرض لغيره
-      if (s.kind === "ayah") { if (!QR.ready() || !QR.tafsirsReady(S.tafsirs)) return false; add = ayahFrames(view.seed + "#" + s.n, !preview && view.advance !== false, view.oneTafsir); }
+      if (s.kind === "ayah") { if (!QR.ready() || !QR.tafsirsReady(S.tafsirShow === false ? [] : S.tafsirs)) return false; add = ayahFrames(view.seed + "#" + s.n, !preview && view.advance !== false, view.oneTafsir); }
       else if (s.kind === "fatwa") { if (s.n) return false; add = fatwaFrames(view.fatwa); }
       else if (s.kind === "kahf") { if (!QR.ready()) return false; add = kahfFrames(!preview); }
       else if (s.kind === "salawat") { add = salawatFrames(view.idx); }
@@ -426,7 +426,7 @@
     renderDock(dock);
     if (!cur || cur.key !== view.key) { cur = session(view); shownFrame = -1; $("rdMain").dataset.key = ""; }
     var i = frameAt(cur, view.since);
-    $("rdKind").textContent = view.label || KINDS[view.kind] || "";
+    $("rdKind").textContent = view.label || (view.kind === "ayah" && S.tafsirShow === false ? "آيات من الذكر الحكيم" : KINDS[view.kind]) || "";
     $("rdSub").textContent = view.sub || "";
     var ck = $("rdKind").textContent, cs = $("rdSub").textContent;
     if ($("rdCapKind").textContent !== ck) $("rdCapKind").textContent = ck;

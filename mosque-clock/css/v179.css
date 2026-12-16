@@ -1,0 +1,72 @@
+/* ——— الإصدار ١٧٫٩ ——— */
+
+/* ١) الشريط المتحرك في «شاشة المحتوى»: كبسولة القسم يميناً، والنص يتحرك، والشارة الثابتة (السنة أو اسم الصحابي) يساراً */
+.daybar { display: none; }
+body.content-mode .daybar:not([hidden]) {
+  display: -webkit-box; display: flex; -webkit-box-align: center; align-items: center; gap: 1.4vh; flex: none;
+  height: 7.4vh; padding: 0 1.2vh; box-sizing: border-box; border-radius: 1.4vh; font-size: 3.3vh; line-height: 1;
+  background: linear-gradient(90deg, rgba(10,14,28,.78), rgba(24,26,38,.88), rgba(10,14,28,.78));
+  color: #f6efdc; border: 1px solid rgba(236,196,111,.38); font-weight: 600; overflow: hidden;
+}
+.daybar .db-lab { -webkit-box-flex: 0; flex: none; display: -webkit-box; display: flex; -webkit-box-align: center; align-items: center; gap: .9vh;
+  padding: 1vh 1.8vh; border-radius: 99vh; color: #0a0f1c; background: linear-gradient(100deg, #f3d791, #e0b45e); font-weight: 800; font-size: .72em; white-space: nowrap; }
+.daybar .db-s { font-weight: 700; opacity: .8; }
+.daybar .db-s::before { content: "•"; margin-inline-end: .7vh; }
+.daybar .db-view { -webkit-box-flex: 1; flex: 1; min-width: 0; position: relative; height: 100%; overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
+.daybar .db-run { position: absolute; left: 0; top: 0; height: 100%; display: -webkit-box; display: flex; -webkit-box-align: center; align-items: center;
+  white-space: nowrap; direction: rtl; will-change: transform; -webkit-transform: translate3d(-200vw,0,0); transform: translate3d(-200vw,0,0); }
+.daybar .db-item { font-family: var(--font-text, inherit); }
+.daybar .db-src { font-style: normal; font-size: .66em; font-weight: 600; color: #e6c77f; opacity: .85; margin-inline-start: 1.2vh;
+  padding: .3vh 1vh; border-radius: 99vh; border: 1px solid rgba(236,196,111,.4); }
+.daybar .db-src-end { margin-inline-start: 2.4vh; }
+.daybar .db-sep { color: #e0b45e; margin: 0 2.2vh; font-size: .8em; }
+.daybar .db-pin { -webkit-box-flex: 0; flex: none; display: -webkit-box; display: flex; -webkit-box-orient: vertical; flex-direction: column; -webkit-box-align: center; align-items: center;
+  -webkit-box-pack: center; justify-content: center; min-width: 12vh; max-width: 30vw; height: 6vh; padding: 0 1.8vh; box-sizing: border-box;
+  border-radius: 1vh; border: 1.5px solid rgba(236,196,111,.75); background: rgba(236,196,111,.12); color: #f3d791; white-space: nowrap; }
+.daybar .db-pin[hidden] { display: none; }
+.daybar .db-pin b { font-weight: 800; font-size: .92em; line-height: 1.05; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.daybar .db-pin small { font-size: .5em; font-weight: 600; opacity: .8; margin-top: .4vh; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.daybar .db-pin small:empty { display: none; }
+.daybar[data-kind="urgent"] .db-lab { background: linear-gradient(100deg, #f08a7a, #d9534f); color: #fff; }
+/* الشريط يأخذ مكان سطر التقدم السفلي فلا يضيق المحتوى كثيراً */
+body.content-mode.db-on .rd-foot { display: none; }
+body.content-mode.db-on .rd-stage { gap: 1.2vh; }
+body.portrait.content-mode .daybar:not([hidden]) { height: 7.4vmin; font-size: 3.5vmin; border-radius: 1.4vmin; gap: 1.2vmin; padding: 0 1vmin; }
+body.portrait.content-mode .daybar .db-pin { height: 6.2vmin; min-width: 11vmin; max-width: 34vw; }
+body.portrait.content-mode .daybar .db-lab { padding: .8vmin 1.4vmin; }
+.reader[data-look="light"] .daybar:not([hidden]) { background: rgba(255,250,240,.9); color: #3b2a14; border-color: rgba(150,105,40,.45); }
+.reader[data-look="light"] .daybar .db-pin { color: #7a4f0c; border-color: rgba(150,105,40,.6); background: rgba(168,116,26,.08); }
+.reader[data-look="light"] .daybar .db-src { color: #7a4f0c; border-color: rgba(150,105,40,.4); }
+
+/* ٢) شعار الأسماء الحسنى: نجمة ثمانية بإطار ذهبي وفي وسطها الاسم */
+.asma { display: none; position: relative; flex: none; -webkit-box-flex: 0; }
+.asma .as-star { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.asma .as-fill rect { fill: #101a30; }
+.asma .as-line rect { fill: none; stroke: #e0b45e; stroke-width: 2.6; }
+.asma .as-line2 rect { fill: none; stroke: rgba(236,196,111,.45); stroke-width: 1; }
+.asma .as-ring { fill: none; stroke: rgba(236,196,111,.35); stroke-width: .8; }
+.asma .as-n { position: absolute; left: 50%; top: 50%; -webkit-transform: translate(-50%, -52%); transform: translate(-50%, -52%);
+  font-family: "Amiri Quran", "Amiri", var(--font-text, serif); font-weight: 700; white-space: nowrap; color: #f3d791; line-height: 1;
+  text-shadow: 0 0 1.2vh rgba(243,215,145,.35); }
+.asma.swap .as-n { -webkit-animation: asIn 1.2s ease both; animation: asIn 1.2s ease both; }
+@-webkit-keyframes asIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes asIn { from { opacity: 0; } to { opacity: 1; } }
+body.lite .asma.swap .as-n { -webkit-animation: none; animation: none; }
+
+/* شاشة المحتوى: أول عناصر الرأس (أقصى اليمين) */
+body.asma-on.content-mode #asmaRd { display: block; width: 9.6vh; height: 9.6vh; margin: -1.4vh 0 -1.4vh .4vh; -webkit-box-ordinal-group: 0; order: -2; }
+body.asma-on.content-mode #asmaRd .as-n { font-size: 2.9vh; }
+body.asma-on.portrait.content-mode #asmaRd { width: 11vmin; height: 11vmin; margin: -1vmin 0; }
+body.asma-on.portrait.content-mode #asmaRd .as-n { font-size: 3.3vmin; }
+.reader[data-look="light"] .asma .as-fill rect { fill: #fbf3df; }
+.reader[data-look="light"] .asma .as-n { color: #7a4f0c; text-shadow: none; }
+.reader[data-look="light"] .asma .as-line rect { stroke: #a8741a; }
+
+/* الساعة الرئيسية: قبل اسم المسجد في الترويسة (أقصى اليمين) */
+body.asma-main:not(.content-mode) header.top .mosque { display: -ms-grid; display: grid; grid-template-columns: auto minmax(0, 1fr); -webkit-column-gap: 1.6vmin; column-gap: 1.6vmin; -webkit-box-align: center; align-items: center; }
+body.asma-main:not(.content-mode) header.top .mosque > * { grid-column: 2; }
+body.asma-main:not(.content-mode) #asmaTop { display: block; grid-column: 1; grid-row: 1 / span 3; width: 11vmin; height: 11vmin; margin: -.6vmin 0 -.6vmin 0; }
+body.asma-main:not(.content-mode) #asmaTop .as-n { font-size: 3.2vmin; }
+body.asma-main.portrait:not(.content-mode) #asmaTop { width: 12vmin; height: 12vmin; margin: 0; }
+body.asma-main.portrait:not(.content-mode) #asmaTop .as-n { font-size: 3.4vmin; }

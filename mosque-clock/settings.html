@@ -652,6 +652,37 @@
         <label>وقت الأذان<select data-k="contentAdhan"><option value="alert">شاشة الأذان ثم يستأنف العرض</option><option value="black">سواد ثم يستأنف العرض</option><option value="off">يستمر العرض</option></select></label>
         <label>مدة شاشة الأذان (ثانية)<input type="number" min="10" max="300" data-k="contentAdhanSeconds"></label>
       </div>
+      <h2 style="margin-top:18px">التفسير <span class="new">١٧٫٩</span></h2>
+      <div class="grid">
+        <label class="chk"><input type="checkbox" data-k="tafsirShow">عرض التفسير مع الآيات</label>
+      </div>
+      <p class="hint">عند الإيقاف تظهر الآيات وحدها بخط كبير (في الساعة بعد الصلاة وفي شاشة المحتوى)، وباقي المحتوى (الأذكار والفتاوى) كما هو.</p>
+      <h2 style="margin-top:18px">بعد الإقامة: أذكار ما بعد الصلاة بدل الفتوى <span class="new">١٧٫٩</span></h2>
+      <div class="grid">
+        <label class="chk"><input type="checkbox" data-k="contentPostAdhkar">تفعيل: لا فتوى بعد الإقامة، ثم أذكار ما بعد الصلاة</label>
+      </div>
+      <table class="ptable" id="postAdTable">
+        <thead><tr><th></th><th>الفجر</th><th>الظهر</th><th>الجمعة</th><th>العصر</th><th>المغرب</th><th>العشاء</th></tr></thead>
+        <tbody>
+          <tr><th>الأذكار بعدها</th><td><input type="checkbox" data-k="contentPostOn.fajr"></td><td><input type="checkbox" data-k="contentPostOn.dhuhr"></td><td><input type="checkbox" data-k="contentPostOn.jumuah"></td><td><input type="checkbox" data-k="contentPostOn.asr"></td><td><input type="checkbox" data-k="contentPostOn.maghrib"></td><td><input type="checkbox" data-k="contentPostOn.isha"></td></tr>
+          <tr><th>بعد الإقامة بـ (دقيقة)</th><td><input type="number" min="0" max="120" style="width:5em" data-k="contentPostMin.fajr"></td><td><input type="number" min="0" max="120" style="width:5em" data-k="contentPostMin.dhuhr"></td><td><input type="number" min="0" max="120" style="width:5em" data-k="contentPostMin.jumuah"></td><td><input type="number" min="0" max="120" style="width:5em" data-k="contentPostMin.asr"></td><td><input type="number" min="0" max="120" style="width:5em" data-k="contentPostMin.maghrib"></td><td><input type="number" min="0" max="120" style="width:5em" data-k="contentPostMin.isha"></td></tr>
+        </tbody>
+      </table>
+      <p class="hint">تُحسب المدة من لحظة الإقامة (الافتراضي ٢٠ دقيقة). حتى ذلك الحين لا تظهر فتوى، ثم تُعرض أذكار ما بعد الصلاة كاملة من أولها، ثم يعود المحتوى المعتاد. إن بقيت الشاشة الهادئة أطول من المدة (كالجمعة) تبدأ الأذكار بعد انتهائها. إلغاء صلاة من الجدول يعيدها إلى العرض المعتاد.</p>
+      <h2 style="margin-top:18px">الشريط المتحرك في شاشة المحتوى <span class="new">١٧٫٩</span></h2>
+      <div class="grid">
+        <label class="chk"><input type="checkbox" data-k="dayBar">إظهار الشريط المتحرك أسفل المحتوى</label>
+        <label class="chk"><input type="checkbox" data-k="dayBarEvents">«حدث في مثل هذا اليوم» بالتناوب بين الهجري والميلادي</label>
+        <label class="chk"><input type="checkbox" data-k="dayBarSahaba">«من الصحابة»: الاسم ثابت وأبرز ما يميّزه يتحرك</label>
+        <label class="chk"><input type="checkbox" data-k="dayBarAnn">الإعلانات المفعّلة للشريط تظهر فيه أيضاً</label>
+      </div>
+      <p class="hint">تُثبَّت شارة السنة (مثل «٢ هـ») في جهة اليسار ويمر بجانبها ما وقع فيها، ثم تتبدّل للسنة التالية. وإن لم يوجد حدث في اليوم نفسه يُعرض ما وقع في الشهر نفسه. المحتوى من كتب السيرة والتراجم المعتمدة، والمصدر مكتوب بجانب كل حدث. للتعديل أو الإضافة: <code>data/onthisday.js</code> و<code>data/sahaba.js</code>. السرعة والاتجاه مثل الشريط السفلي.</p>
+      <h2 style="margin-top:18px">شعار الأسماء الحسنى <span class="new">١٧٫٩</span></h2>
+      <div class="grid">
+        <label class="chk"><input type="checkbox" data-k="asmaBadge">شعار في أعلى اليمين بداخله اسم من أسماء الله الحسنى</label>
+        <label>أين يظهر<select data-k="asmaWhere"><option value="both">الساعة والمحتوى</option><option value="content">المحتوى فقط</option></select></label>
+      </div>
+      <p class="hint">يتغير الاسم مع دخول وقت كل صلاة، بالترتيب من «الله» إلى «الصبور» ثم يعود، ويُحفظ موضعه فيكمل من حيث توقف بعد إعادة التشغيل.</p>
       <h2 style="margin-top:18px">اسم المسجد والولاية على شاشة المحتوى <span class="new">١٧٫٤</span></h2>
       <div class="grid">
         <label class="chk"><input type="checkbox" data-k="contentMosqueOn">إظهار اسم المسجد في وسط أعلى الشاشة</label>
