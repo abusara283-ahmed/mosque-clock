@@ -47,7 +47,7 @@ body.portrait.content-mode .daybar .db-lab { padding: .8vmin 1.4vmin; }
 .asma .as-line2 rect { fill: none; stroke: rgba(236,196,111,.45); stroke-width: 1; }
 .asma .as-ring { fill: none; stroke: rgba(236,196,111,.35); stroke-width: .8; }
 .asma .as-n { position: absolute; left: 50%; top: 50%; -webkit-transform: translate(-50%, -52%); transform: translate(-50%, -52%);
-  font-family: "Amiri Quran", "Amiri", var(--font-text, serif); font-weight: 700; white-space: nowrap; color: #f3d791; line-height: 1;
+  font-family: "Naskh", var(--font-text, serif); font-weight: 700; white-space: nowrap; color: #f3d791; line-height: 1;
   text-shadow: 0 0 1.2vh rgba(243,215,145,.35); }
 .asma.swap .as-n { -webkit-animation: asIn 1.2s ease both; animation: asIn 1.2s ease both; }
 @-webkit-keyframes asIn { from { opacity: 0; } to { opacity: 1; } }
