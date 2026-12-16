@@ -2106,7 +2106,7 @@ console.log("٤١. الإصدار ١٧٫١٠: توقيتات الليل وعنو
   var cols = (css.match(/--kc: #[0-9a-f]{6}/g) || []).map(function (x) { return x.slice(6); });
   ok(new Set(cols).size === cols.length && cols.indexOf((/--src-color: (#[0-9a-f]{6})/.exec(css) || [])[1]) < 0, "ألوان الأنواع مختلفة، ولون المصدر غير ألوانها");
   ok(/\.reader\.ct-on \.rd-src \{ position: absolute; left: 7vh; bottom: \.9vh;[^}]*font-size: 1\.9vh/.test(css) && /color: var\(--src-color\)/.test(css), "المصدر بخط صغير في الزاوية السفلية اليسرى بلون مميز");
-  ok(/fsrc: f\.src \|\| ""/.test(rj) && /p\.fsrc \|\| p\.src \|\| \(kind === "ayah" \? p\.label : ""\)/.test(rj) && /DHIKR\[kind\] \? c\.ref/.test(rj), "المصدر: كتاب الفتوى في كل صفحات الجواب، واسم التفسير، ومصدر الذكر");
+  ok(/fsrc: f\.src \|\| ""/.test(rj) && /p\.fsrc \|\| p\.src \|\| \(kind === "ayah" \? p\.label : ""\)/.test(rj) && /DHIKR\[kind\] && c\.ref && String\(c\.ref\)\.length <= 40/.test(rj), "المصدر: كتاب الفتوى في كل صفحات الجواب، واسم التفسير، ومصدر الذكر");
   ok(/if \(tp\) cs = tp;/.test(rj) && /\.rd-card\.t-moved \.rd-title \.ttl \{ display: none; \}/.test(css), "الموضوع بجانب الشارة ولا يتكرر داخل الإطار");
 
   // التحميل والعمل بلا إنترنت

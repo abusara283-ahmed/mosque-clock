@@ -272,8 +272,10 @@
   function frameMeta(kind, f) {
     var c = f.card, p = f.panel;
     var topic = kind === "salawat" ? "" : (c.title || "");
-    var src = p ? (p.fsrc || p.src || (kind === "ayah" ? p.label : "")) : (DHIKR[kind] ? c.ref || "" : "");
-    return { topic: topic, src: src, refMoved: !p && !!DHIKR[kind] && !!c.ref, tafsir: !!p && kind === "ayah" };
+    // المرجع القصير (اسم كتاب أو باب) ينتقل إلى الزاوية؛ أما الشرح الطويل (كفضل سيد الاستغفار) فيبقى في مكانه تحت النص
+    var ref = DHIKR[kind] && c.ref && String(c.ref).length <= 40 ? c.ref : "";
+    var src = p ? (p.fsrc || p.src || (kind === "ayah" ? p.label : "")) : ref;
+    return { topic: topic, src: src, refMoved: !p && !!ref, tafsir: !!p && kind === "ayah" };
   }
   function renderFrame(s, i) {
     var f = s.frames[i], c = f.card, on = topicOn(), meta = on ? frameMeta(s.kind, f) : null;
