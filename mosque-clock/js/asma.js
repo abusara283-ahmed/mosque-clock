@@ -67,8 +67,8 @@
     // الاسم الطويل («ذو الجلال والإكرام») يصغر خطه ليبقى داخل النجمة
     var n = el.querySelector(".as-n"); if (!n || !el.offsetWidth) return;
     n.style.fontSize = "";
-    var max = el.offsetWidth * 0.62, fs = parseFloat(getComputedStyle(n).fontSize) || 16, g = 0;
-    while (n.scrollWidth > max && fs > 6 && g++ < 30) { fs *= 0.92; n.style.fontSize = fs.toFixed(1) + "px"; }
+    var max = el.offsetWidth * 0.62, maxH = el.offsetWidth * 0.58, fs = parseFloat(getComputedStyle(n).fontSize) || 16, g = 0;
+    while ((n.scrollWidth > max || n.offsetHeight > maxH) && fs > 6 && g++ < 30) { fs *= 0.92; n.style.fontSize = fs.toFixed(1) + "px"; }
   }
   function render(name, on, where) {
     place();
@@ -78,7 +78,13 @@
     ["asmaRd", "asmaTop"].forEach(function (id) {
       var el = document.getElementById(id); if (!el) return;
       var n = el.querySelector(".as-n");
-      if (n.textContent !== name) { n.textContent = name; el.setAttribute("aria-label", "من أسماء الله الحسنى: " + name); el.classList.remove("swap"); void el.offsetWidth; el.classList.add("swap"); }
+      if (n.getAttribute("data-n") !== name) {
+        // الاسم المركّب على سطرين («ذو الجلال» / «والإكرام») ليبقى خطه كبيراً مقروءاً من بعيد
+        var w = name.split(" "), cut = w.length > 2 ? 2 : 1;
+        if (w.length > 1) { n.innerHTML = ""; n.appendChild(document.createTextNode(w.slice(0, cut).join(" "))); n.appendChild(document.createElement("br")); n.appendChild(document.createTextNode(w.slice(cut).join(" "))); }
+        else n.textContent = name;
+        n.setAttribute("data-n", name); n.classList.toggle("two", w.length > 1);
+        el.setAttribute("aria-label", "من أسماء الله الحسنى: " + name); el.classList.remove("swap"); void el.offsetWidth; el.classList.add("swap"); }
     });
   }
   var fitAt = 0, fitKey = "";

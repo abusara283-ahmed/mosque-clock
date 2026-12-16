@@ -52,6 +52,7 @@ body.portrait.content-mode .daybar .db-lab { padding: .8vmin 1.4vmin; }
 .asma.swap .as-n { -webkit-animation: asIn 1.2s ease both; animation: asIn 1.2s ease both; }
 @-webkit-keyframes asIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes asIn { from { opacity: 0; } to { opacity: 1; } }
+.asma .as-n.two { line-height: 1.12; text-align: center; }
 body.lite .asma.swap .as-n { -webkit-animation: none; animation: none; }
 
 /* شاشة المحتوى: أول عناصر الرأس (أقصى اليمين) */
