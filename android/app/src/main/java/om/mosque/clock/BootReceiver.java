@@ -16,6 +16,8 @@ public class BootReceiver extends BroadcastReceiver {
     public void onReceive(Context context, Intent intent) {
         if (intent == null || intent.getAction() == null) return;
         String a = intent.getAction();
+        // الإصدار ١٧٫١١: تسجيل قفزات ساعة الجهاز ولو كانت الساعة مغلقة
+        ClockFrame.track(context);
         PrayerAlarms.rescheduleAll(context);
         boolean boot = a.endsWith("BOOT_COMPLETED") || a.endsWith("QUICKBOOT_POWERON") || a.equals(Intent.ACTION_MY_PACKAGE_REPLACED);
         if (!boot) return;

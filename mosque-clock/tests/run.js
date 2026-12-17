@@ -776,7 +776,7 @@ console.log("١٨. الإصدار ١١: الحد الأقصى الذكي ومن�
   ok(/id="aArc"/.test(look) && /\.a-arc/.test(css), "قوس الصلاة القادمة على ساعة العقارب");
   ok(/id="pattern"/.test(idx) && /function renderPattern/.test(look) && /body\.kh-prayer \.spattern/.test(css) && /prefers-reduced-motion/.test(css), "الزخرفة الموسمية تتوقف أثناء الصلاة وفي الوضع الخفيف");
   ok(/" cine"/.test(app) && /classList\.add\("leave"\)/.test(app) && /irisIn/.test(css) && /lightSweep/.test(css), "انتقالات الأذان والإقامة والخروج المتدرّج");
-  ok(/timeSync/.test(ts) && /"drift"/.test(ts) && /function jumps/.test(ts), "انحراف الوقت: SNTP في أندرويد، شارة للفرق الكبير، كشف قفزات ساعة الجهاز");
+  ok(/timeSync/.test(ts) && /"drift"/.test(ts) && /function frame\(\)/.test(ts) && /function shiftFrame/.test(ts), "انحراف الوقت: SNTP في أندرويد، شارة للفرق الكبير، كشف قفزات ساعة الجهاز");
   ["smartFit", "patterns", "cinematic"].forEach(function (k) { ok(set.indexOf('data-k="' + k + '"') >= 0, "حقل الإعدادات " + k); });
   ok(fs.existsSync(path.join(root, "tools/visual-check.js")), "أداة فحص اللقطات الآلي موجودة");
 })();
@@ -2111,8 +2111,97 @@ console.log("٤١. الإصدار ١٧٫١٠: توقيتات الليل وعنو
 
   // التحميل والعمل بلا إنترنت
   ok(idx.indexOf('src="js/night.js"') > 0 && idx.indexOf("js/night.js") < idx.indexOf("js/app.js") && sw.indexOf('"js/night.js"') > 0, "js/night.js في الصفحة قبل الساعة ومحفوظ للعمل بلا إنترنت");
-  ok(/href="css\/v1710\.css"/.test(idx) && sw.indexOf('"css/v1710.css"') > 0 && /mosque-clock-v17\.10"/.test(sw), "css/v1710.css ومخزن جديد للإصدار ١٧٫١٠");
+  ok(/href="css\/v1710\.css"/.test(idx) && sw.indexOf('"css/v1710.css"') > 0 && /mosque-clock-v17\.1\d"/.test(sw), "css/v1710.css ومخزن جديد للإصدار ١٧٫١٠");
   ok(es5(nj) && es5(rj), "بلا صيغ جافاسكربت حديثة (أجهزة التلفاز القديمة)");
+})();
+
+// ٤٢. الإصدار ١٧٫١١: دقة الوقت بلا إنترنت (قفزات ساعة الجهاز المحفوظة، والفترات، والضبط اليدوي)
+console.log("٤٢. الإصدار ١٧٫١١: تعلّم انحراف الساعة رغم ضبط أندرويد لساعته وإعادة التشغيل");
+(function () {
+  var root = path.join(__dirname, ".."), vm = require("vm");
+  function rd(f) { return fs.readFileSync(path.join(root, f), "utf8"); }
+  function es5(src) { return !/=>|\blet\b|\bconst\b|`|\?\.|\?\?/.test(src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "")); }
+  var ts = rd("js/timesync.js"), tu = rd("js/time-ui.js"), set = rd("settings.html"), sw = rd("sw.js");
+  var andr = path.join(root, "../android/app/src/main/java/om/mosque/clock/"), jcf = fs.readFileSync(andr + "ClockFrame.java", "utf8"), jbr = fs.readFileSync(andr + "ClockBridge.java", "utf8"), jbt = fs.readFileSync(andr + "BootReceiver.java", "utf8");
+  var ctx = { Math: Math, JSON: JSON, Date: Date, Promise: Promise, isFinite: isFinite, isNaN: isNaN, Object: Object, String: String, Array: Array };
+  ctx.self = ctx; vm.createContext(ctx);
+  vm.runInContext(ts.replace('})(typeof window !== "undefined" ? window : this);', "})(self);"), ctx);
+  var RATE = 3.6 / 86400; // جهاز يتأخر ٣٫٦ ث يومياً (٧٫٢ ث في يومين كما عند المستخدم)
+  // جهاز محاكى: ساعة الجهاز W والساعة الرتيبة M والوقت الصحيح TT، وسجل القفزات الأصلي NF
+  function rig(opts) {
+    var R = { TT: Date.UTC(2026, 11, 8, 3), mem: {}, NF: opts.native ? { shift: 0, boots: 1, steps: 0, unsure: false } : null };
+    R.W = R.TT; R.M = 1e6;
+    R.adv = function (ms) { R.TT += ms; R.W += ms * (1 - RATE); R.M += ms * (1 - RATE); };
+    R.mk = function () {
+      var A = R.NF ? { clockFrame: function () { return JSON.stringify(R.NF); } } : null;
+      R.T = ctx.ClockTimeModel({ wall: function () { return R.W; }, mono: opts.mono === false ? null : function () { return R.M; }, store: { get: function (k) { return R.mem[k] || null; }, set: function (k, v) { R.mem[k] = v; } }, android: A, http: false, path: function () { return "/"; }, later: function () {} });
+      return R.T;
+    };
+    // أندرويد يضبط ساعته من الشبكة (قفزة)، ثم تقيس الساعة
+    R.systemSync = function () { var J = R.TT - R.W; R.W = R.TT; if (R.NF) { R.NF.shift += J; R.NF.steps++; } };
+    R.measure = function () { R.T.step(); R.T.apply(R.TT - R.W, 30, "ntp:time.google.com", R.W); };
+    R.err = function () { return R.T.now() - R.TT; };
+    return R;
+  }
+  // سيناريو المستخدم: يتصل ساعة كل يومين، وأندرويد يضبط ساعته عند الاتصال
+  function scenario(R, when) {
+    R.mk(); R.measure();
+    for (var d = 0; d < 3; d++) {
+      for (var k = 0; k < 3; k++) { R.adv(3600e3); R.measure(); } // ثلاث ساعات متصلاً
+      R.adv(2 * 864e5);
+      if (when === "closed") { R.systemSync(); R.mk(); }            // القفزة والصفحة مغلقة (إعادة تحميل أو تشغيل التطبيق)
+      else if (when === "boot") { R.M = 30000; R.systemSync(); if (R.NF) { R.NF.boots++; R.NF.unsure = true; } R.mk(); }
+      else R.systemSync();
+      R.measure();
+    }
+    R.adv(2 * 864e5); R.T.step();
+    return R.err();
+  }
+  var e1 = scenario(rig({ native: false }), "closed");
+  ok(Math.abs(e1) < 300, "القفزة والصفحة مغلقة (الساعة الرتيبة المحفوظة): الخطأ بعد يومين بلا إنترنت " + (e1 / 1000).toFixed(2) + " ث (كان ٧٫٣ ث)");
+  var R2 = rig({ native: true }), e2 = scenario(R2, "closed");
+  ok(Math.abs(e2) < 300 && Math.abs(R2.T.status().rate * 864e5 - 3600) < 50, "سجل القفزات الأصلي في أندرويد: الانحراف ٣٫٦ ث/يوم يُعوَّض (" + (e2 / 1000).toFixed(2) + " ث)");
+  var R3 = rig({ native: true }), e3 = scenario(R3, "running");
+  ok(Math.abs(e3) < 300 && R3.T.status().steps >= 3, "القفزة والساعة تعمل تُكشف وتُعدّ");
+  // إعادة تشغيل وهو متصل: قفزة مجهولة، فلا تُحسب انحرافاً بل تبدأ فترة جديدة
+  var R4 = rig({ native: true }), e4 = scenario(R4, "boot"), s4 = R4.T.status();
+  ok(s4.segs >= 2 && s4.rate != null && Math.abs(s4.rate * 864e5 - 3600) < 100 && Math.abs(e4) < 400, "إعادة التشغيل مع ضبط مجهول: فترات منفصلة، والانحراف المقيس صحيح (" + (s4.rate * 864e5 / 1000).toFixed(2) + " ث/يوم)");
+  var R5 = rig({ mono: false, native: false }); R5.mk(); R5.measure(); R5.adv(12 * 3600e3); R5.measure();
+  ok(Math.abs(R5.T.status().rate * 864e5 - 3600) < 50, "في المتصفح (بلا ساعة رتيبة) يُقاس الانحراف كما كان");
+  // قفزة صغيرة (٠٫٦ ث) تُكشف الآن (كانت تُتجاهل حتى ١٫٥ ث)
+  var R6 = rig({ native: false }); R6.mk(); R6.measure(); var b6 = R6.T.now(); R6.W += 600; R6.T.step();
+  ok(Math.abs(R6.T.now() - b6) < 5 && R6.T.status().steps === 1, "قفزة ٠٫٦ ث في ساعة الجهاز تُكشف ولا تحرّك الوقت المعروض");
+  // القياس الشاذ يُستبعد
+  var R7 = rig({ native: false }); R7.mk(); R7.measure();
+  for (var i = 0; i < 6; i++) { R7.adv(3 * 3600e3); R7.measure(); }
+  R7.T.apply(R7.TT - R7.W + 6000, 400, "phone", R7.W); R7.adv(3 * 3600e3); R7.measure();
+  ok(Math.abs(R7.T.status().rate * 864e5 - 3600) < 80, "قياس شاذ (+٦ ث) لا يفسد الانحراف المقيس (" + (R7.T.status().rate * 864e5 / 1000).toFixed(2) + " ث/يوم)");
+  ok(R7.T._state().pts.length <= 64 && R7.T._state().pts.every(function (q, j, a) { return !j || q.w - a[j - 1].w >= 45 * 60e3; }), "القياسات المتقاربة (أقل من ٤٥ دقيقة) تُدمج ويبقى الأدق");
+  // التعلّم من الضبط اليدوي بلا إنترنت أبداً
+  var R8 = rig({ native: false }); R8.mk();
+  for (var dd = 0; dd < 4; dd++) { var e = Math.round((R8.TT - R8.T.now()) / 100) * 100; if (e) R8.T.adjust(e); R8.adv(2 * 864e5); R8.T.step(); }
+  var r8 = R8.T.status().rate;
+  ok(r8 != null && Math.abs(r8 * 864e5 - 3600) < 300 && Math.abs(R8.err()) < 700, "بلا إنترنت إطلاقاً: الضبط اليدوي كل يومين يُعلّم الساعة انحرافها (" + (r8 * 864e5 / 1000).toFixed(2) + " ث/يوم، الخطأ " + (R8.err() / 1000).toFixed(1) + " ث)");
+  // إيقاف التعويض
+  var R9 = rig({ native: false }); R9.mk(); R9.measure(); R9.adv(12 * 3600e3); R9.measure(); R9.adv(864e5); R9.T.step();
+  var before = R9.T.now(); R9.T.setAutoComp(false);
+  ok(Math.abs(R9.T.now() - before) < 2 && !R9.T.status().autoComp && R9.T.status().compOff && R9.T.status().comp === 0, "إيقاف التعويض لا يقفز بالوقت المعروض");
+  R9.adv(864e5); R9.T.step();
+  ok(Math.abs(R9.err() + 3600) < 100, "بعد إيقافه تعود الساعة لانحراف الجهاز (−٣٫٦ ث يومياً)");
+  R9.T.setAutoComp(true); R9.adv(864e5); R9.T.step();
+  ok(R9.T.status().autoComp && Math.abs(R9.T.status().comp - 3600) < 60, "تشغيله يعيد التعويض، والمضاف منذ آخر مزامنة معروض");
+  R9.T.resetModel(); ok(R9.T.status().compOff === false && R9.T.status().points === 0, "مسح القياسات يبقي اختيار التعويض");
+  // الترحيل: قياسات ما قبل ١٧٫١١ تُمسح مرة واحدة ويبقى الفارق
+  var mem = { "mosqueClock.time.v2": JSON.stringify({ off: 4200, wallAt: Date.UTC(2026, 11, 1), acc0: 30, src: "ntp:x", syncAt: Date.UTC(2026, 11, 1), pts: [{ w: 1, o: 1, a: 30 }, { w: 9e7, o: 2, a: 30 }], rate: 1e-8, rateSpan: 9e7 }) };
+  var Tm = ctx.ClockTimeModel({ wall: function () { return Date.UTC(2026, 11, 2); }, mono: null, store: { get: function (k) { return mem[k] || null; }, set: function (k, v) { mem[k] = v; } }, android: null, http: false, path: function () { return "/"; }, later: function () {} });
+  ok(Tm._state().pts.length === 0 && Tm.status().rate == null && Math.abs(Tm.status().offset - 4200) < 1, "الترحيل: قياسات الإصدارات السابقة (ربما أفسدتها قفزة ضائعة) تُمسح، ويبقى الفارق");
+
+  // أندرويد والواجهة
+  ok(/elapsedRealtime\(\)/.test(jcf) && /shift \+= d/.test(jcf) && /AUTO_TIME/.test(jcf) && /NET_CAPABILITY_INTERNET/.test(jcf) && /MIN_STEP = 300/.test(jcf) && /el - lastEl > 600000L/.test(jcf), "أندرويد: سجل دائم للقفزات، وكشف الإقلاع المتصل بالشبكة مع الوقت التلقائي، وكتابة قليلة");
+  ok(/ClockFrame\.track\(context\)/.test(jbt) && /public String clockFrame\(\) \{ return ClockFrame\.json\(a\); \}/.test(jbr), "تُسجَّل القفزة عند الإقلاع وإشعار تغيّر الوقت ولو كانت الساعة مغلقة");
+  ok(/id="tsComp"/.test(set) && /ClockSync\.setAutoComp\(this\.checked\)/.test(tu) && /التعويض المضاف منذ آخر مزامنة/.test(tu) && /مدة القياس/.test(tu) && /قفزات ساعة الجهاز المكتشفة/.test(tu), "«حالة الوقت»: خيار التعويض، ومقداره منذ آخر مزامنة، ومدة القياس، والقفزات");
+  ok(/STEP_MIN = 500/.test(ts) && /mosque-clock-v17\.11"/.test(sw), "حد كشف القفزة ٠٫٥ ث، ومخزن جديد للإصدار ١٧٫١١");
+  ok(es5(ts) && es5(tu), "بلا صيغ جافاسكربت حديثة (أجهزة التلفاز القديمة)");
 })();
 
 console.log("\n" + notes.join("\n"));

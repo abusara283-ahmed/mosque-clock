@@ -154,6 +154,8 @@ public class ClockBridge {
     @JavascriptInterface public void timeSyncNow() { TimeSync.refresh(); }
     /** الإصدار ١٦٫١٠: ساعة رتيبة (تشمل السكون) لحفظ الوقت الصحيح عند تغيّر ساعة الجهاز */
     @JavascriptInterface public long elapsed() { return android.os.SystemClock.elapsedRealtime(); }
+    /** الإصدار ١٧٫١١: مجموع قفزات ساعة الجهاز المحفوظ (يشمل ما حدث والصفحة مغلقة) وعدد مرات الإقلاع */
+    @JavascriptInterface public String clockFrame() { return ClockFrame.json(a); }
     /** الفارق المصحّح والدقة من الصفحة، ليرسلهما /api/time للشاشات التابعة والجوال */
     @JavascriptInterface public void setTimeState(String json) { TimeSync.setState(json); }
     /** أحداث الوقت من الجوال (مزامنة بوقته أو ضبط يدوي) */

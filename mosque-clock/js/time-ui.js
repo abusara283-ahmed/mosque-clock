@@ -14,8 +14,12 @@
     L.push("الوقت المعروض: " + ar(new Date(ClockSync.now()).toLocaleTimeString("en-GB")) + (s.acc != null ? "   الدقة المقدّرة " + B.accText(s.acc) : ""));
     L.push("المصدر: " + B.srcName(s.source) + (s.lastSync ? " • آخر مزامنة " + B.ago(s.since) : ""));
     L.push("الفارق عن ساعة الجهاز: " + sgn(s.offset / 1000) + " ث");
-    if (s.rate != null) L.push("انحراف ساعة الجهاز المقيس: " + sgn(s.rate * 864e5 / 1000) + " ث يومياً" + (s.autoComp ? " • يُعوَّض تلقائياً" : " • التعويض متوقف (التصحيح المجدول مفعّل)"));
-    else L.push("انحراف ساعة الجهاز: يُقاس بعد مزامنتين بينهما ٦ ساعات على الأقل (" + ar(s.points) + " قياس حتى الآن)");
+    if (s.rate != null) {
+      L.push("انحراف ساعة الجهاز المقيس: " + sgn(s.rate * 864e5 / 1000, 2) + " ث يومياً" + (s.autoComp ? " • يُعوَّض تلقائياً" : s.compOff ? " • التعويض متوقف (من الخيار أدناه)" : " • التعويض متوقف (التصحيح المجدول مفعّل)"));
+      L.push("مدة القياس: " + ar((s.rateSpan / 864e5).toFixed(1)) + " يوم من " + ar(s.points) + " قياس" + (s.segs > 1 ? " في " + ar(s.segs) + " فترات" : ""));
+      if (s.autoComp) L.push("التعويض المضاف منذ آخر مزامنة: " + sgn(s.comp / 1000) + " ث");
+    } else L.push("انحراف ساعة الجهاز: يُقاس بعد مزامنتين بينهما ٦ ساعات على الأقل، أو ضبطين يدويين متباعدين (" + ar(s.points) + " قياس حتى الآن)");
+    if (s.steps) L.push("قفزات ساعة الجهاز المكتشفة: " + ar(s.steps) + " (حُفظ الوقت الصحيح معها)");
     if (s.nightly.sec) L.push("التصحيح المجدول: " + sgn(s.nightly.sec) + " ث " + PER[s.nightly.period] + (s.nightly.slewing ? " • يُطبَّق الآن" : ""));
     if (s.manual) L.push("ضبط يدوي منذ آخر مزامنة: " + sgn(s.manual / 1000) + " ث");
     $("tsInfo").textContent = L.join("\n");
@@ -28,6 +32,8 @@
   $("tsNightSec").value = cur.sec || "";
   $("tsNightPeriod").value = cur.period || "day";
   $("tsNightPeriod").onchange = render;
+  $("tsComp").checked = !ClockSync.status().compOff;
+  $("tsComp").onchange = function () { ClockSync.setAutoComp(this.checked); toast(this.checked ? "شُغّل التعويض التلقائي" : "أُوقف التعويض التلقائي"); render(); };
   $("tsSync").onclick = function () { ClockSync.sync(); toast("جارٍ المزامنة…"); setTimeout(render, 1200); setTimeout(render, 6000); setTimeout(render, 17000); };
   [].forEach.call(document.querySelectorAll("[data-ts]"), function (b) {
     b.onclick = function () { var d = +b.getAttribute("data-ts"); ClockSync.adjust(d); toast("ضُبط الوقت " + sgn(d / 1000) + " ث"); render(); };

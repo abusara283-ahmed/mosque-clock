@@ -9,6 +9,13 @@
  *   وتتقدّم عليه أي مزامنة حديثة. إن ضُبط يُوقَف التعويض التلقائي حتى لا يُحتسب الانحراف مرتين.
  * - ضبط يدوي ±١ ث و ±٠٫١ ث من الإعدادات أو من جوال الإمام.
  * - ClockSync.status() يغذّي أيقونة حالة الوقت وصفحة «حالة الوقت».
+ * الإصدار ١٧٫١١ (دقة الوقت بلا إنترنت):
+ * - قفزات ساعة الجهاز تُحفظ دائماً (سجل أصلي في أندرويد، أو الساعة الرتيبة المحفوظة)، فلا تضيع إن حدثت
+ *   والصفحة مغلقة (إعادة التحميل اليومية أو إعادة تشغيل التطبيق). ضياعها كان يجعل الانحراف المقيس قريباً من الصفر.
+ * - بعد إعادة تشغيل قد تكون ساعة الجهاز ضُبطت فيها قبل بدء الساعة: تبدأ «فترة» جديدة، ويُقاس الانحراف
+ *   من داخل كل فترة (لكل فترة نقطة بدء خاصة)، فلا تُحسب القفزة المجهولة انحرافاً.
+ * - استبعاد القياسات الشاذة، وقياس واحد لكل ساعتين (يحفظ تاريخاً أطول)، والضبط اليدوي يُحتسب قياساً أقل وزناً.
+ * - تعويض الانحراف قابل للإيقاف لكل شاشة، وتُعرض قيمته المتراكمة منذ آخر مزامنة.
  */
 (function (root) {
   var KEY = "mosqueClock.time.v2", OLD = "mosqueClock.clockOffset";
@@ -19,15 +26,20 @@
   var PPM_KNOWN = 3e-6;            // ما يبقى بعد التعويض المقيس
   var PPM_NIGHTLY = 6e-6;          // بعد تصحيح يدوي مجدول
   var MAX_RATE = 300e-6;
+  var STEP_MIN = 500;              // أقل قفزة لساعة الجهاز تُكشف (كانت ١٫٥ ث)
+  var BUCKET = 45 * 60000;         // القياسات الأقرب من ٤٥ دقيقة تُدمج (يبقى الأدق)
+  var MAX_PTS = 64;
+  var MANUAL_ACC = 1000;           // دقة الضبط اليدوي بالعين
+  var VER = 2;                     // نسخة النموذج: ١٧٫١١ تبدأ القياس من جديد (القديمة قد تكون أفسدتها قفزة ضائعة)
 
   function create(env) {
     var wall = env.wall, mono = env.mono || null, store = env.store, A = env.android || null;
     var st = load();
     var syncing = false, syncFails = 0, kick = wall(), custom = "", lastAndroidAt = 0, listeners = [];
-    var base = mono ? wall() - mono() : null;   // لكشف تغيّر ساعة الجهاز فجأة
+    var F = A && typeof A.clockFrame === "function" ? A : null; // سجل القفزات الأصلي (أندرويد ١٧٫١١)
     var lastDrift = null;
 
-    function blank() { return { off: 0, wallAt: 0, acc0: null, src: "device", syncAt: 0, pts: [], rate: 0, rateSpan: 0, night: 0, nightly: { sec: 0, period: "day", key: "", slew: null }, lastTrue: 0, manual: 0 }; }
+    function blank() { return { v: VER, off: 0, wallAt: 0, acc0: null, src: "device", syncAt: 0, pts: [], rate: 0, rateSpan: 0, night: 0, nightly: { sec: 0, period: "day", key: "", slew: null }, lastTrue: 0, manual: 0, seg: 0, segs: 1, compOff: false, fshift: null, fboots: null, base: null, monoAt: null, steps: 0 }; }
     function load() {
       var s = null;
       try { s = JSON.parse(store.get(KEY) || "null"); } catch (e) {}
@@ -39,12 +51,13 @@
         if (o) { b.off = o; b.wallAt = wall(); b.acc0 = 2500; b.src = "old"; }
       }
       if (!Array.isArray(b.pts)) b.pts = [];
+      if (s && s.v !== VER) { b.v = VER; b.pts = []; b.rate = 0; b.rateSpan = 0; }
       return b;
     }
     function save() { try { store.set(KEY, JSON.stringify(st)); } catch (e) {} push(); }
 
     // ——— النموذج: الوقت الصحيح = وقت الجهاز + الفارق + المعدل × المدة + التصحيح المجدول ———
-    function useRate() { return !(+st.nightly.sec) && st.rateSpan >= 6 * HOUR; }
+    function useRate() { return !st.compOff && !(+st.nightly.sec) && st.rateSpan >= 6 * HOUR; }
     function slewPart(w) {
       var s = st.nightly.slew; if (!s) return 0;
       var f = Math.max(0, Math.min(1, (w - s.w0) / SLEW));
@@ -69,31 +82,66 @@
       st.off = o; st.wallAt = w; st.night = 0; if (a != null) st.acc0 = a;
     }
 
+    // مربعات صغرى موزونة بالدقة، بميل واحد ونقطة بدء خاصة بكل فترة (القفزة المجهولة بين فترتين لا تُحسب انحرافاً)
+    function fitSegs(p) {
+      var g = {}, keys = [];
+      p.forEach(function (q) { var k = "s" + (q.s || 0); if (!g[k]) { g[k] = []; keys.push(k); } g[k].push(q); });
+      var sxx = 0, sxy = 0, span = 0, mean = {};
+      keys.forEach(function (k) {
+        var L = g[k], x0 = L[0].w, sw = 0, sx = 0, sy = 0;
+        L.forEach(function (q) { var wt = 1 / Math.pow(Math.max(q.a, 20), 2); sw += wt; sx += wt * (q.w - x0) / DAY; sy += wt * q.o; });
+        var xm = sx / sw, ym = sy / sw;
+        L.forEach(function (q) { var wt = 1 / Math.pow(Math.max(q.a, 20), 2), dx = (q.w - x0) / DAY - xm; sxx += wt * dx * dx; sxy += wt * dx * (q.o - ym); });
+        span += L[L.length - 1].w - x0;
+        mean[k] = { x0: x0, xm: xm, ym: ym };
+      });
+      if (!sxx) return null;
+      var slope = sxy / sxx; // ملّي ثانية لكل يوم
+      return { rate: slope / DAY, span: span, pred: function (q) { var m = mean["s" + (q.s || 0)]; return m.ym + slope * ((q.w - m.x0) / DAY - m.xm); } };
+    }
     function fitRate() {
       var p = st.pts.filter(function (x) { return x.a <= 1500; });
       st.rate = 0; st.rateSpan = 0;
       if (p.length < 2) return;
-      var span = p[p.length - 1].w - p[0].w;
-      if (span < 6 * HOUR) return;
-      // مربعات صغرى موزونة بالدقة
-      var sw = 0, sx = 0, sy = 0, sxx = 0, sxy = 0, x0 = p[0].w;
-      p.forEach(function (q) { var wt = 1 / Math.pow(Math.max(q.a, 20), 2), x = (q.w - x0) / DAY; sw += wt; sx += wt * x; sy += wt * q.o; sxx += wt * x * x; sxy += wt * x * q.o; });
-      var den = sw * sxx - sx * sx; if (!den) return;
-      var slope = (sw * sxy - sx * sy) / den / DAY; // ملّي ثانية لكل ملّي ثانية
-      if (Math.abs(slope) > MAX_RATE) return;     // قياس غير معقول: لا نعوّض به
-      st.rate = slope; st.rateSpan = span;
+      var r = fitSegs(p); if (!r) return;
+      // استبعاد الشاذ: قياس يبعد عن الخط أكثر من أربعة أضعاف دقته (وثانية على الأقل)
+      var keep = p.filter(function (q) { return Math.abs(q.o - r.pred(q)) <= Math.max(1000, 4 * q.a); });
+      if (keep.length < p.length) r = keep.length >= 2 ? fitSegs(keep) : null;
+      if (!r || r.span < 6 * HOUR) return;
+      if (Math.abs(r.rate) > MAX_RATE) return;     // قياس غير معقول: لا نعوّض به
+      st.rate = r.rate; st.rateSpan = r.span;
+    }
+    function addPoint(w, o, a, manual) {
+      var q = { w: w, o: Math.round(o), a: Math.round(a), s: st.seg || 0 }, last = st.pts[st.pts.length - 1];
+      if (manual) q.m = 1;
+      if (last && (last.s || 0) === q.s && Math.abs(w - last.w) < BUCKET) {
+        if (q.a <= last.a + 20) st.pts[st.pts.length - 1] = q; // الأدق (أو الأحدث عند التساوي) يبقى
+      } else st.pts.push(q);
+      st.pts = st.pts.filter(function (x) { return w - x.w < 90 * DAY; });
+      // عند الامتلاء يُحذف أكثر القياسات ازدحاماً لا أقدمها، فتبقى بداية كل فترة ونهايتها (المدة الطويلة أدق للانحراف)
+      while (st.pts.length > MAX_PTS) {
+        var best = -1, gap = Infinity, P = st.pts;
+        for (var i = 1; i < P.length - 1; i++) {
+          if ((P[i - 1].s || 0) !== (P[i].s || 0) || (P[i + 1].s || 0) !== (P[i].s || 0)) continue;
+          if (P[i + 1].w - P[i - 1].w < gap) { gap = P[i + 1].w - P[i - 1].w; best = i; }
+        }
+        P.splice(best < 0 ? 0 : best, 1);
+      }
+      var segs = {}; st.pts.forEach(function (x) { segs[x.s || 0] = 1; });
+      st.segs = Math.max(1, Object.keys(segs).length);
     }
 
     /** قياس جديد: o = الوقت الصحيح − وقت الجهاز عند w، بدقة a (ملّي ثانية) */
     function apply(o, a, src, w) {
+      frame();
       w = w || wall();
       if (!isFinite(o) || !isFinite(a)) return false;
+      var cur = acc(), fresh = cur == null || a <= cur + 50 || src !== "master" && /^master/.test(st.src);
       if (a <= 1500) {
-        st.pts.push({ w: w, o: Math.round(o), a: Math.round(a) });
-        st.pts = st.pts.filter(function (q) { return w - q.w < 60 * DAY; }).slice(-24);
+        if (!fresh) rebase(); // تغيّر المعدل لا يحرّك الوقت المعروض
+        addPoint(w, o, a);
         fitRate();
       }
-      var cur = acc(), fresh = cur == null || a <= cur + 50 || src !== "master" && /^master/.test(st.src);
       if (fresh) {
         st.off = o; st.wallAt = w; st.acc0 = a; st.src = src; st.night = 0; st.nightly.slew = null; st.manual = 0;
         st.syncAt = w + o;
@@ -108,9 +156,11 @@
       ms = Math.round(+ms || 0); if (!ms) return;
       rebase();
       st.off += ms; st.manual = (st.manual || 0) + ms;
-      st.acc0 = Math.max(st.acc0 == null ? 0 : st.acc0, 1000); // ضبط بالعين: ±١ ث تقريباً
+      st.acc0 = MANUAL_ACC; // ضبط بالعين على ساعة صحيحة: ±١ ث تقريباً
       if (!/manual$/.test(st.src)) st.src = (st.src === "device" ? "" : st.src + "+") + "manual";
       st.wallAt = wall(); st.syncAt = st.syncAt || 0;
+      // الإصدار ١٧٫١١: الضبط بالعين قياسٌ أيضاً (وزنه قليل أمام الإنترنت) فيتعلّم الانحراف من يضبط ساعته يدوياً
+      addPoint(st.wallAt, st.off, MANUAL_ACC, true); fitRate();
       save();
       log("ضُبط الوقت يدوياً " + (ms > 0 ? "+" : "") + (ms / 1000).toFixed(1) + " ث");
     }
@@ -228,18 +278,49 @@
       });
     }
 
-    // تغيّر ساعة الجهاز فجأة (مزامنة النظام أو تعديل يدوي): الساعة الرتيبة تحفظ الوقت الصحيح
-    function jumps() {
-      if (!mono) return;
-      var b = wall() - mono(), J = b - base;
-      if (Math.abs(J) <= 1500) return;
-      base = b;
+    // تغيّر ساعة الجهاز فجأة (مزامنة النظام أو تعديل يدوي): الوقت الصحيح يبقى، وتُنقل القياسات المحفوظة معها.
+    // الإصدار ١٧٫١١: يُقارن بقيمة محفوظة، فتُكشف القفزة ولو حدثت والصفحة مغلقة.
+    function shiftFrame(J) {
       st.off -= J; if (st.wallAt) st.wallAt += J;
       if (st.nightly.slew) st.nightly.slew.w0 += J;
       st.pts.forEach(function (q) { q.w += J; q.o -= J; });
+      st.steps = (st.steps || 0) + 1;
       save();
-      log("تغيّرت ساعة الجهاز " + (J > 0 ? "للأمام " : "للخلف ") + Math.round(Math.abs(J) / 1000) + " ث • حُفظ الوقت الصحيح");
+      log("تغيّرت ساعة الجهاز " + (J > 0 ? "للأمام " : "للخلف ") + (Math.abs(J) / 1000).toFixed(1) + " ث • حُفظ الوقت الصحيح والانحراف المقيس");
       online();
+    }
+    function newSeg(why) {
+      if (!st.pts.length) return;
+      st.seg = (st.seg || 0) + 1;
+      log(why + " • يُقاس الانحراف من جديد مع حفظ ما سبق");
+    }
+    var lastMonoSave = 0;
+    function frame() {
+      if (F) {
+        var f = null; try { f = JSON.parse(F.clockFrame() || "null"); } catch (e) {}
+        if (f && isFinite(+f.shift)) {
+          if (st.fboots == null) { st.fshift = +f.shift; st.fboots = +f.boots; save(); return; }
+          var J = +f.shift - st.fshift, boot = +f.boots !== st.fboots;
+          st.fshift = +f.shift; st.fboots = +f.boots;
+          if (boot && f.unsure) newSeg("أُعيد تشغيل الجهاز وهو متصل بالشبكة (ربما ضُبطت ساعته قبل بدء الساعة)");
+          if (J) shiftFrame(J); else if (boot) save();
+          return;
+        }
+      }
+      if (!mono) return;
+      var m = mono(), b = wall() - m;
+      if (st.monoAt == null || m + 2000 < st.monoAt) { // أول تشغيل أو إقلاع جديد
+        if (st.monoAt != null) newSeg("أُعيد تشغيل الجهاز");
+        st.base = b; st.monoAt = m; lastMonoSave = m; save(); return;
+      }
+      var J2 = b - st.base;
+      if (Math.abs(J2) >= STEP_MIN) { st.base = b; st.monoAt = m; lastMonoSave = m; shiftFrame(J2); return; }
+      if (m - lastMonoSave > 10 * 60000) { st.monoAt = m; lastMonoSave = m; save(); }
+    }
+
+    function setAutoComp(on) {
+      rebase(); st.compOff = !on; save();
+      log(on ? "شُغّل تعويض انحراف الساعة" : "أُوقف تعويض انحراف الساعة");
     }
 
     // ——— الحالة للأيقونة والإعدادات ———
@@ -250,7 +331,8 @@
       var level = wrong ? "red" : device ? "gray" : syncing ? "yellow" : a > 3000 || since == null || since > DAY ? "yellow" : "green";
       return {
         level: level, syncing: syncing, acc: a, offset: offsetAt(w), source: st.src, lastSync: st.syncAt || null, since: since,
-        rate: st.rateSpan >= 6 * HOUR ? st.rate : null, rateSpan: st.rateSpan, autoComp: useRate(), manual: st.manual || 0,
+        rate: st.rateSpan >= 6 * HOUR ? st.rate : null, rateSpan: st.rateSpan, autoComp: useRate(), compOff: !!st.compOff, manual: st.manual || 0,
+        comp: useRate() && st.wallAt ? st.rate * (w - st.wallAt) : 0, segs: st.segs || 1, steps: st.steps || 0,
         nightly: { sec: +st.nightly.sec || 0, period: st.nightly.period, slewing: !!st.nightly.slew },
         suggest: suggest(), wrong: !!wrong, points: st.pts.length
       };
@@ -273,20 +355,21 @@
     }
 
     function step() {
-      jumps(); events(); androidRead();
+      frame(); events(); androidRead();
       if (nightly()) save();
       schedule();
       push();
     }
     function reload() { st = load(); push(); }
+    frame();
 
     return {
       now: now, sync: function () { kick = wall(); nextAt = 0; schedule(); }, status: status, adjust: adjust, apply: apply,
-      setNightly: setNightly, suggest: suggest, step: step, online: online, reload: reload, periodKey: periodKey,
+      setNightly: setNightly, suggest: suggest, setAutoComp: setAutoComp, step: step, online: online, reload: reload, periodKey: periodKey,
       info: function () { var s = status(); return { offset: s.offset, lastSync: s.lastSync, source: s.source, drift: lastDrift ? lastDrift.offset : null, acc: s.acc, level: s.level }; },
       setSource: function (url) { url = url || ""; if (url === custom) return; custom = url; online(); },
       onChange: function (f) { listeners.push(f); },
-      resetModel: function () { var n = st.nightly; st = blank(); st.nightly = n; save(); },
+      resetModel: function () { var o = st; st = blank(); ["nightly", "compOff", "fshift", "fboots", "base", "monoAt"].forEach(function (k) { st[k] = o[k]; }); save(); },
       _state: function () { return st; }
     };
   }
