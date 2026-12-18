@@ -2047,8 +2047,8 @@ console.log("٤٠. الإصدار ١٧٫٩: التفسير والأذكار بع
   var dbs = rd("js/daybar.js");
   ok(/S\.dayBar !== false && document\.body\.classList\.contains\("content-mode"\)/.test(dbs) && /if \(cMode && window\.ClockDayBar\) dayBarUpdate\(d\)/.test(app), "الشريط في «شاشة المحتوى» وحدها");
   ok(/class="db-pin"/.test(dbs) && /\.daybar \.db-pin/.test(css) && /stage\.insertBefore\(el, foot \|\| null\)/.test(dbs), "الشارة الثابتة (السنة أو اسم الصحابي) في جهة اليسار، والشريط فوق شريط الوقت");
-  ok(/seg = \{ sg: sg, end: t0 \+ dur \* 1000 \+ 400 \}/.test(dbs) && /if \(!seg \|\| Date\.now\(\) >= seg\.end\) next\(\)/.test(dbs), "الشارة ثابتة حتى ينتهي سرد مقطعها ثم تتبدّل");
-  ok(/requestAnimationFrame\(step\)/.test(dbs) && /Math\.abs\(x - from\) < 2/.test(dbs), "تحريك احتياطي إطاراً بإطار إن لم تعمل حركة CSS");
+  ok(/end: vw > 0 && rw > 0 \? t0 \+ dur \* 1000 \+ 400/.test(dbs) && /if \(!seg \|\| Date\.now\(\) >= seg\.end\) next\(\)/.test(dbs), "الشارة ثابتة حتى ينتهي سرد مقطعها ثم تتبدّل");
+  ok(/requestAnimationFrame\(step\)/.test(dbs) && /Math\.abs\(x - want\) > /.test(dbs), "تحريك احتياطي إطاراً بإطار إن لم تعمل الحركة");
   ok(/sahabaNext\(L\.length\)/.test(dbs) && /mosqueClock\.sahaba\.v1/.test(dbs), "الصحابة بالترتيب مع حفظ الموضع");
 
   // ٤) الأسماء الحسنى
@@ -2200,8 +2200,24 @@ console.log("٤٢. الإصدار ١٧٫١١: تعلّم انحراف الساع
   ok(/elapsedRealtime\(\)/.test(jcf) && /shift \+= d/.test(jcf) && /AUTO_TIME/.test(jcf) && /NET_CAPABILITY_INTERNET/.test(jcf) && /MIN_STEP = 300/.test(jcf) && /el - lastEl > 600000L/.test(jcf), "أندرويد: سجل دائم للقفزات، وكشف الإقلاع المتصل بالشبكة مع الوقت التلقائي، وكتابة قليلة");
   ok(/ClockFrame\.track\(context\)/.test(jbt) && /public String clockFrame\(\) \{ return ClockFrame\.json\(a\); \}/.test(jbr), "تُسجَّل القفزة عند الإقلاع وإشعار تغيّر الوقت ولو كانت الساعة مغلقة");
   ok(/id="tsComp"/.test(set) && /ClockSync\.setAutoComp\(this\.checked\)/.test(tu) && /التعويض المضاف منذ آخر مزامنة/.test(tu) && /مدة القياس/.test(tu) && /قفزات ساعة الجهاز المكتشفة/.test(tu), "«حالة الوقت»: خيار التعويض، ومقداره منذ آخر مزامنة، ومدة القياس، والقفزات");
-  ok(/STEP_MIN = 500/.test(ts) && /mosque-clock-v17\.11"/.test(sw), "حد كشف القفزة ٠٫٥ ث، ومخزن جديد للإصدار ١٧٫١١");
+  ok(/STEP_MIN = 500/.test(ts) && /mosque-clock-v17\.1[1-9]"/.test(sw), "حد كشف القفزة ٠٫٥ ث، ومخزن جديد للإصدار ١٧٫١١");
   ok(es5(ts) && es5(tu), "بلا صيغ جافاسكربت حديثة (أجهزة التلفاز القديمة)");
+})();
+
+// ——— الإصدار ١٧٫١٢: الشريط المتحرك لا يبقى فارغاً ———
+(function () {
+  var root = path.join(__dirname, "..");
+  function rd(f) { return fs.readFileSync(path.join(root, f), "utf8"); }
+  function es5(src) { return !/=>|\blet\b|\bconst\b|`|\?\.|\?\?/.test(src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "")); }
+  var db = rd("js/daybar.js"), css = rd("css/reader.css"), sw = rd("sw.js");
+  console.log("\n— القسم ٤٣: الشريط المتحرك في الوضع الخفيف —");
+  ok(/body\.lite \*[^{]*\{[^}]*transition: none !important/.test(css), "السبب: «الوضع الخفيف» يوقف كل انتقالات CSS بقاعدة !important");
+  ok(!/run\.style\.transition = "transform/.test(db), "الشريط لم يعد يعتمد على انتقال CSS (كان يقفز إلى خارج الإطار فيبقى فارغاً)");
+  ok(/run\.animate\(/.test(db) && /requestAnimationFrame\(step\)/.test(db), "الحركة من الكود: Web Animations، وإلا إطاراً بإطار");
+  ok(/function guard\(\)/.test(db) && /else guard\(\);/.test(db), "حارس كل ثانية يقارن موضع النص بالمتوقع ويصلحه");
+  ok(/seg\.retry/.test(db), "إن قيس الشريط وهو مخفي (عرض صفر) يُعاد المقطع بدل أن يضيع");
+  ok(es5(db), "الشريط بلا صيغ جافاسكربت حديثة (أجهزة التلفاز القديمة)");
+  ok(/mosque-clock-v17\.12"/.test(sw), "مخزن جديد للإصدار ١٧٫١٢");
 })();
 
 console.log("\n" + notes.join("\n"));

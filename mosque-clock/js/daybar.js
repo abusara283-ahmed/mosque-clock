@@ -84,7 +84,6 @@
   }
   function sahabaIndex(n) { try { var v = +localStorage.getItem(KEY); return isFinite(v) && v >= 0 ? v % n : 0; } catch (e) { return 0; } }
   function sahabaNext(n) { var i = sahabaIndex(n); try { localStorage.setItem(KEY, String((i + 1) % n)); } catch (e) {} return i; }
-  function stopAnim() { if (rafId) cancelAnimationFrame(rafId); rafId = 0; clearTimeout(checkT); }
 
   function fill(sg) {
     var ar = !!S.arabicDigits, run = $("dbRun"), bar = $("dayBar");
@@ -110,6 +109,41 @@
     run.innerHTML = html;
   }
   // مقطع واحد يعبر الشريط مرة واحدة: يدخل من جهة الشارة ويخرج من الجهة الأخرى
+  // الإصدار ١٧٫١٢: كانت الحركة «انتقال CSS» فأوقفها «الوضع الخفيف» (transition: none !important) فقفز النص
+  // إلى خارج الشريط فوراً وبقي الشريط فارغاً إلا من الشارة. صارت الحركة تُدار من الكود (Web Animations
+  // ثم إطاراً بإطار)، ولا يمسّها أي قاعدة CSS، مع حارس يقارن موضع النص بموضعه المتوقع ويصلحه.
+  var anim = null, mv = null;
+  function setX(run, x) { var t = "translate3d(" + x.toFixed(1) + "px,0,0)"; run.style.webkitTransform = t; run.style.transform = t; }
+  function curX(run) {
+    var cs = getComputedStyle(run), t = cs.transform || cs.webkitTransform || "";
+    var m = t.match(/matrix\(([^)]+)\)/); if (m) return +m[1].split(",")[4];
+    m = t.match(/matrix3d\(([^)]+)\)/); if (m) return +m[1].split(",")[12];
+    return null;
+  }
+  function frameLoop() {
+    if (anim) { try { anim.cancel(); } catch (e) {} anim = null; }
+    var run = $("dbRun");
+    var step = function () {
+      if (!mv) return;
+      var f = Math.min(1, (Date.now() - mv.t0) / mv.ms);
+      setX(run, mv.from + (mv.to - mv.from) * f);
+      if (f < 1) rafId = requestAnimationFrame(step); else rafId = 0;
+    };
+    mv.manual = true;
+    rafId = requestAnimationFrame(step);
+  }
+  // يتحقق أن النص حيث يجب أن يكون الآن؛ وإلا يُحرَّك إطاراً بإطار
+  function guard() {
+    if (!mv || mv.manual) return;
+    var run = $("dbRun"), x = curX(run);
+    var f = Math.min(1, (Date.now() - mv.t0) / mv.ms), want = mv.from + (mv.to - mv.from) * f;
+    if (x == null || Math.abs(x - want) > Math.max(60, mv.vw * 0.15)) frameLoop();
+  }
+  function stopAnim() {
+    if (rafId) cancelAnimationFrame(rafId); rafId = 0; clearTimeout(checkT);
+    if (anim) { try { anim.cancel(); } catch (e) {} anim = null; }
+    mv = null;
+  }
   function play(sg) {
     stopAnim();
     fill(sg);
@@ -120,26 +154,21 @@
     var dur = (vw + rw) / v;
     var right = S.tickerDir !== "ltr"; // الافتراضي: يتحرك نحو اليمين كالقنوات العربية
     var from = right ? -rw : vw, to = right ? vw : -rw;
-    run.style.transition = "none";
-    run.style.transform = "translate3d(" + from + "px,0,0)";
-    void run.offsetWidth;
+    run.style.transition = "none"; run.style.webkitTransition = "none";
+    setX(run, from);
     var t0 = Date.now();
-    seg = { sg: sg, end: t0 + dur * 1000 + 400 };
-    run.style.transition = "transform " + dur.toFixed(2) + "s linear";
-    run.style.transform = "translate3d(" + to + "px,0,0)";
-    // إن لم تتحرك حركة CSS (WebView قديم أو «إزالة الحركات») يُحرَّك الشريط إطاراً بإطار
-    checkT = setTimeout(function () {
-      var m = (getComputedStyle(run).transform || "").match(/matrix\(([^)]+)\)/), x = m ? +m[1].split(",")[4] : null;
-      if (x == null || Math.abs(x - from) < 2) {
-        run.style.transition = "none";
-        var step = function () {
-          var f = Math.min(1, (Date.now() - t0) / (dur * 1000));
-          run.style.transform = "translate3d(" + (from + (to - from) * f).toFixed(1) + "px,0,0)";
-          if (f < 1) rafId = requestAnimationFrame(step);
-        };
-        rafId = requestAnimationFrame(step);
-      }
-    }, 1500);
+    // إن لم يُقَس الشريط بعد (مخفياً أو قبل التخطيط) يُعاد المقطع بعد لحظة
+    seg = { sg: sg, end: vw > 0 && rw > 0 ? t0 + dur * 1000 + 400 : t0 + 1000, retry: !(vw > 0 && rw > 0) };
+    if (seg.retry) return;
+    mv = { from: from, to: to, t0: t0, ms: dur * 1000, vw: vw, manual: false };
+    if (typeof run.animate === "function") {
+      try {
+        anim = run.animate([{ transform: "translate3d(" + from + "px,0,0)" }, { transform: "translate3d(" + to + "px,0,0)" }],
+          { duration: dur * 1000, easing: "linear", fill: "forwards" });
+      } catch (e) { anim = null; }
+    }
+    if (!anim) frameLoop();
+    else checkT = setTimeout(guard, 1200);
   }
   function next() {
     if (!Q.length) return;
@@ -171,7 +200,9 @@
     }
     if (!on || !Q.length) { hide(); return; }
     if (bar.hidden) { bar.hidden = false; document.body.classList.add("db-on"); seg = null; }
+    if (seg && seg.retry && Date.now() >= seg.end) { var r = seg.sg; seg = null; play(r); return; }
     if (!seg || Date.now() >= seg.end) next();
+    else guard();
   };
   api.hide = hide;
   api.next = function () { seg = null; next(); }; // للفحص وللمعاينة
