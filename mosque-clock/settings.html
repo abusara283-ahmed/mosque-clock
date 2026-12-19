@@ -215,6 +215,17 @@
     .tk-run { display: inline-block; animation: tkDemo var(--d, 14s) linear infinite; }
     .tk-run.ltr { animation-direction: reverse; }
     @keyframes tkDemo { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+    /* الإصدار ١٨: تبويب المحتوى */
+    .hub-top { display:flex; gap:12px; align-items:center; flex-wrap:wrap; justify-content:space-between; margin:8px 0; }
+    .hub-live iframe { width:100%; aspect-ratio:16/9; border:1px solid var(--line); border-radius:10px; background:#000; }
+    .hub-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:12px; margin:10px 0; }
+    .hub-card { border:1px solid var(--line); border-radius:12px; padding:12px; }
+    .hub-card.off { opacity:.55; }
+    .hub-head { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:1.1em; }
+    .hub-stat { color:var(--mut,#8a93a6); font-size:.9em; margin:4px 0 8px; }
+    .hub-card .row { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+    .hub-card .imp-prev { margin-top:8px; }
+    .hub-card .bad { color:#d0402a; } .hub-card .warn { color:#b7791f; }
   </style>
   <script src="js/legacy.js"></script> <!-- الإصدار ١٧٫٢: توافق مع محرّكات العرض القديمة -->
 </head>
@@ -241,9 +252,7 @@
     <button type="button" role="tab" data-t="alerts"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span>التنبيهات والصوت</span></button>
     <button type="button" role="tab" data-t="look"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M7 13l3-3 3 3 2-2 2 2"/></svg><span>المظهر والخلفية</span></button>
     <button type="button" role="tab" data-t="date"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M15 14.5a2.5 2.5 0 1 1-2.5-2.5 2 2 0 0 0 2.5 2.5z"/></svg><span>التاريخ</span></button>
-    <button type="button" role="tab" data-t="adhkar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21a2 2 0 0 1 2-2h13"/><path d="M9 8h6M9 12h4"/></svg><span>الأذكار والآيات</span></button>
-    <button type="button" role="tab" data-t="fatwa"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H8l-4 4z"/><path d="M10 8.5a2 2 0 1 1 2.5 1.9c-.4.2-.5.5-.5.9V12M12 14.2v.1"/></svg><span>الفتاوى</span></button>
-    <button type="button" role="tab" data-t="ticker"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4h3l6 4V6L6 10z"/><path d="M16 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg><span>الشريط والآية</span></button>
+    <button type="button" role="tab" data-t="content"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21a2 2 0 0 1 2-2h13"/><path d="M9 8h6M9 12h4"/></svg><span>المحتوى</span></button>
     <button type="button" role="tab" data-t="events"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg><span>المناسبات</span></button>
     <button type="button" role="tab" data-t="quiet"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span>الخشوع</span></button>
     <button type="button" role="tab" data-t="auto"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8"/><path d="M6.3 7a8 8 0 1 0 11.4 0"/><path d="M17 3.5l1.5 3 3-1"/></svg><span>التشغيل والتحديث</span></button>
@@ -274,9 +283,7 @@
       <button type="button" class="home-tile" role="listitem" data-go="alerts"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><b>التنبيهات والصوت</b><small>الأذان والإقامة والتذكيرات</small></button>
       <button type="button" class="home-tile" role="listitem" data-go="look"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M7 13l3-3 3 3 2-2 2 2"/></svg><b>المظهر والخلفية</b><small>التوزيعة والألوان والخلفيات</small></button>
       <button type="button" class="home-tile" role="listitem" data-go="date"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M15 14.5a2.5 2.5 0 1 1-2.5-2.5 2 2 0 0 0 2.5 2.5z"/></svg><b>التاريخ</b><small>الهجري والميلادي ورؤية الهلال</small></button>
-      <button type="button" class="home-tile" role="listitem" data-go="adhkar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21a2 2 0 0 1 2-2h13"/><path d="M9 8h6M9 12h4"/></svg><b>الأذكار والآيات</b><small>بعد الصلاة والصباح والمساء</small></button>
-      <button type="button" class="home-tile" role="listitem" data-go="fatwa"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H8l-4 4z"/><path d="M10 8.5a2 2 0 1 1 2.5 1.9c-.4.2-.5.5-.5.9V12M12 14.2v.1"/></svg><b>الفتاوى</b><small>من ملف نصي</small></button>
-      <button type="button" class="home-tile" role="listitem" data-go="ticker"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4h3l6 4V6L6 10z"/><path d="M16 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg><b>الشريط والآية</b><small>الإعلانات والأحاديث وسطر الآية</small></button>
+      <button type="button" class="home-tile" role="listitem" data-go="content"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21a2 2 0 0 1 2-2h13"/><path d="M9 8h6M9 12h4"/></svg><b>المحتوى</b><small>الشريط والأذكار والفتاوى والتفسير</small></button>
       <button type="button" class="home-tile" role="listitem" data-go="events"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg><b>المناسبات</b><small>الجنائز والدروس والمواسم</small></button>
       <button type="button" class="home-tile" role="listitem" data-go="quiet"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><b>الخشوع</b><small>شاشة الإقامة الهادئة</small></button>
       <button type="button" class="home-tile" role="listitem" data-go="auto"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8"/><path d="M6.3 7a8 8 0 1 0 11.4 0"/><path d="M17 3.5l1.5 3 3-1"/></svg><b>التشغيل والتحديث</b><small>عند الإقلاع وتحديث التطبيق</small></button>
@@ -638,7 +645,83 @@
       </div>
     </section>
 
-    <section data-tab="adhkar" id="contentSec">
+    <!-- الإصدار ١٨: «المحتوى» في مكان واحد: مفتاح عام ومعاينة سريعة، ثم الأقسام الأربعة -->
+    <section data-tab="content" id="contentHub">
+      <h2>المحتوى <span class="new">الإصدار ١٨</span></h2>
+      <p class="hint" style="margin-top:0">الشريط المتحرك والأذكار والفتاوى والتفسير في مكان واحد. لكل قسم: تشغيل أو إيقاف، ومدة، وترتيب، وملف txt يُرفع ويُنزَّل. وتحتها الخيارات التفصيلية لكل قسم كما كانت.</p>
+      <div class="hub-top">
+        <label class="chk big"><input type="checkbox" data-k="contentAll">تشغيل المحتوى كله (المفتاح العام)</label>
+        <button type="button" id="hubPrevBtn">معاينة سريعة</button>
+      </div>
+      <div class="hub-live" id="hubLive" hidden><iframe id="hubFrame" title="معاينة شاشة المحتوى" tabindex="-1"></iframe></div>
+      <p class="hint">الملف: ترميز UTF-8، عنصر في كل سطر أو كتل يفصلها سطر فارغ، ووسم اختياري في أوله مثل <b>[صباح]</b> أو <b>[سورة البقرة]</b>. يُفحص (الترميز والعدد والطول) وتظهر معاينة قبل التطبيق، وتبقى النسخة السابقة للاستعادة بضغطة. والملف المنشور من لوحة التحكم يصل لكل الشاشات تلقائياً.</p>
+      <div class="hub-cards">
+        <div class="hub-card" data-kind="marquee">
+          <div class="hub-head"><b>الشريط المتحرك</b><label class="chk sw"><input type="checkbox" data-k="marqueeOn">تشغيل</label></div>
+          <div class="hub-stat" id="hubStat-marquee"></div>
+          <div class="grid">
+            <label>يتبدّل كل (دقيقة)<input type="number" min="1" max="120" data-k="marqueeMinutes"></label>
+            <p class="hint" style="margin:0;align-self:end">يعمل باستمرار أسفل الشاشة، فلا ترتيب له.</p>
+          </div>
+          <div class="row">
+            <button type="button" data-hub="up" style="background:var(--acc);color:#fff">رفع ملف txt</button>
+            <button type="button" data-hub="down">تنزيل الحالي</button>
+            <button type="button" data-hub="tpl">تنزيل القالب</button>
+            <button type="button" data-hub="restore" hidden>استعادة السابقة</button>
+          </div>
+          <div class="imp-prev" id="hubPrev-marquee" hidden></div>
+        </div>
+        <div class="hub-card" data-kind="adhkar">
+          <div class="hub-head"><b>الأذكار</b><label class="chk sw"><input type="checkbox" data-k="adhkarOn">تشغيل</label></div>
+          <div class="hub-stat" id="hubStat-adhkar"></div>
+          <div class="grid">
+            <label>مدة الأذكار بعد الصلاة (دقيقة)<input type="number" min="1" max="120" data-k="afterPrayerAdhkarMinutes"></label>
+            <label>الترتيب<select data-hub-order="adhkar"><option value="1">الأول</option><option value="2">الثاني</option><option value="3">الثالث</option></select></label>
+          </div>
+          <div class="row">
+            <button type="button" data-hub="up" style="background:var(--acc);color:#fff">رفع ملف txt</button>
+            <button type="button" data-hub="down">تنزيل الحالي</button>
+            <button type="button" data-hub="tpl">تنزيل القالب</button>
+            <button type="button" data-hub="restore" hidden>استعادة السابقة</button>
+          </div>
+          <div class="imp-prev" id="hubPrev-adhkar" hidden></div>
+        </div>
+        <div class="hub-card" data-kind="fatawa">
+          <div class="hub-head"><b>الفتاوى</b><label class="chk sw"><input type="checkbox" data-k="fatawaOn">تشغيل</label></div>
+          <div class="hub-stat" id="hubStat-fatawa"></div>
+          <div class="grid">
+            <label>أقصى مدة للفتوى (دقيقة)<input type="number" min="1" max="120" data-k="fatwaMaxMinutes"></label>
+            <label>الترتيب<select data-hub-order="fatawa"><option value="1">الأول</option><option value="2">الثاني</option><option value="3">الثالث</option></select></label>
+          </div>
+          <div class="row">
+            <button type="button" data-hub="up" style="background:var(--acc);color:#fff">رفع ملف txt</button>
+            <button type="button" data-hub="down">تنزيل الحالي</button>
+            <button type="button" data-hub="tpl">تنزيل القالب</button>
+            <button type="button" data-hub="restore" hidden>استعادة السابقة</button>
+          </div>
+          <div class="imp-prev" id="hubPrev-fatawa" hidden></div>
+        </div>
+        <div class="hub-card" data-kind="tafsir">
+          <div class="hub-head"><b>التفسير</b><label class="chk sw"><input type="checkbox" data-k="tafsirOn">تشغيل</label></div>
+          <div class="hub-stat" id="hubStat-tafsir"></div>
+          <div class="grid">
+            <label>مدة الآية والتفسير (دقيقة)<input type="number" min="1" max="120" data-k="ayahMinutes"></label>
+            <label>الترتيب<select data-hub-order="tafsir"><option value="1">الأول</option><option value="2">الثاني</option><option value="3">الثالث</option></select></label>
+          </div>
+          <div class="row">
+            <button type="button" data-hub="up" style="background:var(--acc);color:#fff">رفع ملف txt</button>
+            <button type="button" data-hub="down">تنزيل الحالي</button>
+            <button type="button" data-hub="tpl">تنزيل القالب</button>
+            <button type="button" data-hub="restore" hidden>استعادة السابقة</button>
+          </div>
+          <div class="imp-prev" id="hubPrev-tafsir" hidden></div>
+        </div>
+      </div>
+      <input type="file" id="hubFile" accept=".txt,text/plain" hidden>
+      <p class="hint">الترتيب: بعد الصلاة تأتي الأذكار والآية والتفسير بالترتيب المختار، وفي «شاشة المحتوى» تتوالى الأقسام الثلاثة بالترتيب نفسه. وقبل أن تغيّره يبقى العرض كما كان.</p>
+    </section>
+
+    <section data-tab="content" id="contentSec">
       <h2>شاشة المحتوى <span class="new">الإصدار ١٦٫٩</span></h2>
       <p class="hint" style="margin-top:0">تعمل حين يكون «نوع هذه الشاشة» في «أساسي» هو «شاشة المحتوى». كل نص يبقى بقدر طوله، والطويل يُقسَّم صفحات. وقت الصلاة تظهر الشاشة الهادئة كما في الساعة.</p>
       <div class="grid">
@@ -710,7 +793,7 @@
       </script>
     </section>
 
-    <section data-tab="adhkar" id="postSec">
+    <section data-tab="content" id="postSec">
       <h2>بعد الصلاة: الأذكار ثم آية وتفسير <span class="new">جديد</span></h2>
       <p class="hint" style="margin-top:0">بعد انتهاء الصلاة تظهر «حلقة الذكر»: الأذكار، ثم آية من المصحف مع تفسيرها. والساعة ومواقيت اليوم تبقى ظاهرة في «شريط الوقت» طوال العرض.</p>
       <table class="ptable">
@@ -760,7 +843,7 @@
       </div>
     </section>
 
-    <section data-tab="adhkar" id="adhkarSec">
+    <section data-tab="content" id="adhkarSec">
       <h2>أذكار الصباح والمساء <span class="new">جديد</span></h2>
       <div class="grid">
         <label>أذكار الصباح<select data-k="morningMode"><option value="screen">شاشة كاملة في وقتها + الشريط السفلي</option><option value="slides">في الشريط السفلي فقط</option><option value="off">إيقاف</option></select></label>
@@ -797,7 +880,7 @@
       <div class="imp-prev" id="adkPrev" hidden></div>
     </section>
 
-    <section data-tab="fatwa" id="fatwaSec">
+    <section data-tab="content" id="fatwaSec">
       <h2>الفتاوى من ملف نصي <span class="new">جديد</span></h2>
       <p class="hint" style="margin-top:0">جهّز ملف <b>txt</b> فيه السؤال بعد «س:» والجواب بعد «ج:» وافصل بين الفتاوى بثلاث شرطات <b>---</b>، ثم ارفعه هنا واضغط حفظ. تظهر فتوى كل عدد من الدقائق بشاشة «حلقة الذكر»، والجواب الطويل يُقسَّم صفحاتٍ تلقائياً.</p>
       <div class="grid">
@@ -817,7 +900,7 @@
       <div class="fatlist" id="fatList"></div>
     </section>
 
-    <section data-tab="ticker" id="tickerSec">
+    <section data-tab="content" id="tickerSec">
       <h2>سطر الآية تحت الساعة <span class="new">الإصدار ١٦٫٦</span></h2>
       <div class="grid">
         <label class="chk"><input type="checkbox" data-k="verseLine">إظهار سطر آية واحد تحت الساعة وفوق المواقيت</label>
@@ -959,6 +1042,14 @@
       </div>
       <div id="csvResult" class="hint"></div>
       <p class="hint">للفحص من سطر الأوامر: <code>node tools/compare-official.js جدول.csv --city=نزوى</code>، أو ضع الجداول في <code>tests/official</code> لتدخل في الاختبارات.</p>
+      <h2 style="margin-top:18px">التحديث التلقائي للمواقيت <span class="new">الإصدار ١٨</span></h2>
+      <div class="grid">
+        <label class="chk"><input type="checkbox" data-k="timesAuto">جلب جدول الولاية المنشور تلقائياً (بصمت: عند الاتصال بالإنترنت ثم كل ٢٤ ساعة)</label>
+        <label class="chk"><input type="checkbox" data-k="timesFreeze">تجميد يدوي لهذه الشاشة: لا يحلّ الجدول المنشور محل تعديلاتي</label>
+        <label class="chk"><input type="checkbox" data-k="contentAuto">جلب ملفات المحتوى المنشورة من لوحة التحكم</label>
+      </div>
+      <p class="hint" id="pubStatus"></p>
+      <p class="hint">الجدول يُنشر لكل ولاية من لوحة التحكم أو من المستودع (<code dir="ltr">public/times/الولاية.json</code>)، وبرقم إصدار وتاريخ. تنزّله الشاشة إن كان أحدث، وتتحقق منه (الصيغة وكل أيام السنة) قبل الاستبدال، وتحتفظ بآخر نسخة سليمة دون إنترنت. التجميد خاص بهذه الشاشة ولا يُنقل لغيرها.</p>
     </section>
 
     <section data-tab="prayer">
@@ -1236,6 +1327,7 @@
   <script src="js/adhkar-data.js"></script>
   <script src="js/fatwa.js"></script>
   <script src="js/templates.js"></script>
+  <script src="js/contentfiles.js"></script>
   <script src="js/vendor/qrcode.js"></script>
   <script src="js/backup.js"></script>
   <script src="js/errlog.js"></script>
@@ -2309,6 +2401,90 @@
     var read7 = read;
     read = function () { read7(); adkRead(); };
 
+    // ——— الإصدار ١٨: تبويب «المحتوى» الموحد ———
+    var CC = window.ClockContent;
+    function arN(n) { return String(n).replace(/\d/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[d]; }); }
+    function hubUI() {
+      if (!CC || !$e("contentHub")) return;
+      var ord = CC.orderOf(S);
+      document.querySelectorAll("[data-hub-order]").forEach(function (sl) { sl.value = String(ord.indexOf(sl.getAttribute("data-hub-order")) + 1); });
+      Object.keys(CC.KINDS).forEach(function (k) {
+        var card = document.querySelector('.hub-card[data-kind="' + k + '"]'); if (!card) return;
+        var n = CC.countOf(S, k), file = { fatawa: S.fatwaFile, marquee: S.marqueeFile, tafsir: S.tafsirFile }[k];
+        var txt = "العناصر: " + arN(n) + (file ? " • من الملف: " + file : (k === "marquee" && !n ? " • يعرض الأحاديث المدمجة" : (k === "tafsir" && !n ? " • يعرض التفسير المدمج مع الآيات" : "")));
+        $e("hubStat-" + k).textContent = txt;
+        var rb = card.querySelector('[data-hub="restore"]'); if (rb) rb.hidden = !CC.hasPrev(k);
+        card.classList.toggle("off", S.contentAll === false || S[k + "On"] === false);
+      });
+      pubUI();
+    }
+    function pubUI() {
+      var el = $e("pubStatus"); if (!el) return;
+      var st = {}; try { st = JSON.parse(localStorage.getItem("mosqueClock.pub.v1") || "{}") || {}; } catch (e) {}
+      var t = st.times || {}, parts = [];
+      if (t.version) parts.push("آخر جدول منشور مطبَّق: إصدار " + t.version + (t.date ? " بتاريخ " + t.date : "") + (t.wilayah ? " (" + t.wilayah + ")" : ""));
+      else parts.push("لم يُطبَّق جدول منشور بعد على هذه الشاشة.");
+      if (t.checked) parts.push("آخر فحص: " + new Date(t.checked).toLocaleString("ar-OM"));
+      if (S.timesFreeze) parts.push("التجميد اليدوي مفعّل.");
+      el.textContent = parts.join(" • ");
+    }
+    document.querySelectorAll("[data-hub-order]").forEach(function (sl) {
+      sl.onchange = function () {
+        var k = sl.getAttribute("data-hub-order"), pos = +sl.value - 1, ord = CC.orderOf(S).filter(function (x) { return x !== k; });
+        ord.splice(pos, 0, k); S.contentOrder = ord; S.contentOrderOn = true;
+        var po = document.querySelector('[data-k="postOrder"]');
+        if (po) po.value = ord.indexOf("tafsir") < ord.indexOf("adhkar") ? "ayah" : "adhkar";
+        read(); S.contentOrder = ord; S.contentOrderOn = true; hubUI(); postLive();
+        toast("الترتيب: " + ord.map(function (x) { return CC.KINDS[x].title; }).join(" ثم ") + " • اضغط حفظ");
+      };
+    });
+    var hubKind = null;
+    function hubApplied() { adkFill(); fatUI(); tafsUI(); hubUI(); postLive(); $e("save").click(); }
+    document.querySelectorAll(".hub-card [data-hub]").forEach(function (b) {
+      var kind = b.closest(".hub-card").getAttribute("data-kind");
+      b.onclick = function () {
+        var act = b.getAttribute("data-hub"), K = CC.KINDS[kind];
+        if (act === "up") { hubKind = kind; $e("hubFile").value = ""; $e("hubFile").click(); }
+        else if (act === "tpl") download("قالب-" + K.file, CC.template(kind), "text/plain;charset=utf-8");
+        else if (act === "down") { read(); download(K.file, CC.currentText(S, kind), "text/plain;charset=utf-8"); }
+        else if (act === "restore") {
+          if (!confirm("استعادة النسخة السابقة من «" + K.title + "»؟ (النسخة الحالية تُحفظ مكانها)")) return;
+          read(); if (CC.restorePrev(S, kind)) { hubApplied(); toast("استُعيدت النسخة السابقة وحُفظت"); }
+        }
+      };
+    });
+    if ($e("hubFile")) $e("hubFile").onchange = function (e) {
+      var f = e.target.files[0], kind = hubKind; if (!f || !kind) return;
+      var box = $e("hubPrev-" + kind), K = CC.KINDS[kind], r = new FileReader();
+      r.onload = function () {
+        var d = CC.decode(r.result), v = d.ok ? CC.validate(kind, d.text) : { ok: false, errors: [d.err], warnings: [], preview: [] };
+        box.hidden = false;
+        var h = "<b>" + escH(f.name) + "</b>";
+        if (v.ok) h += "<div>عدد العناصر: " + arN(v.count) + "</div><ul>" + v.preview.map(function (p) { return "<li>" + escH(p) + "</li>"; }).join("") + "</ul>";
+        v.errors.forEach(function (x) { h += '<div class="bad">✖ ' + escH(x) + "</div>"; });
+        v.warnings.forEach(function (x) { h += '<div class="warn">⚠ ' + escH(x) + "</div>"; });
+        h += '<div class="row">' + (v.ok ? '<button type="button" class="hub-ok" style="background:var(--acc);color:#fff">تطبيق وحفظ</button>' : "") + '<button type="button" class="hub-no">إلغاء</button></div>';
+        box.innerHTML = h;
+        box.querySelector(".hub-no").onclick = function () { box.hidden = true; box.innerHTML = ""; };
+        var ok = box.querySelector(".hub-ok");
+        if (ok) ok.onclick = function () {
+          if (!confirm("استبدال «" + K.title + "» بمحتوى الملف (" + arN(v.count) + " عنصر)؟ تبقى النسخة الحالية للاستعادة.")) return;
+          read(); CC.keepPrev(S, kind, "upload"); CC.apply(S, kind, v.data, f.name);
+          box.hidden = true; box.innerHTML = ""; hubApplied(); toast("طُبّق الملف وحُفظ: " + arN(v.count) + " عنصر");
+        };
+      };
+      r.readAsArrayBuffer(f);
+    };
+    if ($e("hubPrevBtn")) $e("hubPrevBtn").onclick = function () {
+      var lv = $e("hubLive");
+      if (!lv.hidden) { lv.hidden = true; $e("hubFrame").removeAttribute("src"); this.textContent = "معاينة سريعة"; return; }
+      read(); lv.hidden = false; this.textContent = "إغلاق المعاينة";
+      $e("hubFrame").src = "index.html?preview=1&screen=content&t=" + Date.now();
+    };
+    document.querySelectorAll('#contentHub [data-k]').forEach(function (i) { i.addEventListener("change", function () { setTimeout(hubUI, 0); }); });
+    var fill18 = fill;
+    fill = function () { fill18(); hubUI(); };
+
 
     fill();
   })();
@@ -2328,6 +2504,7 @@
       function stick() { bar.style.top = (getComputedStyle(head).position === "sticky" ? head.offsetHeight : 0) + "px"; }
       function known(t) { return t === "home" || !!document.querySelector('main > section[data-tab="' + t + '"]'); }
       function show(t, focus) {
+        if (t === "adhkar" || t === "fatwa" || t === "ticker") t = "content"; // الإصدار ١٨: الأقسام الثلاثة صارت «المحتوى»
         if (!known(t)) t = "home";
         cur = t;
         home.hidden = t !== "home";

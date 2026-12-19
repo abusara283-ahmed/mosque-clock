@@ -13,19 +13,24 @@
   function pick(ns, t, ty, tt) {
     var before = ns < t.fajr * 60, mag = before ? ty.maghrib : t.maghrib, fajr = before ? t.fajr : tt.fajr;
     var c = calc(mag, fajr);
-    return { mid: c.mid, last: c.last, fajr: fajr, tomorrow: !before, len: c.len };
+    return { mid: c.mid, last: c.last, fajr: fajr, tomorrow: !before, len: c.len, isha: before ? (ty.isha != null ? ty.isha : t.isha) : t.isha };
   }
-  function items(info, fmt) {
-    return [
+  function items(info, fmt, withIsha) {
+    return (withIsha && info.isha != null ? [{ k: "isha", l: "العشاء", v: fmt(info.isha) }] : []).concat([
       { k: "mid", l: "منتصف الليل", v: fmt(info.mid) },
       { k: "last", l: "الثلث الأخير", v: fmt(info.last) },
       { k: "fajr", l: info.tomorrow ? "فجر الغد" : "الفجر", v: fmt(info.fajr) }
-    ];
+    ]);
   }
-  function html(info, fmt) {
-    return '<span class="nt-moon" aria-hidden="true"></span>' + items(info, fmt).map(function (x) {
-      return '<span class="nt-i nt-' + x.k + '"><em>' + x.l + '</em> <b>' + x.v + "</b></span>";
-    }).join('<i class="nt-sep" aria-hidden="true">✦</i>');
+  // الإصدار ١٨: card = بطاقة مستقلة (خلفية كحلية وإطار ذهبي رفيع وهلال صغير) وفيها العشاء أيضاً
+  var MOON = '<svg class="nt-cres" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 3.2a9 9 0 1 0 5.3 12.9A7.2 7.2 0 0 1 15.5 3.2z"/></svg>';
+  function html(info, fmt, card) {
+    var parts = items(info, fmt, card).map(function (x) {
+      return card ? '<span class="nt-i nt-' + x.k + '"><em>' + x.l + '</em><b>' + x.v + "</b></span>"
+        : '<span class="nt-i nt-' + x.k + '"><em>' + x.l + '</em> <b>' + x.v + "</b></span>";
+    });
+    if (card) return MOON + '<span class="nt-list">' + parts.join('<i class="nt-sep" aria-hidden="true"></i>') + "</span>";
+    return '<span class="nt-moon" aria-hidden="true"></span>' + parts.join('<i class="nt-sep" aria-hidden="true">✦</i>');
   }
   function where(S) { return S.nightTimesWhere === "content" || S.nightTimesWhere === "clock" ? S.nightTimesWhere : "both"; }
   function el(id, parent, cls) {
@@ -39,9 +44,11 @@
     var chips = document.querySelector(".top .chips"), head = document.querySelector("#reader .rd-head");
     var a = el("nightClock", on && chips, "nt-clock"), b = el("nightRd", on && head, "nt-rd");
     var showA = on && !cMode && w !== "content", showB = on && cMode && w !== "clock";
-    var h = on ? html(info, fmt) : "", k = h + showA + showB;
+    var card = S.nightCard !== false;
+    var h = on ? html(info, fmt, card) : "", k = h + showA + showB;
     if (a) { a.hidden = !showA; if (showA && a.dataset.k !== k) { a.dataset.k = k; a.innerHTML = h; } }
     if (b) { b.hidden = !showB; if (showB && b.dataset.k !== k) { b.dataset.k = k; b.innerHTML = h; } }
+    if (a) a.classList.toggle("nt-card", card); if (b) b.classList.toggle("nt-card", card);
     if (head) head.classList.toggle("nt-row", showB);
     document.body.classList.toggle("nt-on", showA || showB);
   }

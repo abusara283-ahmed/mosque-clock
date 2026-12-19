@@ -50,6 +50,7 @@
       <button data-tab="queue">الأوامر</button>
       <button data-tab="mosques" data-admin>المساجد</button>
       <button data-tab="people" data-admin>الحسابات</button>
+      <button data-tab="files" data-admin>المواقيت والمحتوى</button>
       <button data-tab="audit" data-admin>السجل</button>
     </nav>
 
@@ -207,6 +208,32 @@
       <div id="people"></div>
     </section>
 
+    <!-- الإصدار ١٨: ملفات عامة تصل لكل الشاشات -->
+    <section data-pane="files" hidden>
+      <p class="hint">ما يُنشر هنا يصل لكل الشاشات، المربوطة وغير المربوطة: تفحص كل شاشة بصمت فور اتصالها بالإنترنت ثم كل ٢٤ ساعة، وتنزّل الأحدث، وتتحقق منه قبل الاستبدال، وتحتفظ بآخر نسخة سليمة دون إنترنت.</p>
+      <div class="card">
+        <h2>جدول المواقيت لولاية</h2>
+        <p class="hint">ارفع جدول السنة كاملة (CSV من تقويم الأوقاف، أو ملف JSON أو prayer-table.js مُصدَّر من الساعة). يُرفض الجدول إن نقص يوم أو اختل ترتيب الأوقات. الجدول المنشور يحلّ محل التعديلات اليدوية في الشاشات، إلا شاشة فُعّل فيها «تجميد يدوي».</p>
+        <div class="row">
+          <select id="tWil" class="grow"></select>
+          <button class="lite" id="tPick">اختيار ملف الجدول</button>
+          <input type="file" id="tFile" accept=".csv,.txt,.json,.js,text/*,application/json" hidden>
+        </div>
+        <div id="tPrev" class="prev" hidden></div>
+      </div>
+      <div class="card">
+        <h2>المحتوى: ملفات txt</h2>
+        <p class="hint">UTF-8، عنصر في كل سطر أو كتل يفصلها سطر فارغ، ووسم اختياري في أوله مثل [صباح] أو [سورة البقرة]. يُفحص الملف (الترميز والعدد والطول) وتظهر معاينة قبل النشر، وتبقى النسخة السابقة للاستعادة بضغطة.</p>
+        <div id="cKinds" class="kinds"></div>
+        <input type="file" id="cFile" accept=".txt,text/plain" hidden>
+        <div id="cPrev" class="prev" hidden></div>
+      </div>
+      <div class="card">
+        <h2>المنشور الآن</h2>
+        <div id="pubList"></div>
+      </div>
+    </section>
+
     <!-- السجل -->
     <section data-pane="audit" hidden>
       <div id="audit"></div>
@@ -233,6 +260,13 @@
 
   <div id="toast" class="toast" hidden></div>
   <script src="config.js"></script>
+  <script src="lib/oman-cities.js"></script>
+  <script src="lib/prayertimes.js"></script>
+  <script src="lib/templates.js"></script>
+  <script src="lib/fatwa.js"></script>
+  <script src="lib/contentfiles.js"></script>
+  <script src="lib/pubsync.js"></script>
   <script src="app.js"></script>
+  <script src="files.js"></script>
 </body>
 </html>

@@ -77,6 +77,8 @@
     var start = ((+seed || 0) % ahadith.length + ahadith.length) % ahadith.length, k = 0;
     function next() {
       var h = ahadith[(start + k++) % ahadith.length];
+      // الإصدار ١٨: عناصر ملف الشريط (raw) تُعرض كما كُتبت وبوسمها
+      if (h.raw) return { id: "marquee-" + ((start + k - 1) % ahadith.length), kind: "hadith", label: h.label || "فائدة", text: h.text, priority: 1 };
       return { id: "hadith-" + ((start + k - 1) % ahadith.length), kind: "hadith", label: KINDS.hadith.name, text: "«" + h.text + "»" + (h.ref ? " (" + h.ref + ")" : ""), priority: 1 };
     }
     if (mode === "hadith" || !list.length) { var o = []; for (var i = 0; i < Math.min(3, ahadith.length); i++) o.push(next()); return o; }

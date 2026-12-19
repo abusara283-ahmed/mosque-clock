@@ -12,7 +12,7 @@
   var S = null, cur = null, shownFrame = -1, visible = false, preview = false;
   var KINDS = {
     adhkar: "أذكار بعد الصلاة", ayah: "آية وتفسير", morning: "أذكار الصباح", evening: "أذكار المساء", fatwa: "فتوى",
-    kahf: "سورة الكهف • يوم الجمعة", salawat: "الصلاة على النبي ﷺ", dhikr: "ذكر"
+    kahf: "سورة الكهف • يوم الجمعة", salawat: "الصلاة على النبي ﷺ", dhikr: "ذكر", note: "تفسير"
   };
   var COUNT_WORDS = { 1: "", 2: "مرتان", 3: "ثلاث مرات", 4: "أربع مرات", 7: "سبع مرات", 10: "عشر مرات", 33: "٣٣ مرة", 100: "مئة مرة" };
 
@@ -141,6 +141,13 @@
     });
     return out;
   }
+  // الإصدار ١٨: مقطع تفسير من ملف: الوسم عنوانه، والنص الطويل صفحات
+  function noteFrames(nt) {
+    var pages = QR.paginateWords(String(nt.text || "")), title = nt.tag || "تفسير";
+    return pages.map(function (pg, k) {
+      return { card: { title: title + (pages.length > 1 ? " • " + pageOf(k, pages.length) : ""), main: pg, ref: "" }, dur: Math.max(12, QR.readSecondsWords(pg, S) + 3) };
+    });
+  }
   // «١ من ٣» (فارغ إن كانت صفحة واحدة)
   function pageOf(k, n) { return n > 1 ? QR.arNum(k + 1) + " من " + QR.arNum(n) : ""; }
 
@@ -174,6 +181,7 @@
       if (view.once && s.n) return false; // الإصدار ١٦٫٩: مقطع واحد ثم ينتقل العرض لغيره
       if (s.kind === "ayah") { if (!QR.ready() || !QR.tafsirsReady(S.tafsirShow === false ? [] : S.tafsirs)) return false; add = ayahFrames(view.seed + "#" + s.n, !preview && view.advance !== false, view.oneTafsir); }
       else if (s.kind === "fatwa") { if (s.n) return false; add = fatwaFrames(view.fatwa); }
+      else if (s.kind === "note") { if (s.n || !view.note) return false; add = noteFrames(view.note); }
       else if (s.kind === "kahf") { if (!QR.ready()) return false; add = kahfFrames(!preview); }
       else if (s.kind === "salawat") { add = salawatFrames(view.idx); }
       else {

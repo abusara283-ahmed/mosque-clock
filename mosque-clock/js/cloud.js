@@ -108,7 +108,9 @@
       cloudAnns: (rd(K.ann, []) || []).length,
       // الإصدار ١٧٫٨: نظام أندرويد وطريقة التحديث، ليُعرف من اللوحة هل يتحدث الجهاز بصمت ويعود وحده
       android: v && v.sdk ? String(v.release || "") + " (API " + v.sdk + ")" : "", device: v && v.model ? String(v.model).slice(0, 60) : "",
-      updateMode: v && v.updateMode || "", canReopen: v && v.canReopen != null ? !!v.canReopen : null
+      updateMode: v && v.updateMode || "", canReopen: v && v.canReopen != null ? !!v.canReopen : null,
+      // الإصدار ١٨: آخر إصدار وصل من ملف المواقيت المنشور وملفات المحتوى
+      pub: root.ClockPub && ClockPub.report ? ClockPub.report() : null
     };
   }
   function rpc(name, body, ms) {

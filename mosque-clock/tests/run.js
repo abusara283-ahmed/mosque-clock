@@ -588,7 +588,10 @@ console.log("١٥. الإصدار ٨: الإقامة الذكية والتحقق
   // الإصدار ١٦: يُسمح بنسخة ثانية للحقل في تبويب «أساسي» وحده، لأن الصفحة تنسخ أي تغيير إلى نسخته الأخرى فوراً
   var basicHtml = setHtml.slice(setHtml.indexOf('id="basicSec"'), setHtml.indexOf("</section>", setHtml.indexOf('id="basicSec"')));
   var basicKeys = {}; (basicHtml.match(/\sdata-k="([^"]+)"/g) || []).forEach(function (x) { basicKeys[x.slice(9, -1)] = (basicKeys[x.slice(9, -1)] || 0) + 1; });
-  ok(Object.keys(keys).every(function (k) { return keys[k] === 1 || (keys[k] === 2 && basicKeys[k] === 1); }), "لا يتكرر أي حقل في صفحة الإعدادات إلا نسخة «أساسي» " + Object.keys(keys).filter(function (k) { return keys[k] > 1 && !(keys[k] === 2 && basicKeys[k] === 1); }).join(","));
+  // الإصدار ١٨: ويُسمح بنسخة ثانية في بطاقات «المحتوى» (المدة) لأنها تُنسخ فوراً كذلك
+  var hubHtml = setHtml.slice(setHtml.indexOf('id="contentHub"'), setHtml.indexOf("</section>", setHtml.indexOf('id="contentHub"')));
+  (hubHtml.match(/\sdata-k="([^"]+)"/g) || []).forEach(function (x) { var k = x.slice(9, -1); if (keys[k] === 2) basicKeys[k] = 1; });
+  ok(Object.keys(keys).every(function (k) { return keys[k] === 1 || (keys[k] === 2 && basicKeys[k] === 1); }), "لا يتكرر أي حقل في صفحة الإعدادات إلا نسخة «أساسي» أو «المحتوى» " + Object.keys(keys).filter(function (k) { return keys[k] > 1 && !(keys[k] === 2 && basicKeys[k] === 1); }).join(","));
   ok(/document\.addEventListener\("change", sync, true\)/.test(setHtml) && /document\.addEventListener\("input", sync, true\)/.test(setHtml), "نسخة «أساسي» تُزامَن مع الأصل قبل أن تُقرأ القيم");
   ok(Object.keys(keys).every(function (k) { var v = k.split(".").reduce(function (a, x) { return a == null ? a : a[x]; }, W.CLOCK_DEFAULTS); return v !== undefined; }), "كل حقول الإعدادات لها قيمة افتراضية");
   var setRefs = (setHtml.match(/src="([^"#:?]+\.js)"/g) || []).map(function (x) { return x.slice(5, -1); });
@@ -792,7 +795,7 @@ console.log("١٩. الإصدار ١١٫١: التنقل بالريموت ووض
   ok(/function frame/.test(tv) && /Date\.now\(\) - holdStart/.test(tv) && /function clickAt/.test(tv) && /classList\.add\("idle"\)/.test(tv), "وضع الفأرة: حركة متسارعة ونقرة واختفاء المؤشر عند السكون");
   ok(/TvNav\.back\(\)/.test(aa) && /TvNav\.cursor\(\)/.test(aa), "زر الرجوع يخرج من وضع الفأرة/التعديل، وزر القائمة يبدّله");
   var tabs = (set.match(/role="tab" data-t="/g) || []).length, secs = (set.match(/<section data-tab="/g) || []).length, all = (set.match(/<section[ >]/g) || []).length;
-  ok(tabs === 14 && secs === all, "الإعدادات في ١٣ قسماً بأيقونات + «الأقسام» وكل قسم منسوب لقسم (" + secs + "/" + all + ")");
+  ok(tabs === 12 && secs === all, "الإعدادات في ١١ قسماً (الإصدار ١٨: الأذكار والفتاوى والشريط صارت «المحتوى») بأيقونات + «الأقسام» وكل قسم منسوب لقسم (" + secs + "/" + all + ")");
   ok(/id="tvCursorBtn"/.test(set), "زر وضع الفأرة في رأس الإعدادات");
   ok(fs.existsSync(path.join(root, "tools/remote-check.js")), "أداة اختبار الريموت الآلي موجودة");
 })();
@@ -1351,7 +1354,7 @@ console.log("٢٦. الإصدار ١٦: «قوس السماء» بدل كل ال
   ok(/\.p\.is-next::after[^{]*\{ content: none; animation: none; \}/.test(cssNoComments), "لا لمعان متحرك على بطاقة الصلاة القادمة");
   // الإعدادات الميسّرة
   ok(/data-t="home">/.test(set) && set.indexOf('data-t="home"') < set.indexOf('data-t="basic"') && set.indexOf('data-t="basic"') < set.indexOf('data-t="look"'), "«الأقسام» ثم «أساسي» أولاً");
-  ok(/id="basicSec"/.test(set) && /id="presetBasic"/.test(set) && /id="homeBtn"/.test(set) && /id="homeGrid"/.test(set) && (set.match(/class="home-tile"[^>]*data-go="/g) || []).length === 13, "«أساسي» فيه الاسم والولاية والإقامة والوضوح، وزر لكل الأقسام، والصفحة الرئيسية ١٣ قسماً بأيقونات");
+  ok(/id="basicSec"/.test(set) && /id="presetBasic"/.test(set) && /id="homeBtn"/.test(set) && /id="homeGrid"/.test(set) && (set.match(/class="home-tile"[^>]*data-go="/g) || []).length === 11, "«أساسي» فيه الاسم والولاية والإقامة والوضوح، وزر لكل الأقسام، والصفحة الرئيسية ١١ قسماً بأيقونات");
   ["mosqueName", "iqama.fajr", "iqama.isha", "arabicDigits", "use24h", "contrast", "bigHall", "perfMode", "hijriOffset"].forEach(function (k) {
     ok(new RegExp('id="basicSec"[\\s\\S]*data-k="' + k.replace(".", "\\.") + '"[\\s\\S]*id="homeBtn"').test(set), "«أساسي» يحوي " + k);
   });
@@ -1647,7 +1650,7 @@ console.log("٣١. الإصدار ١٦٫٦: الشريط في التذييل و�
   ok(/«ح١» \(متفق عليه\)/.test(T.withHadith([], H, "mix", 2, 0)[0].text), "الحديث بين علامتي تنصيص ومعه مصدره");
   var cctx = { console: console }; cctx.window = cctx; vm.createContext(cctx); vm.runInContext(rd("js/content.js"), cctx);
   ok(cctx.CLOCK_CONTENT.ahadith.length >= 19 && cctx.CLOCK_CONTENT.ahadith.every(function (h) { return h.text && h.ref; }), "أحاديث الشريط: " + cctx.CLOCK_CONTENT.ahadith.length + " حديثاً، لكل منها مصدر");
-  ok(/ClockTicker\.withHadith\(list, C\.ahadith, S\.tickerContent, S\.tickerHadithEvery/.test(app), "الشاشة تخلط الأحاديث بالإعلانات حسب الإعداد");
+  ok(/ClockTicker\.withHadith\(list, \(window\.ClockContent && ClockContent\.marqueeList\(S\)\) \|\| C\.ahadith, S\.tickerContent, S\.tickerHadithEvery/.test(app), "الشاشة تخلط الأحاديث بالإعلانات حسب الإعداد");
   // سطر الآية
   var qctx = { console: console }; qctx.window = qctx; vm.createContext(qctx);
   vm.runInContext(rd("data/quran/quran.js"), qctx); vm.runInContext(rd("js/quran.js"), qctx); vm.runInContext(rd("js/verse.js"), qctx);
@@ -1881,7 +1884,7 @@ console.log("٣٥. الإصدار ١٧: لوحة التحكم المركزية")
   ok(/setCloud/.test(ann) && /layer\(r, cloud\)/.test(ann), "إعلانات اللوحة طبقة مستقلة لا يمحوها ملف التحديث");
   ok(/done\.indexOf\(c\.id\) >= 0/.test(cl) && /addEventListener\("online"/.test(cl) && /p_acks: acks/.test(cl), "الأمر لا يُنفَّذ مرتين، والتبليغ في الاتصال نفسه، وعند عودة الشبكة فوراً");
   ok(D.cloudOff === false && F.LOCAL.indexOf("cloudOff") >= 0, "الربط مفعّل افتراضياً وخاص بكل شاشة");
-  ok(/mosque-clock-v17\./.test(sw), "مخزن جديد للإصدار ١٧");
+  ok(/mosque-clock-v(17\.|1[89]\.)/.test(sw), "مخزن جديد للإصدار ١٧ فأحدث");
   ok(!/=>|\blet\b|\bconst\b|`|\?\.|\?\?/.test(noCmt(cl)), "بلا صيغ جافاسكربت حديثة");
 })();
 
@@ -1972,7 +1975,7 @@ console.log("٣٨. الإصدار ١٧٫٧: خط السؤال والآية، و�
   ok(rd("js/settings-defaults.js").indexOf('menuIcon: "logo"') > 0 && /data-k="menuIcon"/.test(set) && /classList\.toggle\("menu-star", S\.menuIcon === "star"\)/.test(rd("js/app.js")), "الشعار افتراضياً، والنجمة خيار في الإعدادات المتقدمة");
   ok(/\.star-btn \.sb-star \{ width: 100%/.test(lk) && /body\.menu-star \.star-btn \.sb-plate \{ display: none/.test(lk) && !/\.star-btn svg \{/.test(lk), "الدوران والتوهج للنجمة وحدها، والشعار لا يدور");
   ok(/kh-prayer\):not\(\.kh-quiet\)/.test(lk), "الشعار لا يظهر بوضوح أثناء الصلاة وشاشة الإقامة");
-  ok(/mosque-clock-v17\.([7-9]|1\d)"/.test(rd("sw.js")), "مخزن جديد للإصدار ١٧٫٧ فأحدث");
+  ok(/mosque-clock-v(17\.([7-9]|1\d)|1[89]\.\d+)"/.test(rd("sw.js")), "مخزن جديد للإصدار ١٧٫٧ فأحدث");
 })();
 
 // ٣٩. الإصدار ١٧٫٨: إعادة التحميل وإغلاق التطبيق من القائمة، والتحديث الصامت والعودة وحدها
@@ -1993,7 +1996,7 @@ console.log("٣٩. الإصدار ١٧٫٨: إعادة التحميل والإغ
   ok(/set-device-owner om\.mosque\.clock\/\.AdminReceiver/.test(set) && /<details class="hint" id="updOwnerHelp"/.test(set), "شرح مختصر لوضع مالك الجهاز في الإعدادات");
   ok(/android: v && v\.sdk/.test(cl) && /updateMode: v && v\.updateMode/.test(cl) && /canReopen:/.test(cl), "الشاشة تبلّغ اللوحة بإصدار أندرويد وطريقة التحديث");
   ok(/\["التحديث عن بعد",/.test(panel) && /\["الجهاز", i\.android/.test(panel), "اللوحة تعرض إصدار أندرويد وطريقة التحديث لكل شاشة");
-  ok(/mosque-clock-v17\.([89]|1\d)"/.test(rd("sw.js")), "مخزن جديد للإصدار ١٧٫٨ فأحدث");
+  ok(/mosque-clock-v(17\.([89]|1\d)|1[89]\.\d+)"/.test(rd("sw.js")), "مخزن جديد للإصدار ١٧٫٨ فأحدث");
   ok(!/=>|\blet\b|\bconst\b|`|\?\.|\?\?/.test(lk.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "")), "look.js بلا صيغ جافاسكربت حديثة");
 })();
 
@@ -2062,7 +2065,7 @@ console.log("٤٠. الإصدار ١٧٫٩: التفسير والأذكار بع
 
   // التحميل والعمل بلا إنترنت
   ["data/onthisday.js", "data/sahaba.js", "js/daybar.js", "js/asma.js"].forEach(function (f) { ok(idx.indexOf('src="' + f + '"') > 0 && sw.indexOf('"' + f + '"') > 0, f + " في الصفحة ومحفوظ للعمل بلا إنترنت"); });
-  ok(/href="css\/v179\.css"/.test(idx) && sw.indexOf('"css/v179.css"') > 0 && /mosque-clock-v17\.(9|1\d)"/.test(sw), "css/v179.css ومخزن جديد للإصدار ١٧٫٩");
+  ok(/href="css\/v179\.css"/.test(idx) && sw.indexOf('"css/v179.css"') > 0 && /mosque-clock-v(17\.(9|1\d)|1[89]\.\d+)"/.test(sw), "css/v179.css ومخزن جديد للإصدار ١٧٫٩");
   ok(idx.indexOf("js/daybar.js") < idx.indexOf("js/app.js") && idx.indexOf("data/sahaba.js") < idx.indexOf("js/daybar.js"), "ترتيب التحميل: البيانات ثم الشريط ثم الساعة");
   ok(es5(dbs) && es5(rd("js/asma.js")) && es5(rd("data/onthisday.js")) && es5(rd("data/sahaba.js")), "الملفات الجديدة بلا صيغ جافاسكربت حديثة (أجهزة التلفاز القديمة)");
 })();
@@ -2111,7 +2114,7 @@ console.log("٤١. الإصدار ١٧٫١٠: توقيتات الليل وعنو
 
   // التحميل والعمل بلا إنترنت
   ok(idx.indexOf('src="js/night.js"') > 0 && idx.indexOf("js/night.js") < idx.indexOf("js/app.js") && sw.indexOf('"js/night.js"') > 0, "js/night.js في الصفحة قبل الساعة ومحفوظ للعمل بلا إنترنت");
-  ok(/href="css\/v1710\.css"/.test(idx) && sw.indexOf('"css/v1710.css"') > 0 && /mosque-clock-v17\.1\d"/.test(sw), "css/v1710.css ومخزن جديد للإصدار ١٧٫١٠");
+  ok(/href="css\/v1710\.css"/.test(idx) && sw.indexOf('"css/v1710.css"') > 0 && /mosque-clock-v(17\.1\d|1[89]\.\d+)"/.test(sw), "css/v1710.css ومخزن جديد للإصدار ١٧٫١٠");
   ok(es5(nj) && es5(rj), "بلا صيغ جافاسكربت حديثة (أجهزة التلفاز القديمة)");
 })();
 
@@ -2200,7 +2203,7 @@ console.log("٤٢. الإصدار ١٧٫١١: تعلّم انحراف الساع
   ok(/elapsedRealtime\(\)/.test(jcf) && /shift \+= d/.test(jcf) && /AUTO_TIME/.test(jcf) && /NET_CAPABILITY_INTERNET/.test(jcf) && /MIN_STEP = 300/.test(jcf) && /el - lastEl > 600000L/.test(jcf), "أندرويد: سجل دائم للقفزات، وكشف الإقلاع المتصل بالشبكة مع الوقت التلقائي، وكتابة قليلة");
   ok(/ClockFrame\.track\(context\)/.test(jbt) && /public String clockFrame\(\) \{ return ClockFrame\.json\(a\); \}/.test(jbr), "تُسجَّل القفزة عند الإقلاع وإشعار تغيّر الوقت ولو كانت الساعة مغلقة");
   ok(/id="tsComp"/.test(set) && /ClockSync\.setAutoComp\(this\.checked\)/.test(tu) && /التعويض المضاف منذ آخر مزامنة/.test(tu) && /مدة القياس/.test(tu) && /قفزات ساعة الجهاز المكتشفة/.test(tu), "«حالة الوقت»: خيار التعويض، ومقداره منذ آخر مزامنة، ومدة القياس، والقفزات");
-  ok(/STEP_MIN = 500/.test(ts) && /mosque-clock-v17\.1[1-9]"/.test(sw), "حد كشف القفزة ٠٫٥ ث، ومخزن جديد للإصدار ١٧٫١١");
+  ok(/STEP_MIN = 500/.test(ts) && /mosque-clock-v(17\.1[1-9]|1[89]\.\d+)"/.test(sw), "حد كشف القفزة ٠٫٥ ث، ومخزن جديد للإصدار ١٧٫١١");
   ok(es5(ts) && es5(tu), "بلا صيغ جافاسكربت حديثة (أجهزة التلفاز القديمة)");
 })();
 
@@ -2217,7 +2220,111 @@ console.log("٤٢. الإصدار ١٧٫١١: تعلّم انحراف الساع
   ok(/function guard\(\)/.test(db) && /else guard\(\);/.test(db), "حارس كل ثانية يقارن موضع النص بالمتوقع ويصلحه");
   ok(/seg\.retry/.test(db), "إن قيس الشريط وهو مخفي (عرض صفر) يُعاد المقطع بدل أن يضيع");
   ok(es5(db), "الشريط بلا صيغ جافاسكربت حديثة (أجهزة التلفاز القديمة)");
-  ok(/mosque-clock-v17\.12"/.test(sw), "مخزن جديد للإصدار ١٧٫١٢");
+  ok(/mosque-clock-v(17\.12|1[89]\.\d+)"/.test(sw), "مخزن جديد للإصدار ١٧٫١٢ فأحدث");
+})();
+
+// ——— الإصدار ١٨: المحتوى الموحد وملفات txt والتحديث التلقائي للمواقيت ———
+(function () {
+  var root = path.join(__dirname, ".."), vm = require("vm");
+  function rd(f) { return fs.readFileSync(path.join(root, f), "utf8"); }
+  function es5(src) { return !/=>|\blet\b|\bconst\b|`|\?\.|\?\?/.test(src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "")); }
+  console.log("\n— القسم ٤٤: الإصدار ١٨ —");
+  var store = {}, ctx = { console: console, TextDecoder: TextDecoder, Uint8Array: Uint8Array, ArrayBuffer: ArrayBuffer,
+    localStorage: { getItem: function (k) { return store[k] || null; }, setItem: function (k, v) { store[k] = String(v); }, removeItem: function (k) { delete store[k]; } } };
+  ctx.window = ctx; ctx.globalThis = ctx; vm.createContext(ctx);
+  ["js/settings-defaults.js", "js/adhkar-data.js", "js/fatwa.js", "js/templates.js", "js/contentfiles.js", "js/ticker.js"].forEach(function (f) { vm.runInContext(rd(f), ctx, { filename: f }); });
+  var CC = ctx.ClockContent;
+  ok(!!CC && ["marquee", "adhkar", "fatawa", "tafsir"].every(function (k) { return CC.KINDS[k]; }), "أربعة أقسام للمحتوى: الشريط والأذكار والفتاوى والتفسير");
+  // الترميز
+  var u8 = new Uint8Array(Buffer.from("[حكمة] الأول\nالثاني\n", "utf8"));
+  ok(CC.decode(u8.buffer).ok && CC.decode(u8.buffer).text.indexOf("الأول") > 0, "ملف UTF-8 يُقرأ");
+  var bad = new Uint8Array([0xC7, 0xE1, 0xE6, 0x20, 0x41]);
+  ok(!CC.decode(bad.buffer).ok && /UTF-8/.test(CC.decode(bad.buffer).err), "ملف بترميز ويندوز العربي يُرفض برسالة واضحة");
+  var u16 = new Uint8Array([0xFF, 0xFE, 0x41, 0x00]);
+  ok(!CC.decode(u16.buffer).ok && /UTF-16/.test(CC.decode(u16.buffer).err), "ملف UTF-16 يُرفض برسالة واضحة");
+  ok(/٣ ميغابايت/.test(CC.decode(new Uint8Array(3 * 1024 * 1024 + 10).buffer).err), "ملف أكبر من ٣ ميغابايت يُرفض");
+  // التحليل: سطر لكل عنصر، أو كتل، ووسم اختياري
+  var pl = CC.parseItems("[صباح] سبحان الله\nالحمد لله\n");
+  ok(pl.mode === "lines" && pl.items.length === 2 && pl.items[0].tag === "صباح" && pl.items[0].text === "سبحان الله", "عنصر في كل سطر مع وسم اختياري في أوله");
+  var pb = CC.parseItems("[سورة البقرة]\nالسطر الأول\nالسطر الثاني\n\nكتلة ثانية\nتكملتها\n");
+  ok(pb.mode === "blocks" && pb.items.length === 2 && pb.items[0].tag === "سورة البقرة" && /الأول\nالسطر الثاني/.test(pb.items[0].text), "كتل يفصلها سطر فارغ، والوسم في سطر مستقل");
+  // التحقق
+  var vm1 = CC.validate("marquee", "[فائدة] نص قصير\nنص آخر\n");
+  ok(vm1.ok && vm1.count === 2 && vm1.preview.length === 2, "الشريط: يُحصى ويُعاين قبل التطبيق");
+  ok(!CC.validate("marquee", "  \n\n").ok && !CC.validate("marquee", "").ok, "الملف الفارغ يُرفض");
+  var many = []; for (var i = 0; i < CC.KINDS.marquee.maxItems + 1; i++) many.push("عنصر " + i);
+  ok(!CC.validate("marquee", many.join("\n")).ok, "عدد فوق الحد يُرفض");
+  var lng = new Array(CC.KINDS.marquee.maxLen + 20).join("ب");
+  var vl = CC.validate("marquee", "قصير\n" + lng);
+  ok(vl.ok && vl.count === 1 && vl.warnings.length === 1, "العنصر الأطول من الحد يُترك مع تنبيه");
+  ok(!CC.validate("marquee", "Ø§Ù„Ø­Ù…Ø¯ Ù„Ù„Ù‡ Ø±Ø¨ Ø§Ù„Ø¹Ø§Ù„Ù…ÙŠÙ†").ok, "نص مشوّه الترميز (موجيباكي) يُرفض");
+  var vf = CC.validate("fatawa", "ما حكم كذا؟\nالجواب كذا وكذا.\n\nسؤال ثان؟\nجوابه.\n");
+  ok(vf.ok && vf.count === 2 && vf.data[0].q === "ما حكم كذا؟" && /كذا وكذا/.test(vf.data[0].a), "الفتاوى: الكتلة = سطر السؤال ثم الجواب");
+  var va = CC.validate("adhkar", "[صباح]\nأصبحنا وأصبح الملك لله | 1\n\n[مساء]\nأمسينا وأمسى الملك لله | 1\n");
+  ok(va.ok && va.count === 2, "الأذكار: وسوم الأقسام تُقرأ بقارئ الأذكار");
+  var vt = CC.validate("tafsir", "[سورة الفاتحة]\nالحمد لله: الثناء على الله.\n");
+  ok(vt.ok && vt.data[0].tag === "سورة الفاتحة", "التفسير: الوسم عنوان للبطاقة");
+  // التطبيق والنسخة السابقة والاستعادة
+  var S = JSON.parse(JSON.stringify(ctx.ClockDefaults || {}));
+  CC.keepPrev(S, "marquee", "upload"); CC.apply(S, "marquee", vm1.data, "a.txt");
+  ok(S.marqueeItems.length === 2 && S.marqueeFile === "a.txt" && CC.countOf(S, "marquee") === 2 && !!CC.hasPrev("marquee"), "يُطبّق الملف وتبقى النسخة السابقة");
+  ok(CC.restorePrev(S, "marquee") && S.marqueeItems.length === 0 && S.marqueeFile === "", "الاستعادة بضغطة تعيد السابقة");
+  ok(CC.restorePrev(S, "marquee") && S.marqueeItems.length === 2, "والضغط مرة ثانية يعيد الملف");
+  ["marquee", "adhkar", "fatawa", "tafsir"].forEach(function (k) {
+    ok(CC.validate(k, CC.template(k)).ok, "قالب «" + CC.KINDS[k].title + "» صالح للرفع كما هو");
+  });
+  ok(CC.validate("marquee", CC.currentText(S, "marquee")).count === 2 && CC.validate("fatawa", CC.currentText({ fatwas: vf.data }, "fatawa")).count === 2, "تنزيل الحالي ثم رفعه يعيد العناصر نفسها");
+  // المفتاح العام والمفاتيح الفرعية: لا تمس القيم المحفوظة
+  var base = { contentAll: true, marqueeOn: true, adhkarOn: true, fatawaOn: false, tafsirOn: true, fatwaEnabled: true, tickerEnabled: true, tafsirShow: true, adhkarAfter: { fajr: true } };
+  var e1 = CC.effective(base);
+  ok(e1.fatwaEnabled === false && e1.tickerEnabled === true && base.fatwaEnabled === true, "إيقاف قسم يوقفه في العرض دون أن يغيّر قيمته المحفوظة");
+  var e2 = CC.effective({ contentAll: false, tickerEnabled: true, fatwaEnabled: true, tafsirShow: true, ayahEnabled: true, adhkarAfter: { fajr: true } });
+  ok(!e2.tickerEnabled && !e2.fatwaEnabled && !e2.tafsirShow && !e2.ayahEnabled && !e2.adhkarAfter.fajr, "المفتاح العام يوقف المحتوى كله");
+  var r2 = CC.rawForSave(e2);
+  ok(r2.tickerEnabled === true && r2.fatwaEnabled === true && r2.adhkarAfter.fajr === true, "قبل الحفظ تعود القيم الأصلية (ترحيل بلا تغيير)");
+  var e0 = CC.effective({ tickerEnabled: true, fatwaEnabled: true });
+  ok(e0.tickerEnabled && e0.fatwaEnabled, "الإعدادات القديمة بلا المفاتيح الجديدة تعمل كما كانت");
+  ok(CC.orderOf({ contentOrder: ["fatawa", "x", "fatawa"] }).join() === "fatawa,adhkar,tafsir", "الترتيب ينظَّف ويكتمل");
+  ok(CC.effective({ contentOrderOn: true, contentOrder: ["tafsir", "adhkar", "fatawa"] }).postOrder === "ayah", "الترتيب يحدد ما يأتي أولاً بعد الصلاة");
+  // الشريط من الملف
+  var ml = CC.marqueeList({ marqueeItems: [{ tag: "حكمة", text: "نص" }] });
+  ok(ml && ml[0].raw && ml[0].label === "حكمة" && CC.marqueeList({ marqueeOn: false, marqueeItems: [{ text: "x" }] }) === null && CC.marqueeList({}) === null, "الشريط يعرض عناصر الملف، ويعود للأحاديث المدمجة إن لم يوجد ملف");
+  var tk = ctx.ClockTicker.withHadith([], ml, "hadith", 1, 0);
+  ok(tk.some(function (x) { return /^marquee-/.test(x.id) && x.text === "نص"; }), "عناصر الملف تظهر في الشريط");
+  // المواقيت المنشورة
+  var P = require(path.join(root, "js/pubsync.js"));
+  function tbl(drop) {
+    var o = {}, d = new Date(2027, 0, 1);
+    for (var i = 0; i < 365; i++) { var k = ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); if (k !== drop) o[k] = ["05:00", "06:20", "12:15", "15:35", "18:00", "19:20"]; d.setDate(d.getDate() + 1); }
+    return o;
+  }
+  var good = { kind: "mosque-clock-times", wilayah: "مسقط", version: 202612191030, date: "2026-12-19", table: tbl() };
+  ok(P.checkTimes(good, "مسقط").version === 202612191030, "ملف مواقيت سليم يُقبل");
+  function throws(o, w, re) { try { P.checkTimes(o, w); return false; } catch (e) { return re.test(e.message); } }
+  ok(throws(Object.assign({}, good, { table: tbl("02-14") }), "مسقط", /ناقص/), "جدول ينقصه يوم يُرفض");
+  ok(throws(Object.assign({}, good, { wilayah: "نزوى" }), "مسقط", /لولاية أخرى/), "ملف ولاية أخرى يُرفض");
+  ok(throws(Object.assign({}, good, { version: "x" }), "مسقط", /الإصدار/) && throws(Object.assign({}, good, { date: "" }), "مسقط", /تاريخ/), "بلا رقم إصدار أو تاريخ يُرفض");
+  var bt = tbl(); bt["03-01"] = ["06:20", "05:00", "12:15", "15:35", "18:00", "19:20"];
+  ok(throws(Object.assign({}, good, { table: bt }), "مسقط", /غير صحيحة/), "أوقات بغير ترتيبها تُرفض");
+  ok(throws("{x", "مسقط", /JSON/), "ملف تالف يُرفض");
+  ok(P.newer(2, 1) && !P.newer(1, 1) && !P.newer(0, 5), "يُنزَّل الأحدث فقط");
+  var ps = rd("js/pubsync.js");
+  ok(/addEventListener\("online"/.test(ps) && /DAY = 24 \* 3600000/.test(ps) && /pubTimesGood\.v1/.test(ps) && /timesFreeze/.test(ps), "الفحص عند الاتصال ثم كل ٢٤ ساعة، وآخر نسخة سليمة محفوظة، والتجميد اليدوي");
+  ok(/"timesFreeze"/.test(rd("js/feed.js")), "التجميد خاص بالشاشة ولا تنقله اللوحة لغيرها");
+  // الواجهة والملفات
+  var set = rd("settings.html"), idx = rd("index.html"), sw = rd("sw.js"), css = rd("css/v18.css");
+  ok(/id="contentHub"/.test(set) && (set.match(/class="hub-card" data-kind="/g) || []).length === 4 && /data-k="contentAll"/.test(set) && /id="hubPrevBtn"/.test(set), "تبويب «المحتوى»: مفتاح عام ومعاينة سريعة وأربع بطاقات");
+  ok(["up", "down", "tpl", "restore"].every(function (a) { return (set.match(new RegExp('<button type="button" data-hub="' + a + '"', "g")) || []).length === 4; }), "لكل قسم: رفع وتنزيل وقالب واستعادة");
+  ok(/CC\.decode\(r\.result\)/.test(set) && /confirm\("استبدال/.test(set) && /CC\.keepPrev\(S, kind/.test(set), "الرفع: فحص الترميز ثم معاينة ثم تأكيد، مع حفظ السابقة");
+  ok(set.indexOf("js/contentfiles.js") > 0 && idx.indexOf("js/contentfiles.js") > 0 && idx.indexOf("js/pubsync.js") > 0 && idx.indexOf("css/v18.css") > 0, "الملفات الجديدة محمّلة");
+  ok(["css/v18.css", "js/v18.js", "js/pubsync.js", "js/contentfiles.js"].every(function (f) { return sw.indexOf('"' + f + '"') > 0; }) && /mosque-clock-v18\.0"/.test(sw), "تعمل بلا إنترنت، ومخزن جديد للإصدار ١٨");
+  ok(/\.q-ap[^{]*\{[^}]*order:\s*-1/.test(css) && /\.date-line/.test(css) && /nt-card/.test(css), "الخشوع: صباحاً/مساءً يساراً، وسطر التاريخ، وبطاقة الليل");
+  ok(["js/contentfiles.js", "js/pubsync.js", "js/v18.js", "js/night.js"].every(function (f) { return es5(rd(f)); }), "بلا صيغ جافاسكربت حديثة (أجهزة التلفاز القديمة)");
+  // تباين بطاقة الليل فوق ٧:١
+  function lum(h) { var c = [1, 3, 5].map(function (i) { var v = parseInt(h.substr(i, 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }
+  function cr(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+  var bgs = ["#13244b", "#0a1531", "#070f25"];
+  ok(bgs.every(function (b) { return cr("#f7f9fe", b) > 7 && cr("#c9d4ea", b) > 7; }), "أرقام بطاقة الليل وأسماؤها بتباين فوق ٧:١ (" + cr("#c9d4ea", "#13244b").toFixed(1) + ":١ أقلها)");
 })();
 
 console.log("\n" + notes.join("\n"));

@@ -1,6 +1,7 @@
 /* منطق شاشة الساعة */
 (function () {
-  var S = ClockConfig.load();
+  function eff(x) { return window.ClockContent && ClockContent.effective ? ClockContent.effective(x) : x; } // الإصدار ١٨: مفاتيح «المحتوى»
+  var S = eff(ClockConfig.load());
   var C = window.CLOCK_CONTENT;
   var SCH = window.ClockSchedule;
   var $ = function (id) { return document.getElementById(id); };
@@ -352,13 +353,18 @@
     });
     // الإصدار ١٦٫٦: الأحاديث بين الإعلانات (وحدها إن لم توجد إعلانات)، وتتبدّل كل ١٠ دقائق
     if (window.ClockTicker && ClockTicker.withHadith && S.tickerEnabled !== false)
-      list = ClockTicker.withHadith(list, C.ahadith, S.tickerContent, S.tickerHadithEvery, Math.floor(d.getTime() / 6e5));
+      list = ClockTicker.withHadith(list, (window.ClockContent && ClockContent.marqueeList(S)) || C.ahadith, S.tickerContent, S.tickerHadithEvery, Math.floor(d.getTime() / (Math.max(1, Math.min(120, +S.marqueeMinutes || 10)) * 60000))); // الإصدار ١٨: عناصر ملف الشريط بدل الأحاديث إن رُفع، ومدة كل عنصر
     if (!list.length) { tk.hidden = true; tickerTxt = ""; tickerSig = ""; return; }
     tk.hidden = false;
     var tone = ClockTicker.tone(list);
     tk.dataset.tone = tone;
     var onlyHadith = list.every(function (x) { return x.kind === "hadith"; });
-    tk.querySelector(".tag").textContent = tone === "urgent" ? "عاجل" : tone === "mourn" ? "تعزية" : onlyHadith ? "حديث شريف" : "إعلانات";
+    // الإصدار ١٨: عناصر ملف الشريط: العنوان وسمها إن كان واحداً، وإلا «فوائد» ويظهر وسم كل عنصر بجانبه
+    var mq = list.filter(function (x) { return /^marquee-/.test(x.id || ""); }), mqLabels = {};
+    mq.forEach(function (x) { mqLabels[x.label] = 1; });
+    var mqOne = onlyHadith && mq.length && Object.keys(mqLabels).length === 1 && mq.length === list.length;
+    if (onlyHadith && mq.length && !mqOne) onlyHadith = false;
+    tk.querySelector(".tag").textContent = tone === "urgent" ? "عاجل" : tone === "mourn" ? "تعزية" : mqOne ? mq[0].label : onlyHadith ? "حديث شريف" : mq.length === list.length && mq.length ? "فوائد" : "إعلانات";
     var sig = JSON.stringify(list) + "|" + S.tickerSpeed + "|" + S.tickerDir + "|" + S.tickerAlways + "|" + innerWidth + "x" + innerHeight;
     if (sig === tickerSig) return;
     tickerSig = sig;
@@ -519,7 +525,7 @@
       var per = Math.max(20, S.afterPrayerAdhkarMinutes * 60 / C.afterPrayer.length);
       text = C.afterPrayer[Math.floor(st.since / per) % C.afterPrayer.length];
     } else if (st.name === "rest") {
-      cls += " rest-clock num"; text = $("hm").textContent + ($("ampm").textContent ? " " + $("ampm").textContent : "");
+      cls += " rest-clock num"; text = ($("ampm").textContent ? $("ampm").textContent + "\u200E " : "") + $("hm").textContent; // الإصدار ١٨: صباحاً/مساءً يسار الأرقام
       // الإصدار ١٦٫٣: «وضع السكون»: الساعة وحدها، وتحتها اليوم والتاريخان (اختياري)، بحجم وسطوع من الإعدادات
       sub = "";
       ov.classList.toggle("rest-date", S.restShowDate !== false);
@@ -731,7 +737,7 @@
   // بعد الفجر وبعد العصر تُغلَّب أذكار الصباح والمساء، ويوم الجمعة سورة الكهف والصلاة على النبي ﷺ.
   var FORCE_CONTENT = params.get("screen") === "content";
   function contentMode() { return FORCE_CONTENT || S.screenMode === "content"; }
-  var cSeg = null, cLastKind = "", cCount = { n: 0 };
+  var cSeg = null, cLastKind = "", cCount = { n: 0 }, cRRLast = "";
   function contentWeights(d, ns, t) {
     var min = ns / 60, w = { ayah: Math.max(0, +S.contentAyah || 0), adhkar: Math.max(0, +S.contentAdhkar || 0), fatwa: Math.max(0, +S.contentFatwa || 0) }, dk = "";
     if (S.contentAdhkarBoost !== false) {
@@ -753,8 +759,19 @@
     if (!sum) return null;
     var r = Math.random() * sum, kind = keys[0][0];
     for (var i = 0; i < keys.length; i++) { r -= keys[i][1]; if (r <= 0) { kind = keys[i][0]; break; } }
+    // الإصدار ١٨: ترتيب «المحتوى» (إن ضُبط): الأذكار والآيات والفتاوى تتوالى بالترتيب المختار بدل الاختيار العشوائي
+    if (S.contentOrderOn && window.ClockContent && (kind === "adhkar" || kind === "ayah" || kind === "fatwa")) {
+      var MAP = { adhkar: "adhkar", tafsir: "ayah", fatawa: "fatwa" }, ord = ClockContent.orderOf(S).map(function (x) { return MAP[x]; }).filter(function (x) { return w[x] > 0; });
+      if (ord.length) { var li = ord.indexOf(cRRLast); kind = ord[(li + 1) % ord.length]; cRRLast = kind; }
+    }
     cLastKind = kind;
     var n = ++cCount.n, key = "content" + n + "-" + kind, dkey = dayKey(d);
+    // الإصدار ١٨: مقاطع «التفسير» المرفوعة من ملف تتناوب مع الآيات والتفسير المضمّن
+    var notes = kind === "ayah" && window.ClockContent ? ClockContent.tafsirList(S) : [];
+    if (notes.length && (cCount.ay = (cCount.ay || 0) + 1) % 2 === 0) {
+      var ni = (cCount.note = (cCount.note || 0) + 1) - 1, note = notes[ni % notes.length];
+      return { kind: "note", key: key, once: true, note: note, sub: notes.length > 1 ? digits((ni % notes.length) + 1) + " من " + digits(notes.length) : "" };
+    }
     if (kind === "ayah") return { kind: "ayah", key: key, seed: dkey + "c" + n, once: true, oneTafsir: true, sub: "" };
     if (kind === "kahf") return { kind: "kahf", key: key, once: true, sub: "" };
     if (kind === "salawat") { cCount.sal = (cCount.sal || 0) + 1; return { kind: "salawat", key: key, once: true, idx: cCount.sal, sub: "" }; }
@@ -837,7 +854,7 @@
     if (nowMs - fatwaLast < S.fatwaEveryMinutes * 60000) return null;
     var nf = ClockFatwa.next(S);
     if (!nf) { fatwaLast = nowMs; return null; }
-    var dur = Math.min(240, ClockReader.fatwaDuration(nf.f));
+    var dur = Math.min(Math.max(1, Math.min(30, +S.fatwaMaxMinutes || 4)) * 60, ClockReader.fatwaDuration(nf.f)); // الإصدار ١٨: أقصى مدة للفتوى
     fatwaUntil = nowMs + dur * 1000;
     fatwaCur = { kind: "fatwa", key: "fatwa" + nowMs, fatwa: nf.f, start: nowMs, sub: nf.n > 1 ? QRnum(nf.i + 1) + " من " + QRnum(nf.n) : "" };
     return fatwaCur;
@@ -1196,7 +1213,7 @@
     previewRest: function (sec) { restPreviewUntil = Date.now() + (sec || 10) * 1000; restWakeUntil = 0; },
     refresh: function () { builtFor = null; dateFor = null; },
     setSettings: function (n) {
-      S = n; dayCache = {}; weekCache = {}; builtFor = null; dateFor = null; seasonFor = null; slideIdx = 0; lastSlide = 0; dlBuilt = "";
+      S = eff(n); dayCache = {}; weekCache = {}; builtFor = null; dateFor = null; seasonFor = null; slideIdx = 0; lastSlide = 0; dlBuilt = "";
       applyLang(); applyStatic(); applyOrientation();
       if (window.ClockV14UI) ClockV14UI.apply(S);
       if (window.ClockReader) ClockReader.setSettings(S, { preview: PREVIEW_MODE });

@@ -37,6 +37,8 @@
     load: function () { return migrate(merge(window.CLOCK_DEFAULTS, readSaved())); },
     migrate: migrate,
     save: function (obj) {
+      // الإصدار ١٨: نسخة التشغيل قد تحمل قيماً معطّلة مؤقتاً بمفاتيح «المحتوى»؛ تُحفظ القيم الأصلية دائماً
+      if (obj && obj.__raw && window.ClockContent && ClockContent.rawForSave) obj = ClockContent.rawForSave(obj);
       try { localStorage.setItem(KEY, JSON.stringify(obj)); return true; }
       catch (e) { return false; }
     },

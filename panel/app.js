@@ -7,7 +7,7 @@
   var qa = function (sel, el) { return Array.prototype.slice.call((el || document).querySelectorAll(sel)); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
   var ONLINE_MS = 5 * 60000;
-  var me = null, data = { devices: [], mosques: [], commands: [], people: [], sups: [] };
+  var me = null, data = { devices: [], mosques: [], commands: [], people: [], sups: [], pub: [] };
 
   // ——— الجلسة ———
   var session = null;
@@ -64,6 +64,32 @@
   function online(d) { return d.last_seen && Date.now() - new Date(d.last_seen).getTime() < ONLINE_MS; }
   function devName(d) { return d.label || d.screen_name || (d.info && d.info.screenName) || "شاشة " + String(d.id).slice(0, 4); }
   function mosqueName(id) { var m = data.mosques.filter(function (x) { return x.id === id; })[0]; return m ? m.name : "—"; }
+  // ——— الإصدار ١٨: آخر إصدار مواقيت ومحتوى وصل لكل شاشة، وتنبيه للمتأخرة ———
+  var CK = { marquee: "الشريط", adhkar: "الأذكار", fatawa: "الفتاوى", tafsir: "التفسير" };
+  function pubOf(kind, key) { var x = data.pub.filter(function (p) { return p.kind === kind && p.key === key; })[0]; return x || null; }
+  function pubState(d) {
+    var i = d.info && d.info.pub, out = { stale: [], ok: [], i: i };
+    if (!i) { out.unknown = true; return out; }
+    var t = pubOf("times", String(i.wilayah || "").trim());
+    if (t) {
+      if (i.freeze) out.ok.push("المواقيت مجمّدة يدوياً");
+      else if ((+i.times || 0) < +t.version) out.stale.push("المواقيت (عندها " + (i.times || "لا شيء") + " والمنشور " + t.version + ")");
+      else out.ok.push("المواقيت " + i.times);
+    }
+    Object.keys(CK).forEach(function (k) {
+      var c = pubOf("content", k); if (!c) return;
+      var v = i.content && i.content[k] || 0;
+      if (v < +c.version) out.stale.push(CK[k] + " (عندها " + (v || "لا شيء") + " والمنشور " + c.version + ")"); else out.ok.push(CK[k] + " " + v);
+    });
+    if (i.last && Date.now() - i.last > 48 * 3600000) out.stale.push("آخر فحص " + ago(new Date(i.last).toISOString()));
+    return out;
+  }
+  function pubChip(d) {
+    var p = pubState(d);
+    if (p.unknown) return data.pub.length ? '<span class="chip" title="الشاشة بإصدار أقدم من ١٨">المواقيت: غير معروف</span>' : "";
+    if (p.stale.length) return '<span class="chip warn" title="' + esc(p.stale.join(" • ")) + '">⚠ نسخة قديمة: ' + esc(p.stale[0].split(" (")[0]) + (p.stale.length > 1 ? " +" + (p.stale.length - 1) : "") + "</span>";
+    return p.i.times ? '<span class="chip ok" title="' + esc(p.ok.join(" • ")) + '">المواقيت ' + esc(p.i.times) + "</span>" : "";
+  }
   // دقة الوقت: الفرق بين ما تعرضه الشاشة ووقت الخادم لحظة آخر اتصال
   function timeChip(d) {
     if (d.shown_offset_ms == null) return '<span class="chip">الوقت: لم يُقَس</span>';
@@ -134,10 +160,11 @@
       api("mc_devices?select=id,mosque_id,label,app_version,screen_name,info,first_seen,last_seen,shown_offset_ms,device_offset_ms,time_level,paired_at&order=last_seen.desc"),
       api("mc_commands?select=*&order=id.desc&limit=300"),
       admin ? api("mc_profiles?select=*&order=created_at") : Promise.resolve([]),
-      admin ? api("mc_mosque_supervisors?select=*") : Promise.resolve([])
+      admin ? api("mc_mosque_supervisors?select=*") : Promise.resolve([]),
+      rpc("mc_public_index").catch(function () { return []; }) // الإصدار ١٨: إصدارات المواقيت والمحتوى المنشورة
     ];
     return Promise.all(jobs).then(function (r) {
-      data.mosques = r[0] || []; data.devices = r[1] || []; data.commands = r[2] || []; data.people = r[3] || []; data.sups = r[4] || [];
+      data.mosques = r[0] || []; data.devices = r[1] || []; data.commands = r[2] || []; data.people = r[3] || []; data.sups = r[4] || []; data.pub = r[5] || [];
       render();
     }).catch(function (e) { toast(e.message); });
   }
@@ -145,6 +172,7 @@
   setInterval(function () { if (!document.hidden && me && me.role !== "pending") load(); }, 30000);
   document.addEventListener("visibilitychange", function () { if (!document.hidden && me && me.role !== "pending") load(); });
 
+  window.MCP = { rpc: rpc, api: api, toast: toast, esc: esc, ago: ago, data: function () { return data; }, me: function () { return me; }, reload: function () { return load(); } };
   function render() { renderScreens(); renderTargets(); renderQueue(); if (me.role === "admin") { renderMosques(); renderPeople(); } }
 
   // ——— الشاشات ———
@@ -165,7 +193,7 @@
         var oc = openCount(d.id);
         html += '<div class="dev" data-dev="' + d.id + '"><i class="dot' + (online(d) ? " on" : "") + '"></i><span class="name">' + esc(devName(d)) + "</span>" +
           "<span>" + (online(d) ? '<span class="chip ok">متصلة</span>' : '<span class="chip">آخر اتصال ' + ago(d.last_seen) + "</span>") + "</span>" +
-          '<div class="meta">' + timeChip(d) + (oc ? '<span class="chip wait">' + oc + " أمر ينتظر</span>" : "") + "<span>الإصدار " + esc(d.app_version || "—") + "</span></div></div>";
+          '<div class="meta">' + timeChip(d) + pubChip(d) + (oc ? '<span class="chip wait">' + oc + " أمر ينتظر</span>" : "") + "<span>الإصدار " + esc(d.app_version || "—") + "</span></div></div>";
       });
       html += "</div>";
     });
@@ -186,6 +214,14 @@
       ["التحديث عن بعد", !i.updateMode ? "—" : ({ owner: "صامت (مالك الجهاز)", silent: "صامت (أندرويد ١٢ فأحدث)", confirm: "يحتاج ضغطة «تحديث» على الشاشة", none: "من المتجر" }[i.updateMode] || i.updateMode) +
         (i.canReopen === false ? " • لا تعود الساعة وحدها: امنح إذن «الظهور فوق التطبيقات»" : i.canReopen ? " • تعود الساعة وحدها" : "")],
       ["إعلانات اللوحة فيها", i.cloudAnns == null ? "—" : i.cloudAnns], ["رُبطت", when(d.paired_at)]];
+    // الإصدار ١٨: آخر إصدار مواقيت ومحتوى وصلها
+    var ps = pubState(d);
+    if (ps.unknown) kv.push(["المواقيت والمحتوى", "لا تبلّغ (تحتاج الإصدار ١٨)"]);
+    else {
+      kv.push(["المواقيت", (ps.i.wilayah || "—") + " • الإصدار " + (ps.i.times || "لا شيء") + (ps.i.timesDate ? " (" + ps.i.timesDate + ")" : "") + (ps.i.freeze ? " • تجميد يدوي" + (ps.i.available ? "، وصل " + ps.i.available + " ولم يُطبَّق" : "") : "")]);
+      kv.push(["آخر فحص", ps.i.last ? ago(new Date(ps.i.last).toISOString()) : "—"]);
+      if (ps.stale.length) kv.push(["⚠ متأخرة", ps.stale.join(" • ")]);
+    }
     $("devBody").innerHTML = "<h2>" + esc(devName(d)) + '</h2><dl class="kv">' + kv.map(function (x) { return "<dt>" + x[0] + "</dt><dd>" + esc(x[1]) + "</dd>"; }).join("") + "</dl>" +
       "<h3>آخر الأوامر</h3>" + (cmds.length ? cmds.map(cmdItem).join("") : '<p class="hint">لا أوامر بعد.</p>') +
       '<div class="row end"><button class="lite" id="dRename">تغيير الاسم</button>' + (me.role === "admin" ? '<button class="lite danger" id="dUnpair">فك الربط</button>' : "") +
@@ -398,7 +434,7 @@
   }
 
   // ——— السجل ———
-  var AN = { "mc_mosques.insert": "أضاف مسجداً", "mc_mosques.update": "عدّل مسجداً", "mc_mosques.delete": "حذف مسجداً", "mc_mosque_supervisors.insert": "عيّن مشرفاً", "mc_mosque_supervisors.delete": "أزال مشرفاً", "mc_profiles.update": "غيّر دور حساب", "mc_devices.update": "ربط شاشة أو غيّر اسمها", "mc_devices.delete": "حذف شاشة", "command.cancel": "ألغى أمراً" };
+  var AN = { "mc_mosques.insert": "أضاف مسجداً", "mc_mosques.update": "عدّل مسجداً", "mc_mosques.delete": "حذف مسجداً", "mc_mosque_supervisors.insert": "عيّن مشرفاً", "mc_mosque_supervisors.delete": "أزال مشرفاً", "mc_profiles.update": "غيّر دور حساب", "mc_devices.update": "ربط شاشة أو غيّر اسمها", "mc_devices.delete": "حذف شاشة", "command.cancel": "ألغى أمراً", "public_publish": "نشر ملفاً عاماً (مواقيت أو محتوى)" };
   function loadAudit() {
     api("mc_audit_log?select=*&order=id.desc&limit=200").then(function (l) {
       $("audit").innerHTML = (l || []).map(function (a) {
@@ -414,6 +450,7 @@
     qa("#tabs button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-tab") === t); });
     qa("[data-pane]").forEach(function (p) { p.hidden = p.getAttribute("data-pane") !== t; });
     if (t === "audit") loadAudit();
+    if (t === "files" && window.MCFiles) MCFiles.show();
     scrollTo(0, 0);
   }
   qa("#tabs button").forEach(function (b) { b.onclick = function () { tab(b.getAttribute("data-tab")); }; });

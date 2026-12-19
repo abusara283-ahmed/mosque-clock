@@ -71,3 +71,16 @@ details summary { cursor: pointer; color: var(--brand); margin: 8px 0; }
 .kv { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; font-size: 14px; margin: 8px 0; }
 .kv dt { color: var(--mute); } .kv dd { margin: 0; }
 body:not(.admin) [data-admin] { display: none !important; }
+
+/* الإصدار ١٨: المواقيت والمحتوى */
+.kinds { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.kind { border: 1px solid var(--line, #d9d2c3); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.kind h3 { margin: 0; font-size: 16px; }
+.kind .row { flex-wrap: wrap; gap: 6px; }
+.kind .sub { font-size: 13px; opacity: .8; }
+.prev { margin-top: 10px; border: 1px dashed var(--line, #c9bfa9); border-radius: 12px; padding: 10px 12px; }
+.prev h3 { margin: 0 0 6px; font-size: 16px; }
+.prev ul { margin: 6px 0; padding-inline-start: 20px; }
+.prev .err { color: #b3261e; }
+.prev .warn { color: #8a5a00; }
+.pubrow { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line, #eee); flex-wrap: wrap; align-items: center; }

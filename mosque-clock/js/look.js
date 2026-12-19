@@ -69,6 +69,7 @@
     setSplit(splitOf(S));
     // الإصدار ١٦٫٥: التاريخان متحاذيان، والترويسة الواحدة للجدول، وتلوين الصلاة الحالية
     document.body.classList.toggle("date-row", S.dateRow !== false);
+    document.body.classList.toggle("date-line", S.dateOneLine !== false); // الإصدار ١٨: اليوم والتاريخان في سطر واحد (أفقي)
     document.body.classList.toggle("thead-on", S.tableHead !== false);
     document.body.classList.toggle("thead-name", S.tableHeadName !== false);
     document.body.style.setProperty("--cur-color", /^#[0-9a-f]{3,8}$/i.test(S.curColor || "") ? S.curColor : "#5fcf9a");
@@ -187,7 +188,7 @@
   var fullFitAt = 0;
   function applySizes(force) {
     if (!S) return;
-    var r = requestedSizes(), key = r.orient + JSON.stringify(r.req) + curLayout + (curSplit ? "/split" : "") + (S.dateRow !== false ? "/dr" : "") + $("clockBox").dataset.style + S.showSeconds + S.secondsSize + S.ampmPos + innerWidth + "x" + innerHeight + S.clockFont + S.clockWeight + (S.bigHall ? "H" : "") + (S.viewDistance || 0) + "/" + (S.screenInches || 0) + (S.fontUnify ? "U" : "");
+    var r = requestedSizes(), key = r.orient + JSON.stringify(r.req) + curLayout + (curSplit ? "/split" : "") + (S.dateRow !== false ? "/dr" : "") + (S.dateOneLine !== false ? "/dl" : "") + $("clockBox").dataset.style + S.showSeconds + S.secondsSize + S.ampmPos + innerWidth + "x" + innerHeight + S.clockFont + S.clockWeight + (S.bigHall ? "H" : "") + (S.viewDistance || 0) + "/" + (S.screenInches || 0) + (S.fontUnify ? "U" : "");
     if (key === sizesFor && !force) return;
     var warm = key === sizesFor && force === "check" && fitReport && Date.now() - fullFitAt < 5 * 60000;
     sizesFor = key;

@@ -1,0 +1,70 @@
+/* الإصدار ١٨: ساعة السكون والخشوع أكبر بخط هادئ، والتاريخ في سطر واحد، وبطاقة توقيتات الليل */
+
+/* ——— ١. وضع الخشوع (الشاشة الهادئة): الساعة والتاريخ أكبر بنحو الثلث، بخط رفيع هادئ، وصباحاً/مساءً يسار الأرقام ——— */
+.q-clock { font-size: 40vh; font-weight: 200; gap: 2vh; letter-spacing: -.01em; }
+.q-clock .q-ap { order: -1; margin-inline-end: .25em; font-weight: 300; }
+.q-clock .q-hm { order: 0; }
+.q-clock .q-sec { order: 1; }
+.q-date { font-size: 4.9vh; font-weight: 300; }
+.quiet.q-portrait .q-clock, body.portrait .q-clock { font-size: 33vmin; }
+body.portrait .q-date { font-size: 4.6vmin; }
+
+/* ——— ١. وضع السكون: الساعة والتاريخ أكبر بنحو الثلث وبخط رفيع (الأرقام تبدأ بصباحاً/مساءً من اليسار) ——— */
+.overlay.ov-rest .ov-big.rest-clock { font-family: var(--font-head, "Kufi"), sans-serif; font-weight: 300 !important; font-size: calc(12.2vmin * var(--rest-scale, 1)); letter-spacing: -.01em; }
+html body.mihrab .overlay.ov-rest .ov-big.rest-clock { font-size: calc(12.2vmin * var(--rest-scale, 1)); }
+html body.mihrab[data-layout="arc"] .overlay.ov-rest .ov-big.rest-clock { font-size: calc(16.2vmin * var(--rest-scale, 1)); font-weight: 300; }
+html body.mihrab[data-layout="arc"] .overlay.ov-rest.rest-date .ov-date { font-size: calc(3.2vmin + 1.5vmin * var(--rest-scale, 1)); font-weight: 300; }
+
+/* ——— ٢. أفقي: اليوم والهجري والميلادي في سطر واحد بجانب اسم المسجد، بخط أكبر ونقاط فاصلة، لا ينكسر أبداً ——— */
+html body.mihrab.date-line[data-layout="arc"]:not(.portrait):not(.lay-split) .top { grid-template-columns: auto minmax(0, 1fr); }
+html body.mihrab.date-line[data-layout="arc"]:not(.portrait):not(.lay-split) .top .mosque { grid-column: 1; grid-row: 1; }
+html body.mihrab.date-line[data-layout="arc"]:not(.portrait):not(.lay-split) .top .dates {
+  grid-column: 2; grid-row: 1; justify-self: stretch; min-width: 0; overflow: hidden;
+  display: -webkit-box; display: flex; -webkit-box-orient: horizontal; flex-direction: row; flex-wrap: nowrap; -webkit-box-align: center; align-items: center;
+  -webkit-box-pack: end; justify-content: flex-end; white-space: nowrap; text-align: left; line-height: 1.25; gap: 0;
+  font-size: calc(4.65vmin * var(--dl-fit, 1));
+}
+html body.mihrab.date-line[data-layout="arc"]:not(.portrait):not(.lay-split) .top .chips { grid-column: 1 / -1; grid-row: 2; justify-self: center; }
+html body.mihrab.date-line[data-layout="arc"]:not(.portrait):not(.lay-split) .dates .weekday,
+html body.mihrab.date-line[data-layout="arc"]:not(.portrait):not(.lay-split) .dates .hijri,
+html body.mihrab.date-line[data-layout="arc"]:not(.portrait):not(.lay-split) .dates .greg {
+  display: inline-block; font-size: 1em; font-weight: 700; white-space: nowrap; -webkit-box-flex: 0; flex: none; margin: 0; line-height: 1.25;
+}
+html body.mihrab.date-line[data-layout="arc"]:not(.portrait):not(.lay-split) .dates .weekday { color: var(--text); -webkit-box-ordinal-group: 1; order: 0; }
+html body.mihrab.date-line[data-layout="arc"]:not(.portrait):not(.lay-split) .dates .hijri { color: var(--gold); -webkit-box-ordinal-group: 2; order: 1; }
+html body.mihrab.date-line[data-layout="arc"]:not(.portrait):not(.lay-split) .dates .greg { color: var(--text); -webkit-box-ordinal-group: 3; order: 2; }
+html body.mihrab.date-line[data-layout="arc"]:not(.portrait):not(.lay-split) .dates .hijri::before,
+html body.mihrab.date-line[data-layout="arc"]:not(.portrait):not(.lay-split) .dates .greg::before {
+  content: "•"; display: inline-block; margin: 0 .55em; color: var(--gold); opacity: .8; font-weight: 400;
+}
+html body.mihrab.date-line.date-greg[data-layout="arc"]:not(.portrait):not(.lay-split) .dates .greg::before { content: "•"; }
+/* شعار «مواقيت» (النقر يبدّل التوزيعة) يبقى صغيراً في طرف السطر */
+html body.mihrab.date-line[data-layout="arc"]:not(.portrait):not(.lay-split) .dates .brand-tap {
+  display: block; -webkit-box-ordinal-group: 4; order: 3; -webkit-box-flex: 0; flex: none; width: 1.15em; height: 1.15em; margin-inline-start: .6em; padding: .06em; border-radius: .25em;
+}
+
+/* ——— ٣. توقيتات الليل في بطاقة مستقلة: خلفية كحلية متدرجة، وإطار ذهبي رفيع (يتبع لون الهوية فقط)، وهلال صغير، وأرقام فاتحة تباينها فوق ٧:١ ——— */
+.night-times.nt-card {
+  display: -webkit-inline-box; display: inline-flex; -webkit-box-flex: 0; flex: none; max-width: 100%; box-sizing: border-box;
+  gap: 1.2vh; padding: .7vh 2.2vh .8vh; border-radius: 1.4vh;
+  background: #0b1836; background: linear-gradient(135deg, #13244b 0%, #0a1531 55%, #070f25 100%);
+  border: 1px solid var(--gold, #e3bd6b); box-shadow: 0 .4vh 1.6vh rgba(0, 0, 0, .35);
+  color: #e6ecf8; font-size: 2.2vh;
+}
+.night-times.nt-card .nt-cres { -webkit-box-flex: 0; flex: none; width: 1.25em; height: 1.25em; fill: var(--gold, #e3bd6b); }
+.night-times.nt-card .nt-list { display: -webkit-box; display: flex; -webkit-box-align: center; align-items: center; gap: 1.6vh; min-width: 0; overflow: hidden; }
+.night-times.nt-card .nt-i { display: -webkit-inline-box; display: inline-flex; -webkit-box-align: baseline; align-items: baseline; gap: .5em; }
+.night-times.nt-card em { color: #c9d4ea; font-weight: 500; }          /* ≈ 11:1 على الكحلي */
+.night-times.nt-card b { color: #f7f9fe; font-weight: 700; unicode-bidi: isolate; } /* ≈ 16:1 */
+.night-times.nt-card .nt-last b { color: #fff3d6; }                      /* ≈ 15:1 */
+.night-times.nt-card .nt-sep { width: 1px; height: 1.1em; background: var(--gold, #e3bd6b); opacity: .45; font-size: 1em; }
+/* في الساعة: البطاقة في صف المواسم تحت الرأس، بجانب شارة الموسم */
+.top .chips .nt-clock.nt-card { -webkit-box-flex: 0; flex: 0 1 auto; margin-top: .2vh; }
+html body.mihrab.date-line[data-layout="arc"]:not(.portrait):not(.lay-split) .top .chips { display: -webkit-box; display: flex; -webkit-box-pack: center; justify-content: center; -webkit-box-align: center; align-items: center; flex-wrap: wrap; gap: .8vh 1.6vh; }
+body.portrait .night-times.nt-card { font-size: 2.6vmin; }
+/* شاشة المحتوى: البطاقة تحت اسم المسجد والتاريخ */
+body.content-mode .rd-head .nt-rd.nt-card { -webkit-box-flex: 0; flex: 0 0 auto; margin: .2vh auto 0; font-size: 2.2vh; }
+body.portrait.content-mode .rd-head .nt-rd.nt-card { font-size: 2.6vmin; }
+/* مظهر القراءة الفاتح: البطاقة تبقى كحلية بنصها الفاتح */
+.reader[data-look="light"] .night-times.nt-card em { color: #c9d4ea; }
+.reader[data-look="light"] .night-times.nt-card b { color: #f7f9fe; }
