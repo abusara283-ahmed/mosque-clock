@@ -17,7 +17,10 @@ html body.mihrab[data-layout="arc"] .overlay.ov-rest .ov-big.rest-clock { font-s
 html body.mihrab[data-layout="arc"] .overlay.ov-rest.rest-date .ov-date { font-size: calc(3.2vmin + 1.5vmin * var(--rest-scale, 1)); font-weight: 300; }
 
 /* ——— ٢. أفقي: اليوم والهجري والميلادي في سطر واحد بجانب اسم المسجد، بخط أكبر ونقاط فاصلة، لا ينكسر أبداً ——— */
-html body.mihrab.date-line[data-layout="arc"]:not(.portrait):not(.lay-split) .top { grid-template-columns: auto minmax(0, 1fr); }
+html body.mihrab.date-line[data-layout="arc"]:not(.portrait):not(.lay-split) .top { grid-template-columns: fit-content(50%) minmax(0, 1fr); column-gap: 2vw; }
+/* ١٨٫٢: الاسم الطويل لا يتجاوز نصف العرض ولا يغطي التاريخ: يصغر خطه (--mn-fit) ليبقى سطراً واحداً */
+html body.mihrab.date-line[data-layout="arc"]:not(.portrait):not(.lay-split) .top .mosque { min-width: 0; max-width: 100%; overflow: hidden; }
+html body.mihrab.date-line[data-layout="arc"]:not(.portrait):not(.lay-split) .top .mosque-name { white-space: nowrap; }
 html body.mihrab.date-line[data-layout="arc"]:not(.portrait):not(.lay-split) .top .mosque { grid-column: 1; grid-row: 1; }
 html body.mihrab.date-line[data-layout="arc"]:not(.portrait):not(.lay-split) .top .dates {
   grid-column: 2; grid-row: 1; justify-self: stretch; min-width: 0; overflow: hidden;
@@ -69,3 +72,16 @@ body.portrait.content-mode .rd-head .nt-rd.nt-card { font-size: 2.6vmin; }
 /* مظهر القراءة الفاتح: البطاقة تبقى كحلية بنصها الفاتح */
 .reader[data-look="light"] .night-times.nt-card em { color: #c9d4ea; }
 .reader[data-look="light"] .night-times.nt-card b { color: #f7f9fe; }
+
+/* ——— ١٨٫٢: «شاشة المحتوى» أفقياً: اسم المسجد يميناً، واليوم والتاريخان في سطر واحد أكبر في الزاوية اليسرى بمحاذاته، وبطاقة الليل تحتهما يساراً ——— */
+body.date-line.content-mode:not(.portrait) .rd-head { flex-wrap: wrap; row-gap: .5vh; }
+body.date-line.content-mode:not(.portrait) .rd-head .rd-mosque:not([hidden]) { -webkit-box-flex: 0; flex: 0 1 auto; max-width: 50%; text-align: right; padding: 0; }
+body.date-line.content-mode:not(.portrait) .rd-head .rd-date { -webkit-box-flex: 1; flex: 1 1 0; width: auto; max-width: none; min-width: 0; margin-inline-start: 2vw; text-align: left; font-size: 4.4vh; }
+body.date-line.content-mode:not(.portrait) .rd-head .nt-rd { -webkit-box-flex: 0; flex: 0 0 auto; margin: 0; margin-inline-start: auto; }
+body.date-line.content-mode:not(.portrait) .rd-head .nt-rd.nt-card { margin: 0; margin-inline-start: auto; }
+body.date-line.content-mode:not(.portrait) .rd-head.nt-row::after { content: ""; -webkit-box-flex: 0; flex: 0 0 100%; height: 0; -webkit-box-ordinal-group: 99; order: 98; }
+/* ١٨٫٢: بطاقة الليل لا تُقص في العمودي ولا في «المقسوم» */
+html body.portrait .night-times.nt-card { font-size: 2.25vmin; max-width: 100%; box-sizing: border-box; }
+html body.portrait .night-times.nt-card .nt-list { gap: 1.6vmin; }
+html body.mihrab.lay-split[data-layout="arc"] .split-side .night-times.nt-card { font-size: 1.75vh; max-width: 100%; box-sizing: border-box; }
+html body.mihrab.lay-split[data-layout="arc"] .split-side .night-times.nt-card .nt-list { gap: 1.1vh; }

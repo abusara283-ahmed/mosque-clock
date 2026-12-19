@@ -12,17 +12,38 @@
   function fit(force) {
     var el = document.getElementById("dates");
     if (!el) return;
-    if (!on()) { if (el.style.getPropertyValue("--dl-fit")) el.style.removeProperty("--dl-fit"); last = ""; return; }
+    if (!on()) {
+      if (el.style.getPropertyValue("--dl-fit")) el.style.removeProperty("--dl-fit");
+      var nm = document.getElementById("mosqueName"); if (nm && last) nm.style.fontSize = "";
+      last = ""; return;
+    }
     var key = el.textContent + "|" + el.clientWidth + "|" + innerWidth + "x" + innerHeight + "|" + document.body.className;
     if (key === last && !force) return;
+    fitName();
     el.style.setProperty("--dl-fit", "1");
-    var cw = el.clientWidth, sw = el.scrollWidth;
-    var k = 1;
-    if (cw > 0 && sw > cw + 1) k = Math.max(0.5, Math.floor(cw / sw * 0.98 * 100) / 100);
-    el.style.setProperty("--dl-fit", String(k));
-    // تحقق ثانٍ: إن بقي أعرض (خطوط لم تكتمل) يُصغَّر مرة أخرى
-    if (k < 1 && el.scrollWidth > el.clientWidth + 1) el.style.setProperty("--dl-fit", String(Math.max(0.5, k * el.clientWidth / el.scrollWidth * 0.98)));
+    // ١٨٫٢: عرض المحتوى من مستطيلات العناصر (الفيض نحو اليمين في اتجاه RTL لا يظهر في scrollWidth)
+    function over() {
+      var r = el.getBoundingClientRect(), lo = Infinity, hi = -Infinity;
+      for (var i = 0; i < el.children.length; i++) { var q = el.children[i].getBoundingClientRect(); if (q.width) { lo = Math.min(lo, q.left); hi = Math.max(hi, q.right); } }
+      return { need: hi - lo, have: r.width - 2 };
+    }
+    var k = 1, o = over();
+    for (var i = 0; i < 4 && o.need > o.have && k > 0.5; i++) {
+      k = Math.max(0.5, Math.floor(k * o.have / o.need * 0.98 * 100) / 100);
+      el.style.setProperty("--dl-fit", String(k)); o = over();
+    }
     last = el.textContent + "|" + el.clientWidth + "|" + innerWidth + "x" + innerHeight + "|" + document.body.className;
+  }
+  // ١٨٫٢: اسم المسجد الطويل يصغر ليبقى في نصف العرض سطراً واحداً، فلا يغطي التاريخ
+  function fitName() {
+    var n = document.getElementById("mosqueName"), m = n && n.parentNode;
+    if (!n || !m) return;
+    n.style.fontSize = "";
+    var base = parseFloat(getComputedStyle(n).fontSize) || 16, k = 1;
+    for (var i = 0; i < 5 && m.scrollWidth > m.clientWidth + 1 && k > 0.55; i++) {
+      k = Math.max(0.55, k * (1 - (m.scrollWidth - m.clientWidth) / n.scrollWidth) * 0.98);
+      n.style.fontSize = (base * k).toFixed(1) + "px";
+    }
   }
   window.ClockDateLine = { fit: fit };
   addEventListener("resize", function () { setTimeout(function () { fit(true); }, 120); });

@@ -404,6 +404,8 @@
     var gap = parseFloat(cs.columnGap || cs.gap) || 0;
     // كلٌّ في نصفه. العمودي: إن احتاج أحدهما تصغيراً أكثر من ٢٠٪ فالسطران أوضح من بعيد.
     // الأفقي يبقى سطراً واحداً، إلا إن لم يتسع حتى بأقصى تصغير (شاشة ضيقة مع الشريط الجانبي)
+    // الإصدار ١٨٫٢: الأفقي مع «سطر التاريخ»: لا انكسار أبداً. الاسم يميناً، واليوم والتاريخان في سطر واحد يساراً بمحاذاته، ويصغر كلاهما حتى يتسعا
+    if (!portrait && document.body.classList.contains("date-line")) { shrinkToFit(el, 0.42); fitDate(d, 0.45); return; }
     var half = w / 2 - gap, dw = d.clientWidth || half, kM = portrait ? 0.8 : 0.55, kD = portrait ? 0.8 : 0.62;
     if (el.scrollWidth * kM > half || d.scrollWidth * kD > dw) {
       head.classList.add("rd-wrap"); shrinkToFit(el, 0.5); fitDate(d, 0.6); return;

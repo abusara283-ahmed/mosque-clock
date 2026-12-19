@@ -2324,6 +2324,8 @@ console.log("٤٢. الإصدار ١٧٫١١: تعلّم انحراف الساع
   var nctx = { document: {} }; nctx.window = nctx; vm.createContext(nctx); vm.runInContext(rd("js/night.js"), nctx);
   var nh = nctx.ClockNight.html({ mid: 0, last: 120, fajr: 300, isha: 1150, tomorrow: true }, function (m) { return String(m); }, true);
   ok(/nt-cres/.test(nh) && /منتصف الليل/.test(nh) && /الثلث الأخير/.test(nh) && nh.indexOf("العشاء") < 0, "١٨٫١: بطاقة الليل بلا العشاء (له بطاقته بين الصلوات)");
+  ok(/document\.body\.classList\.contains\("date-line"\)\) \{ shrinkToFit\(el, 0\.42\); fitDate\(d, 0\.45\); return; \}/.test(rd("js/reader.js")) && /body\.date-line\.content-mode:not\(\.portrait\) \.rd-head \.rd-date/.test(css), "١٨٫٢: «شاشة المحتوى» أفقياً: التاريخ سطر واحد يساراً بمحاذاة اسم المسجد ولا ينكسر");
+  ok(/function fitName\(\)/.test(rd("js/v18.js")) && /fit-content\(50%\)/.test(css), "١٨٫٢: اسم المسجد الطويل لا يغطي سطر التاريخ");
   // تباين بطاقة الليل فوق ٧:١
   function lum(h) { var c = [1, 3, 5].map(function (i) { var v = parseInt(h.substr(i, 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }
   function cr(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
