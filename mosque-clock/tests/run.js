@@ -2316,6 +2316,7 @@ console.log("٤٢. الإصدار ١٧٫١١: تعلّم انحراف الساع
   ok(/id="contentHub"/.test(set) && (set.match(/class="hub-card" data-kind="/g) || []).length === 4 && /data-k="contentAll"/.test(set) && /id="hubPrevBtn"/.test(set), "تبويب «المحتوى»: مفتاح عام ومعاينة سريعة وأربع بطاقات");
   ok(["up", "down", "tpl", "restore"].every(function (a) { return (set.match(new RegExp('<button type="button" data-hub="' + a + '"', "g")) || []).length === 4; }), "لكل قسم: رفع وتنزيل وقالب واستعادة");
   ok(/CC\.decode\(r\.result\)/.test(set) && /confirm\("استبدال/.test(set) && /CC\.keepPrev\(S, kind/.test(set), "الرفع: فحص الترميز ثم معاينة ثم تأكيد، مع حفظ السابقة");
+  ok(/data-k="nightCard"/.test(set) && /data-k="dateOneLine"/.test(set), "مفتاحا بطاقة الليل وسطر التاريخ في الإعدادات");
   ok(set.indexOf("js/contentfiles.js") > 0 && idx.indexOf("js/contentfiles.js") > 0 && idx.indexOf("js/pubsync.js") > 0 && idx.indexOf("css/v18.css") > 0, "الملفات الجديدة محمّلة");
   ok(["css/v18.css", "js/v18.js", "js/pubsync.js", "js/contentfiles.js"].every(function (f) { return sw.indexOf('"' + f + '"') > 0; }) && /mosque-clock-v18\.0"/.test(sw), "تعمل بلا إنترنت، ومخزن جديد للإصدار ١٨");
   ok(/\.q-ap[^{]*\{[^}]*order:\s*-1/.test(css) && /\.date-line/.test(css) && /nt-card/.test(css), "الخشوع: صباحاً/مساءً يساراً، وسطر التاريخ، وبطاقة الليل");
