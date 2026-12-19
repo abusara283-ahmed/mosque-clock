@@ -76,9 +76,8 @@ begin
   if not public.mc_is_admin() then raise exception 'للمدير فقط'; end if;
   select * into h from mc_public_files_history where kind = p_kind and key = p_key order by id desc limit 1;
   if not found then raise exception 'لا توجد نسخة سابقة'; end if;
-  delete from mc_public_files_history where id = h.id;
   r := public.mc_public_publish(p_kind, p_key, h.body, h.items);
-  -- النسخة التي استُبدلت الآن صارت في السجل، فالضغط مرة أخرى يعيدها
+  -- النسخة التي استُبدلت تُضاف للسجل فتصير الأحدث، فالضغط مرة أخرى يعيدها (السجل لا يُحذف منه شيء)
   return r || jsonb_build_object('restoredFrom', h.version);
 end $$;
 
