@@ -1,0 +1,10 @@
+1-start "url": "https://localhost/start.html"
+2-phone-auto "url": "https://localhost/m.html?app=android"
+3-chooser "url": "https://localhost/start.html"
+4-screen-mode "url": "https://localhost/index.html?kiosk=1&app=android"
+5-screen-mode-later "url": "https://localhost/index.html?kiosk=1&app=android"
+6-menu "url": "https://localhost/index.html?kiosk=1&app=android"
+7-after-update "url": "https://localhost/index.html?kiosk=1&app=android"
+update-pid 4882 5980
+update-top     topResumedActivity=ActivityRecord{f109472 u0 om.mosque.clock/.MainActivity t10}
+update-focus   mCurrentFocus=Window{1cda859 u0 om.mosque.clock/om.mosque.clock.MainActivity}
