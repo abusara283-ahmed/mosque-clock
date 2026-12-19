@@ -2318,9 +2318,12 @@ console.log("٤٢. الإصدار ١٧٫١١: تعلّم انحراف الساع
   ok(/CC\.decode\(r\.result\)/.test(set) && /confirm\("استبدال/.test(set) && /CC\.keepPrev\(S, kind/.test(set), "الرفع: فحص الترميز ثم معاينة ثم تأكيد، مع حفظ السابقة");
   ok(/data-k="nightCard"/.test(set) && /data-k="dateOneLine"/.test(set), "مفتاحا بطاقة الليل وسطر التاريخ في الإعدادات");
   ok(set.indexOf("js/contentfiles.js") > 0 && idx.indexOf("js/contentfiles.js") > 0 && idx.indexOf("js/pubsync.js") > 0 && idx.indexOf("css/v18.css") > 0, "الملفات الجديدة محمّلة");
-  ok(["css/v18.css", "js/v18.js", "js/pubsync.js", "js/contentfiles.js"].every(function (f) { return sw.indexOf('"' + f + '"') > 0; }) && /mosque-clock-v18\.0"/.test(sw), "تعمل بلا إنترنت، ومخزن جديد للإصدار ١٨");
+  ok(["css/v18.css", "js/v18.js", "js/pubsync.js", "js/contentfiles.js"].every(function (f) { return sw.indexOf('"' + f + '"') > 0; }) && /mosque-clock-v18\.\d+"/.test(sw), "تعمل بلا إنترنت، ومخزن جديد للإصدار ١٨");
   ok(/\.q-ap[^{]*\{[^}]*order:\s*-1/.test(css) && /\.date-line/.test(css) && /nt-card/.test(css), "الخشوع: صباحاً/مساءً يساراً، وسطر التاريخ، وبطاقة الليل");
   ok(["js/contentfiles.js", "js/pubsync.js", "js/v18.js", "js/night.js"].every(function (f) { return es5(rd(f)); }), "بلا صيغ جافاسكربت حديثة (أجهزة التلفاز القديمة)");
+  var nctx = { document: {} }; nctx.window = nctx; vm.createContext(nctx); vm.runInContext(rd("js/night.js"), nctx);
+  var nh = nctx.ClockNight.html({ mid: 0, last: 120, fajr: 300, isha: 1150, tomorrow: true }, function (m) { return String(m); }, true);
+  ok(/nt-cres/.test(nh) && /منتصف الليل/.test(nh) && /الثلث الأخير/.test(nh) && nh.indexOf("العشاء") < 0, "١٨٫١: بطاقة الليل بلا العشاء (له بطاقته بين الصلوات)");
   // تباين بطاقة الليل فوق ٧:١
   function lum(h) { var c = [1, 3, 5].map(function (i) { var v = parseInt(h.substr(i, 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }
   function cr(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }

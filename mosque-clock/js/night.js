@@ -22,10 +22,10 @@
       { k: "fajr", l: info.tomorrow ? "فجر الغد" : "الفجر", v: fmt(info.fajr) }
     ]);
   }
-  // الإصدار ١٨: card = بطاقة مستقلة (خلفية كحلية وإطار ذهبي رفيع وهلال صغير) وفيها العشاء أيضاً
+  // الإصدار ١٨: card = بطاقة مستقلة (خلفية كحلية وإطار ذهبي رفيع وهلال صغير). ١٨٫١: العشاء لا يُكرر فيها (له بطاقته بين الصلوات)
   var MOON = '<svg class="nt-cres" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 3.2a9 9 0 1 0 5.3 12.9A7.2 7.2 0 0 1 15.5 3.2z"/></svg>';
   function html(info, fmt, card) {
-    var parts = items(info, fmt, card).map(function (x) {
+    var parts = items(info, fmt, false).map(function (x) {
       return card ? '<span class="nt-i nt-' + x.k + '"><em>' + x.l + '</em><b>' + x.v + "</b></span>"
         : '<span class="nt-i nt-' + x.k + '"><em>' + x.l + '</em> <b>' + x.v + "</b></span>";
     });
