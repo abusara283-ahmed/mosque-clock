@@ -6,7 +6,8 @@
 .q-clock .q-hm { order: 0; }
 .q-clock .q-sec { order: 1; }
 .q-date { font-size: 4.9vh; font-weight: 300; }
-.quiet.q-portrait .q-clock, body.portrait .q-clock { font-size: 33vmin; }
+.quiet.q-portrait .q-clock, body.portrait .q-clock { font-size: 25vmin; gap: 1.2vmin; }
+.quiet.q-portrait .q-clock .q-sec, body.portrait .q-clock .q-sec { font-size: .28em; }
 body.portrait .q-date { font-size: 4.6vmin; }
 
 /* ——— ١. وضع السكون: الساعة والتاريخ أكبر بنحو الثلث وبخط رفيع (الأرقام تبدأ بصباحاً/مساءً من اليسار) ——— */
